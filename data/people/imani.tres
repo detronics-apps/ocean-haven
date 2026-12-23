@@ -9,19 +9,19 @@
 script = ExtResource("2_t")
 id = &"hello_far"
 when = PackedStringArray("first", "flag:deep_mapped")
-lines = PackedStringArray("You're {name}! You've mapped more of the deep than anyone. I'm Imani, the submarine pilot.")
+lines = PackedStringArray("You're {name}! You've seen more of the deep than I have, and I've got the submarine. I'm Imani.")
 
 [sub_resource type="Resource" id="Topic_1"]
 script = ExtResource("2_t")
 id = &"hello"
 when = PackedStringArray("first")
-lines = PackedStringArray("Hello, {name}. I'm Imani: I pilot the research submarine.", "Down there it's darker than any night you've ever seen.")
+lines = PackedStringArray("Imani. I drive the submarine. You'd be {name}.", "At six hundred metres I switch the lights off and just sit. Then something out there switches its own light on.")
 
 [sub_resource type="Resource" id="Topic_2"]
 script = ExtResource("2_t")
 id = &"ending"
 when = PackedStringArray("flag:observatory_opened")
-lines = PackedStringArray("We learned the most when we were quiet enough to listen.")
+lines = PackedStringArray("The best thing I ever did down there was turn everything off, and listen.")
 
 [sub_resource type="Resource" id="Goal_3"]
 script = ExtResource("3_g")
@@ -33,10 +33,10 @@ text = "Build the Deep-Ocean Outpost"
 [sub_resource type="Resource" id="Topic_3"]
 script = ExtResource("2_t")
 id = &"outpost"
-lines = PackedStringArray("What do you think lives in the dark?", "> Monsters? | Nothing at all?", "Ha! Let's find out. An outpost would let me take the submarine down. It's in your Make menu.")
+lines = PackedStringArray("Everyone who's looked at that black water has an opinion. What do you think lives down there?", "> Monsters? | Nothing at all?", "< Ha! One of them carries a lamp on its head, so you're not far off. | That's what the charts say. That's only because nobody looked.", "Let's look. I've got a submarine and nowhere to park it. An outpost would fix that.")
 objective = SubResource("Goal_3")
-thanks = PackedStringArray("The outpost is up! Now we can go down.")
-reminder = PackedStringArray("The Deep-Ocean Outpost is in your Make menu.")
+thanks = PackedStringArray("Outpost, up. Power, on. Submarine, parked. Kettle, on. We can go down, {name}. We can actually go down!")
+reminder = PackedStringArray("Submarine, ready. Pilot, ready. Outpost, not there yet. That one's yours, {name}.")
 
 [sub_resource type="Resource" id="Goal_4"]
 script = ExtResource("3_g")
@@ -47,18 +47,18 @@ text = "Map the deep (6 of the 8 dark areas) and bring the island to 70 %"
 [sub_resource type="Resource" id="Topic_4"]
 script = ExtResource("2_t")
 id = &"mapped"
-lines = PackedStringArray("The dark patches are deep water nobody has ever mapped. We can't protect what we don't understand.", "But lights and noise disturb the animals down there. How do you think we could learn without scaring them?", "> Quietly? | Very carefully?", "Exactly. Even helping takes wisdom. Bram the old captain knows these waters.")
+lines = PackedStringArray("Those dark patches are deep water nobody's ever mapped. But every time I switch on a lamp, somebody down there swims away.", "How do we find out who lives there without chasing them off?", "> Quietly? | Very carefully?", "< Quietly. Yes. That's harder than it sounds, in a submarine. | Carefully's good. Quietly's better.", "Buoys that only listen. Cameras, but not too many. Or a dive with me. Ask Bram, he knows these waters.")
 objective = SubResource("Goal_4")
-thanks = PackedStringArray("We've seen it! The deep is full of life we didn't know was there.")
-reminder = PackedStringArray("How's the mapping going? Quiet buoys, careful cameras, or a dive from the outpost.")
+thanks = PackedStringArray("Look at the map, {name}. That was a black hole when you got here. Now it's got neighbours in it.")
+reminder = PackedStringArray("How's the map? Quiet buoys, a few careful cameras, or mark a dark patch and I'll take the sub down.")
 
 [sub_resource type="Resource" id="Topic_5"]
 script = ExtResource("2_t")
 id = &"guess_whales"
 when = PackedStringArray("asked:mapped")
-lines = PackedStringArray("If we keep the water quiet, what do you think the whales will do?", "> Come closer! | Swim away.", "Let's listen and find out. Your guess is in your Journal.")
+lines = PackedStringArray("If we keep it quiet down there, what do you think the whales will do?", "> Come closer! | Swim away.", "< I'd like that. I'd like that very much. | They've had good reason to, up to now.", "Your guess is in the Journal. Engines off. Let's listen.")
 outcome_when = PackedStringArray("flag:deep_mapped")
-outcome = "In the quiet water the whales stayed and kept on clicking. Listening first worked better than lighting everything up."
+outcome = "They stayed. They went right on clicking, all round us, as if we weren't there. I've never been so happy to be ignored."
 
 [sub_resource type="Resource" id="Goal_6"]
 script = ExtResource("3_g")
@@ -69,10 +69,10 @@ text = "Find the lost cargo module"
 [sub_resource type="Resource" id="Topic_6"]
 script = ExtResource("2_t")
 id = &"cargo"
-lines = PackedStringArray("Something big shows up on the old shipping records: a cargo module lost down here years ago.", "Could we find it? Take the submarine down with me: an Echo Dive from the outpost. A Cargo search mission might find it too.")
+lines = PackedStringArray("Item one: there's a cargo module on the old shipping records, lost out here years ago. Item two: I really, really want to find it.", "Come down with me. An Echo Dive, from the outpost. Or send a Cargo search, if you'd rather keep your feet dry.")
 objective = SubResource("Goal_6")
-thanks = PackedStringArray("There it is! Now we need to bring it up.")
-reminder = PackedStringArray("Try an Echo Dive at the outpost, or send a Cargo search from it.")
+thanks = PackedStringArray("There it is! Sitting there all this time, like a dropped sandwich. Right. How do we get it up?")
+reminder = PackedStringArray("That module's still down there. An Echo Dive with me, or a Cargo search from the outpost. Your choice.")
 
 [sub_resource type="Resource" id="Goal_7"]
 script = ExtResource("3_g")
@@ -83,10 +83,10 @@ text = "Tow the cargo module in with your boat"
 [sub_resource type="Resource" id="Topic_7"]
 script = ExtResource("2_t")
 id = &"tow"
-lines = PackedStringArray("Can you tow the module in with your boat? Gently: it's been down there a long time.")
+lines = PackedStringArray("I can float it, but I can't pull it. Could you tow it in with your boat? Gently. It's been lying down for a very long time.")
 objective = SubResource("Goal_7")
-thanks = PackedStringArray("A cargo hold! Your ships can carry supplies between the islands now.")
-reminder = PackedStringArray("Sail to the marked cargo module and tow it in.")
+thanks = PackedStringArray("It's dry inside. Dry! Put one of these in your ships, {name}, and you can carry supplies to any island you like.")
+reminder = PackedStringArray("The module's bobbing about by its marker. Sail over, and tow it in, nice and slow.")
 
 [sub_resource type="Resource" id="Goal_8"]
 script = ExtResource("3_g")
@@ -97,10 +97,10 @@ text = "Build this island's Exploration Ship and fit the Cargo Module"
 [sub_resource type="Resource" id="Topic_8"]
 script = ExtResource("2_t")
 id = &"ship"
-lines = PackedStringArray("What do you think lies past these waters?", "> More islands? | Let's go and see!", "Build this island's Exploration Ship beside two dock planks, and fit the Cargo Module to it. Then we'd find out.")
+lines = PackedStringArray("I only ever go down. You go along. I've always wondered what that's like. What's next, do you think?", "> One more island? | Let's go and see!", "< There's always one more. That's how the sea works. | Checks first. Then yes. Go.", "Two planks of dock, one ship, one cargo module, bolted in. Then you're clear to leave.")
 objective = SubResource("Goal_8")
-thanks = PackedStringArray("Where next, {name}? North, maybe. The ice holds secrets too.")
-reminder = PackedStringArray("The Exploration Ship goes beside two dock planks, from the Make menu. Fit the Cargo Module at the ship (Explore).")
+thanks = PackedStringArray("Clear to go, {name}. If you end up somewhere cold, bring a hat. The good sort, with flaps.")
+reminder = PackedStringArray("Dock planks, two. Ship, one. Cargo module, fitted. Run down the list, and you're away.")
 
 [sub_resource type="Resource" id="Goal_9"]
 script = ExtResource("3_g")
@@ -112,72 +112,72 @@ text = "Bring up 3 pieces of lost fishing gear"
 script = ExtResource("3_g")
 kind = &"flag"
 target = &"gear_traced"
-text = "Find out where the lost gear comes from"
+text = "Trace the lost gear (Deep-Ocean Outpost)"
 
 [sub_resource type="Resource" id="Goal_9c"]
 script = ExtResource("3_g")
 kind = &"stopped"
 target = &"ghost_net"
-text = "Stop the lost nets and line at their source"
+text = "Stop the lost nets: a Net Return Point (tap Make)"
 
 [sub_resource type="Resource" id="Topic_9"]
 script = ExtResource("2_t")
 id = &"gear"
 when = PackedStringArray("installed:cargo_module")
-lines = PackedStringArray("Every lost net we've seen down there is still catching fish. Nobody's coming back for them.", "Who do you think lost them?", "> Fishing boats? | A storm?", "Let's find out. Bring up three pieces from the mapped areas with your boat, and we'll take a close look.")
+lines = PackedStringArray("Every net we've found down there is still catching fish. There's nobody holding the other end, and it's still fishing.", "Who do you think lost them?", "> Fishing boats? | A storm?", "< That's my guess. I'd like to know which ones. | Some, maybe. Not this many.", "Bring up three pieces from the places we've mapped, and we'll look them over. There might be a name on one.")
 objective = SubResource("Goal_9")
-thanks = PackedStringArray("Three pieces, and not one with a name or a mark on it. Nobody could ever tell whose they were.")
-reminder = PackedStringArray("Lost gear shows up in the mapped areas: bring up three pieces with your boat.")
+thanks = PackedStringArray("Three pieces. No name, no number, nothing. You could lose a net like that, and nobody would ever know it was yours.")
+reminder = PackedStringArray("Old gear shows up where we've mapped. Three pieces, from your boat, and we'll put them on the table.")
 
 [sub_resource type="Resource" id="Topic_9b"]
 script = ExtResource("2_t")
 id = &"trace"
 when = PackedStringArray("installed:cargo_module")
-lines = PackedStringArray("So where does it all come from, and why is it lost?", "> Old nets thrown away? | Nets torn off?", "The sub can follow the gear back. Send Trace the lost gear from the Outpost.")
+lines = PackedStringArray("So where does it all start, and how does it end up down there?", "> Old nets thrown away? | Nets torn off?", "< It happens. More than anyone likes to say. | It happens. Ask Bram, if he'll tell you.", "The sub can follow it back. Send it out from the outpost to trace the lost gear.")
 objective = SubResource("Goal_9b")
-thanks = PackedStringArray("Unmarked nets, and nowhere to take the old ones. No wonder they end up in the sea.")
-reminder = PackedStringArray("Send Trace the lost gear from the Deep-Ocean Outpost, and we'll know where it comes from.")
+thanks = PackedStringArray("No marks on the new nets, and nowhere to take the old ones. What did we think would happen?")
+reminder = PackedStringArray("The sub's ready when you are. Send it out from the outpost to trace the lost gear.")
 marks = &"gear_asked"
 
 [sub_resource type="Resource" id="Topic_9c"]
 script = ExtResource("2_t")
 id = &"netpoint"
 when = PackedStringArray("installed:cargo_module")
-lines = PackedStringArray("What if the fishers had somewhere to bring their old nets, and every new net carried its boat's mark?", "> Lost nets get found! | Ask Bram!", "Bram fished these waters for forty years. A Net Return Point by the dock would do both: it's in your Make menu.")
+lines = PackedStringArray("What if there was somewhere to bring an old net? And every new one had its boat's name on it?", "> Lost nets get found! | Ask Bram!", "< And somebody picks up the phone and says: that's mine, I'll come and get it. | I did. He didn't say anything for a while. Then he said, build it.", "A Net Return Point, by the dock. Shall we?")
 objective = SubResource("Goal_9c")
-thanks = PackedStringArray("Old nets come back to be recycled, and a lost marked net gets reported and fetched. No new nets or line in the sea, anywhere.")
-reminder = PackedStringArray("The Net Return Point is in your Make menu: old nets recycled, new ones marked.")
+thanks = PackedStringArray("Bram brought the first one in himself. Carried it the whole way. He wouldn't let me help.", "No new nets going down, {name}. Not anywhere.")
+reminder = PackedStringArray("Bram walks down to the dock every evening and looks at the empty spot where that Net Return Point could go.")
 
 [sub_resource type="Resource" id="Topic_10"]
 script = ExtResource("2_t")
 id = &"chat"
-lines = PackedStringArray("Where should we explore? I'm always ready for another dive.")
+lines = PackedStringArray("Where to next? I've got a full battery and half a sandwich.")
 
 [sub_resource type="Resource" id="Obs_0"]
 script = ExtResource("2_t")
 id = &"whale_clicks"
 when = PackedStringArray("animals:sperm_whale>=1")
-lines = PackedStringArray("The hydrophones picked up the sperm whales' clicks again. They're some of the loudest sounds any animal makes, and every click helps us map the dark.")
+lines = PackedStringArray("The hydrophones picked up the sperm whales last night. Click, click, click. They're some of the loudest animals there are, and every click helps us map the dark.")
 
 [sub_resource type="Resource" id="Obs_1"]
 script = ExtResource("2_t")
 id = &"bait_sixgills"
 when = PackedStringArray("built:deep_camera")
-lines = PackedStringArray("Bait a deep camera and the sixgill sharks come to it; they're scavengers. But too many sixgills crowd the other animals out, so not too often.")
+lines = PackedStringArray("Bait a deep camera, and the sixgill sharks turn up. They're scavengers. I think of them as very old dogs. Not too often, though: a crowd of them pushes everyone else out.")
 
 [sub_resource type="Resource" id="Want"]
 script = ExtResource("2_t")
 id = &"want"
 when = PackedStringArray()
-lines = PackedStringArray("Nobody has ever filmed a giant squid in these waters. I've wanted to since I was ten years old.")
+lines = PackedStringArray("When I was ten, I wrote to a museum and asked if I could see a giant squid. They sent me a postcard of one.", "Nobody's ever filmed one in these waters. I've still got the postcard.")
 outcome_when = PackedStringArray("journal:giant_squid")
-outcome = "You saw the squid, {name}! I've looked at your picture a hundred times. Ten-year-old me is jumping up and down."
+outcome = "You saw the squid, {name}! I've looked at your picture a hundred times. Ten-year-old me is jumping up and down. I've put it next to the postcard."
 
 [sub_resource type="Resource" id="Topic_tag"]
 script = ExtResource("2_t")
 id = &"tag_nudge"
 when = PackedStringArray("flag:net_tag_found", "!heard:hook_tag")
-lines = PackedStringArray("That tag of yours, the hook mark? It's old. Ask Bram at the lighthouse: he fished these waters forty years.")
+lines = PackedStringArray("That tag of yours, with the hook on it. I've seen that mark before, in a photo on Bram's wall.", "He's up at his lighthouse. I'd go on your own.")
 once = true
 
 [resource]
@@ -188,8 +188,8 @@ short_name = "Imani"
 job = "Pilot"
 region = &"deep_sea"
 role = &"objective"
-storm_worry = "{name}, the sensors have picked up oil drifting in from far out. Look at that dark sheen on the horizon. Get the Outpost ready!"
-storm_after = "That was frightening, {name}: oil everywhere on the swell! Please help me clean the patches up, and fix anything that got damaged."
+storm_worry = "{name}, the sensors have found oil, far out, and it's drifting this way. Get the outpost ready. I'm checking everything twice."
+storm_after = "It's everywhere, {name}. The whole swell's shining with oil. Help me clean it up, patch by patch, and we'll mend what's damaged. I can't take the sub out in this."
 spot = Vector2(15728, -304)
 where = "at dive control"
 moves_to = &""
@@ -204,6 +204,6 @@ place = ExtResource("4_place")
 topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_9b"), SubResource("Topic_9c"), SubResource("Topic_10")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1")])
 want = SubResource("Want")
-visit_line = "I flew in to see the {island}, {name}. {host} wanted to hear all about the deep."
-year_line = "A year since we first looked into the dark together, {name}. Still so much down there to learn."
+visit_line = "I flew in to see the {island}, {name}. Above the water, for once! {host} wants to know all about the dark."
+year_line = "One year, {name}. Systems, normal. Pilot, very happy. And most of the ocean's still not on any map. Isn't that wonderful?"
 top = 0

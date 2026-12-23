@@ -9,19 +9,19 @@
 script = ExtResource("2_t")
 id = &"hello_far"
 when = PackedStringArray("first", "flag:polar_balanced")
-lines = PackedStringArray("{name}, isn't it? You've helped this ice through its seasons. I'm Sanna, the expedition leader.")
+lines = PackedStringArray("{name}, isn't it? You've helped this ice through its seasons. I'm Sanna, I lead the expedition. I've been taking notes on you.")
 
 [sub_resource type="Resource" id="Topic_1"]
 script = ExtResource("2_t")
 id = &"hello"
 when = PackedStringArray("first")
-lines = PackedStringArray("Welcome to the ice, {name}. I'm Sanna. I lead the expedition here.", "Out here everything moves with the seasons: the ice, the seals, the bears, the birds.")
+lines = PackedStringArray("Welcome to the ice, {name}. I'm Sanna. I lead the expedition. That's me and four pencils.", "I came to listen to the seals. I've been listening for nine days.")
 
 [sub_resource type="Resource" id="Topic_2"]
 script = ExtResource("2_t")
 id = &"ending"
 when = PackedStringArray("flag:observatory_opened")
-lines = PackedStringArray("There was only ever one ocean.")
+lines = PackedStringArray("I came here to study one piece of ice. There was only ever one ocean.")
 
 [sub_resource type="Resource" id="Goal_3"]
 script = ExtResource("3_g")
@@ -33,10 +33,10 @@ text = "Build the Polar Research Station"
 [sub_resource type="Resource" id="Topic_3"]
 script = ExtResource("2_t")
 id = &"station"
-lines = PackedStringArray("Some of this ice is older than anyone alive. What do you think it remembers?", "> The weather long ago? | Nothing?", "Layers and layers of it! First we need a research station, on the rock. It's in your Make menu.")
+lines = PackedStringArray("Some of this ice is older than anyone alive. What do you think it remembers?", "> The weather long ago? | Nothing?", "< Yes! And better than we do. | I'd have said that once. It turns out ice never forgets a snowfall.", "But I can't read it in a tent, in mittens. Could you build us a research station, up on the rock?")
 objective = SubResource("Goal_3")
-thanks = PackedStringArray("The station is up. Now we can watch the ice through the year.")
-reminder = PackedStringArray("The Polar Research Station goes on rock: it's in your Make menu.")
+thanks = PackedStringArray("The station's up, and it's warm. I'd forgotten I had ears. Now we can watch the ice all year.")
+reminder = PackedStringArray("My ink froze again. A research station, {name}. On the rock, please, not on anything that melts.")
 
 [sub_resource type="Resource" id="Goal_4"]
 script = ExtResource("3_g")
@@ -47,18 +47,18 @@ text = "Help the Polar Ocean through the seasons (island health 70 %)"
 [sub_resource type="Resource" id="Topic_4"]
 script = ExtResource("2_t")
 id = &"seasons"
-lines = PackedStringArray("The ice freezes and melts every season here. What do you think a seal pup needs from the ice?", "> Ice that lasts? | Lots of fish?", "Let's find out. Erik has watched the ice for thirty years.")
+lines = PackedStringArray("The ice comes and goes here with every season. What do you think a seal pup needs from it?", "> Ice that lasts? | Lots of fish?", "< I think so too. But I've been wrong about seals before. | Later, certainly. First it needs somewhere to be small.", "Let's find out properly. Talk to Erik. He's watched this ice for thirty years, and he's written down every day of it.")
 objective = SubResource("Goal_4")
-thanks = PackedStringArray("Pups on the old ice, and a bear crossing the frozen channel. This ocean's coming back.")
-reminder = PackedStringArray("How are the seals and bears doing? The station's surveys show which ice will last.")
+thanks = PackedStringArray("Pups on the old ice this morning. And a bear, walking straight across the frozen channel, as if we weren't there.", "I wrote it all down. Then I put the pencil away and just watched.")
+reminder = PackedStringArray("How are the seals? And the bears? The station's surveys show which ice will last. Don't trust the rest of it.")
 
 [sub_resource type="Resource" id="Topic_5"]
 script = ExtResource("2_t")
 id = &"guess_pups"
 when = PackedStringArray("asked:seasons")
-lines = PackedStringArray("A seal pup is born on ice that melts in the thaw. What do you think happens?", "> It's fine. | It loses its home.", "Let's watch through a season. Your guess is in your Journal.")
+lines = PackedStringArray("Say a pup's born on the thin ice, the sort that melts in the thaw. What do you think happens to it?", "> It's fine. | It loses its home.", "< I hope so. | That's what worries me.", "I don't know for certain. So we write down a guess, and then we look. Yours is in your Journal.")
 outcome_when = PackedStringArray("flag:polar_balanced")
-outcome = "Pups born on old ice, ice that lasts through the thaw, grew up safely. Ice that melts too soon is a hard place to start life."
+outcome = "The pups on the old ice had time to grow up. On the thin ice, the floor melted before they were ready. It matters a great deal where you start, if you're a seal."
 
 [sub_resource type="Resource" id="Goal_6"]
 script = ExtResource("3_g")
@@ -69,10 +69,10 @@ text = "Drill an ice core on old ice (3 days)"
 [sub_resource type="Resource" id="Topic_6"]
 script = ExtResource("2_t")
 id = &"core"
-lines = PackedStringArray("Now for the old ice's memory. A drill site on old ice could bring up a core from deep inside.", "It needs ice that lasts for three days while it drills. Help me plan it on the station's ice map: an Ice Match.")
+lines = PackedStringArray("Now the good part. If we drill down into the old ice, we can lift out a core and read it like a book. The top page is last winter.", "It takes three days, on ice that will still be there on the third. Help me choose: an Ice Match, at the station.")
 objective = SubResource("Goal_6")
-thanks = PackedStringArray("An ice core! Every layer is a year. This ocean connects the whole planet, and now we can read it.")
-reminder = PackedStringArray("Plan it with an Ice Match at the station, then build the Ice Core Drill Site on old ice and keep it there for 3 days.")
+thanks = PackedStringArray("Look at it, {name}. Every stripe's a year. That one's older than your grandmother. That one's older than anybody's.")
+reminder = PackedStringArray("Choose the ice with an Ice Match at the station, then build the drill site there. After that, three days of not touching it. I find that the hardest part.")
 
 [sub_resource type="Resource" id="Goal_7"]
 script = ExtResource("3_g")
@@ -83,83 +83,83 @@ text = "Fit the Ice Core at one of your Exploration Ships"
 [sub_resource type="Resource" id="Topic_7"]
 script = ExtResource("2_t")
 id = &"fit_core"
-lines = PackedStringArray("What do you think your ships could learn from the old ice?", "> About the climate? | About the whole ocean?", "Both! Fit the Ice Core at any of your Exploration Ships (Explore), and the whole fleet can read it.")
+lines = PackedStringArray("What do you think your ships could learn from this?", "> About the climate? | About the whole ocean?", "< The climate, yes. It's all in the bubbles. | I hope so. I've been trying to for years.", "Fit it at any of your Exploration Ships, and the whole fleet can read it.")
 objective = SubResource("Goal_7")
-thanks = PackedStringArray("Your fleet has all six now, {name}. Every island taught us something different.")
-reminder = PackedStringArray("Fit the Ice Core at any Exploration Ship: walk up to it and choose Explore.")
+thanks = PackedStringArray("That's all six, {name}. One thing from every island, and none of them much use without the others.")
+reminder = PackedStringArray("The core's ready to go aboard. Any of your Exploration Ships will do. Keep it cold.")
 
 [sub_resource type="Resource" id="Goal_8"]
 script = ExtResource("3_g")
 kind = &"flag"
 target = &"fibres_traced"
-text = "Find out what the threads in the ice are"
+text = "Look at the fibres (Polar Research Station)"
 
 [sub_resource type="Resource" id="Topic_8"]
 script = ExtResource("2_t")
 id = &"fibres"
 when = PackedStringArray("installed:ice_core")
-lines = PackedStringArray("The ice core shows something strange: tiny coloured threads, in the newer layers.", "What do you think they are?", "> Plastic? | Bits of seaweed?", "Let's look closer. Send Look at the fibres from the station.")
+lines = PackedStringArray("There's something in the core that shouldn't be there. Tiny threads. Red ones, blue ones. Only in the newest layers.", "What do you think they are?", "> Plastic? | Bits of seaweed?", "< That was my first thought, and I didn't like it. | I hoped so. But I've never met a blue seaweed.", "Let's look at the fibres properly. Send a slice to the microscope, from the station.")
 objective = SubResource("Goal_8")
-thanks = PackedStringArray("Plastic microfibres from washing clothes, all the way out here. The freezing ice traps them.")
-reminder = PackedStringArray("Send Look at the fibres from the research station.")
+thanks = PackedStringArray("They're from clothes, {name}. They come off in the wash, go down the drain, and end up here, in the ice.", "I looked at my own red jacket for a long time after that.")
+reminder = PackedStringArray("The microscope's ready. Go to the station and look at the fibres. I'd rather not look on my own.")
 marks = &"fibres_asked"
 
 [sub_resource type="Resource" id="Goal_9"]
 script = ExtResource("3_g")
 kind = &"stopped"
 target = &"microfibres"
-text = "Catch the microfibres before they reach the sea"
+text = "Catch the fibres: Kai's Filter Workshop, Tropical Reef"
 
 [sub_resource type="Resource" id="Topic_9"]
 script = ExtResource("2_t")
 id = &"filters"
-lines = PackedStringArray("The fibres come from laundry far away. How could we catch them before they reach the sea?", "> A filter? | Ask Kai!", "Kai the engineer at the Tropical Reef has been drawing a filter for washing machines. Build his Filter Workshop there.")
+lines = PackedStringArray("I can't ask people to stop washing their socks. So how do we catch the threads before they reach the sea?", "> A filter? | Ask Kai!", "< In the washing machine itself. Yes. That could work. | I wrote to him. He's sent me eleven drawings.", "Kai's on the Tropical Reef, and he wants to build a Filter Workshop there. Would you go and see him?")
 objective = SubResource("Goal_9")
-thanks = PackedStringArray("Filters! The fibres are caught in every wash, before they reach the sea.", "It only works because so many people help. That's true of everything we've done.")
-reminder = PackedStringArray("Kai's Filter Workshop is in the Make menu on the Tropical Reef.")
+thanks = PackedStringArray("I washed my jacket today and looked in the filter. There it was: a little red ball of fluff.", "It doesn't catch every thread. But a great many people each doing one small thing, that adds up.")
+reminder = PackedStringArray("Kai's waiting for you on the Tropical Reef. The Filter Workshop gets built there, not here.")
 
 [sub_resource type="Resource" id="Topic_10"]
 script = ExtResource("2_t")
 id = &"chat"
-lines = PackedStringArray("What does this mean for the whole ocean? That's the question I can't stop asking.")
+lines = PackedStringArray("People ask me what the ice is telling us. Today it told me to wear a second pair of socks.")
 
 [sub_resource type="Resource" id="Obs_0"]
 script = ExtResource("2_t")
 id = &"seals_old_ice"
 when = PackedStringArray("animals:ringed_seal>=1")
-lines = PackedStringArray("Ringed seals raise their pups in snow dens on ice that lasts. Pupping on seasonal ice is risky: it melts before the pups are ready.")
+lines = PackedStringArray("Ringed seals dig a den in the snow, on ice that lasts. On thin ice the roof goes, then the floor goes, and the pup isn't ready for either.")
 
 [sub_resource type="Resource" id="Obs_1"]
 script = ExtResource("2_t")
 id = &"terns_travel"
 when = PackedStringArray()
-lines = PackedStringArray("Arctic terns make the longest migration of any animal. Ours fly off to your other islands in the freeze, if those are healthy enough to feed them.")
+lines = PackedStringArray("An Arctic tern flies to the bottom of the world and back, every year. I get tired walking to the station. Ours rest on your other islands, if those can feed them.")
 
 [sub_resource type="Resource" id="Obs_2"]
 script = ExtResource("2_t")
 id = &"seal_young"
 when = PackedStringArray("young:ringed_seal>=1")
-lines = PackedStringArray("A ringed seal pup, all white and woolly! It's born in a snow den on the ice, hidden from the bears.")
+lines = PackedStringArray("There's a ringed seal pup! White and woolly, and very cross. It's born in a den in the snow, where the bears can't see it.")
 
 [sub_resource type="Resource" id="Want"]
 script = ExtResource("2_t")
 id = &"want"
 when = PackedStringArray()
-lines = PackedStringArray("Under the ice you can hear the seals calling. When I first came here it was like a choir.", "Now it's nearly silent.")
+lines = PackedStringArray("Under the ice you can hear the seals calling. When I first came here, it was like a choir.", "Now it's nearly silent.")
 outcome_when = PackedStringArray("health>=70")
 outcome = "I lowered a microphone under the ice last night, {name}. Seals calling everywhere, like the choir I remember."
 
 [resource]
 script = ExtResource("1_p")
-scared_line = "{name}! There's a polar bear right by camp! It must smell the rubbish lying about. Please clear it up, quickly, and it'll wander back to the ice."
+scared_line = "{name}! Don't turn round. No, do turn round. There's a polar bear right by camp! It can smell the rubbish. Clear that up, and it'll go home."
 id = &"sanna"
 display_name = "Dr. Sanna Lind"
 short_name = "Sanna"
 job = "Expedition leader"
 region = &"arctic_ocean"
 role = &"objective"
-storm_worry = "{name}, a snowstorm's coming, and the ice is groaning. Big pieces could break away! Keep the pupping zones and drill site on old ice, and secure the buildings."
-storm_after = "That was incredible, {name}! The whole floe cracked right in front of me, and the snow came sideways. Rubbish blown everywhere, and some things got damaged. Can you help clean up and fix them?"
+storm_worry = "{name}, the ice is groaning. There's a snowstorm coming, and big pieces could break away. Keep the pupping zones and the drill on old ice, and secure the buildings."
+storm_after = "The whole floe cracked in front of me, {name}. One side went left. Luckily I was on the other one. There's rubbish everywhere, and some damage. Let's see what we can mend."
 spot = Vector2(25456, -48)
 where = "by her expedition camp"
 moves_to = &"polar_research_station"
@@ -176,6 +176,6 @@ place = ExtResource("4_place")
 topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
-visit_line = "It's so warm here on the {island}, {name}! {host} has been very patient with all my questions."
-year_line = "A year, {name}. In an ice core a year is one thin layer. This one was worth it."
+visit_line = "I've taken off two jumpers and I'm still too hot, {name}. {host} laughed at me. I like the {island} very much."
+year_line = "One year, {name}. In an ice core that's one thin stripe. I'd know this one anywhere."
 top = 0

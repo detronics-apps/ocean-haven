@@ -61,6 +61,8 @@ var _observed_day := {}
 var _news: Array[Dictionary] = []
 ## Questions asked in the talk going on now: [person, topic].
 var _pending: Array = []
+## A story scene to play once the talk going on now is over (TalkTopic.scene).
+var _scene := &""
 ## Whether today's visitor has been talked to.
 var _visit_heard := false
 var _people: Array[PersonData] = []
@@ -136,23 +138,25 @@ func add_news(region_id: StringName, text: String) -> void:
 	_news.append({"region": region_id, "day": GameClock.now(), "text": text})
 
 
-## Things to say before anything else: news the ranger may have missed, and (once a day each)
-## what to do when funding or wood is running low.
-func _reminders(person: PersonData) -> Array[String]:
-	var lines: Array[String] = []
-	for i in range(_news.size() - 1, -1, -1):  # the newest news from their island
+## The newest news from `person`'s island the ranger may have missed ("" = none), told once.
+func _news_line(person: PersonData) -> String:
+	for i in range(_news.size() - 1, -1, -1):
 		var news: Dictionary = _news[i]
 		if news.region == person.region and GameClock.now() - float(news.day) <= NEWS_DAYS:
-			lines.append(news.text)
 			_news.remove_at(i)
-			break
-	if not lines.is_empty():
-		return lines  # (one thing at a time, the owner: never news and tips piled up together)
+			return news.text
+	return ""
+
+
+## Practical help: that the ranger can sail back, and (once a day each) what to do when funding or
+## wood is running low.
+func _reminders(person: PersonData) -> Array[String]:
+	var lines: Array[String] = []
 	if person.region != &"home_island" and not _heard.has("%s/travel" % person.id):
 		_heard["%s/travel" % person.id] = true  # (the owner: say plainly they can sail back)
-		return ["Remember, you can sail back to any island you've found, any time: tap Map. If you run short of wood here, fetch some from an island with trees and store it in a Ranger House."
+		return ["You know you can sail back to any island you've found, any time? Just tap Map. If you run short of wood here, fetch some from an island with trees and store it in a Ranger House."
 			if Arrivals.grown_trees(get_tree(), _region(person)) == 0
-			else "Remember, you can sail back to any island you've found, any time: tap Map."]
+			else "You know you can sail back to any island you've found, any time? Just tap Map."]
 	var today := GameClock.day
 	if Funding.balance < LOW_FUNDING and int(_reminded.get("%s/funding" % person.id, -1)) != today:
 		_reminded["%s/funding" % person.id] = today
@@ -199,7 +203,7 @@ func want_line(person: PersonData) -> String:
 		if not Array(want.when).all(func(c: String) -> bool: return check(c, person)):
 			return ""
 		_heard[key] = true
-		return " ".join(want.lines)
+		return "\n".join(want.lines)  # (a bubble each)
 	if not _heard.has(key + "/done") and wish_came_true(person):
 		_heard[key + "/done"] = true
 		return want.outcome
@@ -318,6 +322,14 @@ func has_people(region_id: StringName) -> bool:
 	return not on(region_id).is_empty()
 
 
+## "Maya" for the id "maya" ("Someone" if there's nobody by that id).
+func name_of(id: StringName) -> String:
+	for someone: PersonData in all():
+		if someone.id == id:
+			return someone.short_name
+	return "Someone"
+
+
 func has_met(person: PersonData) -> bool:
 	return _met.has(person.id)
 
@@ -370,6 +382,8 @@ func has_news(person: PersonData) -> bool:
 		return not _visit_heard
 	if not has_met(person) or nervous(person):
 		return true
+	if Rescues.is_calling(person):
+		return true
 	if person.role != &"objective":
 		return false
 	if to_thank(person):
@@ -418,11 +432,22 @@ func talk(person: PersonData) -> Array[Dictionary]:
 	if person.role == VISITOR:
 		_visit_heard = true
 	elif not first:
-		extra = _reminders(person)
-		if extra.is_empty():  # (a wish waits for a talk without news or tips)
+		var call_for_help := Rescues.call_from(person)  # (a young animal just brought in)
+		if call_for_help != "":
+			extra.append(call_for_help)
+		var aside := _aside(person) if extra.is_empty() else null
+		if aside:
+			extra.append_array(spoken(aside, person))
+			_told(person, aside)
+		var fresh := _news_line(person) if extra.is_empty() else ""  # (one thing at a time, the owner)
+		if fresh != "":
+			extra.append(fresh)
+		if extra.is_empty():  # (what they hope for comes early: a reason to care about them)
 			var wish := want_line(person)
 			if wish != "":
-				extra.append(wish)
+				extra.append_array(wish.split("\n"))
+		if extra.is_empty():
+			extra = _reminders(person)
 		if extra.is_empty():
 			var noticed := observation(person)
 			if noticed != "":
@@ -441,11 +466,12 @@ func talk(person: PersonData) -> Array[Dictionary]:
 		var question := current_question(person)
 		var happened := _outcome_to_tell(person)
 		if happened:
-			said.append("Remember your guess? You said: \"%s\"" % _guesses[_key(person, happened)])
+			said.append("You had a guess about this, remember? You said: \"%s\"" % _guesses[_key(person, happened)])
 			said.append(happened.outcome)
 			_outcomes[_key(person, happened)] = true
 		var predict: TalkTopic = null
 		var predict_from := 0
+		var predict_to := 0
 		if question and is_given(person, question):
 			if not done:
 				var stuck := not question.stuck.is_empty() and question.stuck_when.size() > 0 \
@@ -455,6 +481,7 @@ func talk(person: PersonData) -> Array[Dictionary]:
 				if predict:
 					predict_from = said.size()
 					said.append_array(spoken(predict, person))
+					predict_to = said.size()
 		elif question:
 			said.append_array(spoken(question, person))
 			_give(person, question)
@@ -462,7 +489,7 @@ func talk(person: PersonData) -> Array[Dictionary]:
 			said.append_array(extra)
 			var lines := _lines(person, said)
 			if predict:
-				for i in range(predict_from, lines.size()):
+				for i in range(predict_from, predict_to):  # (not a reply in what comes after it)
 					if lines[i].has("options"):
 						lines[i].predict = _key(person, predict)
 						_guesses[lines[i].predict] = lines[i].options[0]  # (until the ranger picks)
@@ -494,7 +521,7 @@ func _clue(person: PersonData) -> PackedStringArray:
 		return PackedStringArray()
 	# Each visit the next of the (up to) three things holding the island back most.
 	var factor: HealthFactor = weakest[(int(_repeats.get(person.id, 1)) - 1) % weakest.size()]
-	var lines := PackedStringArray(["Still stuck? Here's something holding the island back right now.",
+	var lines := PackedStringArray(["Let's see. What's holding this island back?",
 		IslandHealth.describe(get_tree(), region, factor) + "."])
 	var eco := IslandHealth.ecosystem(get_tree(), region)
 	var advice := ""
@@ -623,7 +650,7 @@ func predictions(region_id: StringName) -> Array[Dictionary]:
 ## meeting them), skipping stories already told.
 func _chat(person: PersonData, first: bool, greeting: bool) -> TalkTopic:
 	for topic: TalkTopic in person.topics:
-		if topic.objective or topic.outcome != "" or topic.every_time or (topic.once and _heard.has(_key(person, topic))):
+		if topic.objective or topic.outcome != "" or topic.every_time or topic.aside or (topic.once and _heard.has(_key(person, topic))):
 			continue
 		if ("first" in topic.when) != greeting:
 			continue
@@ -632,7 +659,25 @@ func _chat(person: PersonData, first: bool, greeting: bool) -> TalkTopic:
 	return null
 
 
+## Whether someone has told the ranger story `id` (a topic with `once`).
+func has_heard(id: StringName) -> bool:
+	return _heard.keys().any(func(k: String) -> bool: return k.ends_with("/" + id))
+
+
+## Something they can't keep to themselves any longer (TalkTopic.aside), not told yet.
+func _aside(person: PersonData) -> TalkTopic:
+	for topic: TalkTopic in person.topics:
+		if topic.aside and not _heard.has(_key(person, topic)) and _holds(topic, person, false):
+			return topic
+	return null
+
+
 func _told(person: PersonData, topic: TalkTopic) -> void:
+	if topic.scene != &"":
+		_scene = topic.scene
+	if topic.aside:
+		_heard[_key(person, topic)] = true
+		return  # (their usual advice isn't "said again" because of it)
 	_last[person.id] = topic.id
 	if topic.once:
 		_heard[_key(person, topic)] = true
@@ -652,6 +697,9 @@ func _give(person: PersonData, topic: TalkTopic) -> void:
 
 ## The talk is over: the questions just asked turn into objectives DELAY seconds later.
 func finish_talk() -> void:
+	if _scene != &"":  # (a story scene takes over from the talk: Bram's net)
+		get_tree().call_group("story_screen", "tell", _scene)
+		_scene = &""
 	# The first talk with Tom starts the turtle story: show the Clue Board once, so the ranger knows
 	# it's there (Fleet flag "clue_board_shown").
 	# (Not once the turtle's tag has opened it: that time says it won't open by itself again.)
@@ -673,7 +721,14 @@ func _lines(person: PersonData, said: Array[String]) -> Array[Dictionary]:
 	for line in said:
 		var ranger := line.begins_with("> ")
 		var entry := {"who": RangerProfile.call_name() if ranger else person.display_name,
-			"job": "" if ranger else person.job, "text": _fill(line.trim_prefix("> "), person)}
+			"job": "" if ranger else person.job, "text": _fill(line.trim_prefix("> ").trim_prefix("< "), person),
+			"person": null if ranger else person}
+		if line.begins_with("< "):  # what they say back to each reply (TalkBox.choose picks it)
+			var answers: Array[String] = []
+			for answer in entry.text.split("|"):
+				answers.append(answer.strip_edges())
+			entry.answers = answers
+			entry.text = answers[0]
 		if ranger:  # the ranger picks one of 2 replies ("> A rock? | Treasure!")
 			var options: Array[String] = []
 			for option in entry.text.split("|"):
@@ -758,6 +813,8 @@ func _goal_on(region_id: StringName) -> String:
 		if Time.get_ticks_msec() < int(_reveal.get(_key(person, question), 0)):
 			continue
 		var goal := question.objective
+		if goal.kind == &"built":  # (the goal line says where to find it, so nobody has to)
+			return "Goal: %s (tap Make)" % goal.text
 		var eco := IslandHealth.ecosystem(get_tree(), DataFiles.res("res://data/regions/%s.tres" % region_id))
 		var progress: String = eco.goal_progress(goal.target) if eco and eco.has_method("goal_progress") else ""
 		if progress != "":  # e.g. the Mangrove Coast: "Pools 2/3"
@@ -855,7 +912,7 @@ func check(condition: String, person: PersonData, first := false) -> bool:
 				for topic: TalkTopic in questions(someone):
 					if topic.id == arg and is_given(someone, topic) and not Fleet.goal_met(topic.objective):
 						result = true
-		"heard": result = _heard.keys().any(func(k: String) -> bool: return k.ends_with("/" + arg))
+		"heard": result = has_heard(arg)
 		"water_right":  # the Mangrove Coast's water level suits the flamingos
 			var eco := IslandHealth.ecosystem(get_tree(), _region(person))
 			result = eco != null and eco.has_method("level_right") and eco.level_right()

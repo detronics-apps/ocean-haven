@@ -9,27 +9,27 @@
 script = ExtResource("2_t")
 id = &"hello_far"
 when = PackedStringArray("first", "animals:green_turtle>=6")
-lines = PackedStringArray("So you're {name}, the ranger who brought the turtles back. I'm Tom. I've kept this light for fifty years.", "I watch the beach every night from up there. It hasn't looked like this since I was a boy.")
+lines = PackedStringArray("So you're {name}. Tom. Fifty years on this light. I've been counting turtles from up there, and I ran out of fingers.", "Don't let on, but I've been smiling all week.")
 
 [sub_resource type="Resource" id="Topic_1"]
 script = ExtResource("2_t")
 id = &"hello"
 when = PackedStringArray("first")
-lines = PackedStringArray("A new ranger! {name}, isn't it? I'm Tom. I've kept this lighthouse for fifty years.", "When I was a boy, this beach was covered in turtle tracks every summer. Now I hardly see any.", "Turtles need a quiet stretch of sand to nest. Maybe you could give them one?")
+lines = PackedStringArray("You'll be {name}. Tom. Fifty years on this light. I saw your boat before you saw the island.", "I used to step over turtle tracks on my way to school. This spring I haven't had to step over anything.", "They want a quiet bit of sand, that's all. You might find them some.")
 instead_when = PackedStringArray("built:turtle_protection_area")
-instead = PackedStringArray("A new ranger! {name}, isn't it? I'm Tom. I've kept this lighthouse for fifty years.", "When I was a boy, this beach was covered in turtle tracks every summer. Now I hardly see any.", "And you've already given them a quiet stretch of sand. Now we watch for them.")
+instead = PackedStringArray("You'll be {name}. Tom. Fifty years on this light. I saw your boat before you saw the island.", "I used to step over turtle tracks on my way to school. This spring I haven't had to step over anything.", "And you've already kept a bit of sand quiet for them. Hm. Good. Now we wait.")
 
 [sub_resource type="Resource" id="Topic_2"]
 script = ExtResource("2_t")
 id = &"ending"
 when = PackedStringArray("flag:observatory_opened")
-lines = PackedStringArray("Fifty years I've watched this beach. I never thought I'd see it come back. Now I've a new story to tell.")
+lines = PackedStringArray("All these years I've been telling the same story. Now I've got a better one.")
 
 [sub_resource type="Resource" id="Topic_3"]
 script = ExtResource("2_t")
 id = &"tracks"
 when = PackedStringArray("nests>=1")
-lines = PackedStringArray("My father could tell where turtles had been just by looking at the sand.", "> How? | Footprints?", "Tracks! A turtle crawls up from the sea to lay her eggs and leaves a trail behind her. Go and look by your turtle area.")
+lines = PackedStringArray("My father could tell you where a turtle had been, what time, and what sort of mood she was in.", "> How? | Footprints?", "< He read the sand. | Close. Turtles don't wear boots.", "Tracks! She hauls herself up from the sea to lay her eggs, and leaves a trail like a little tractor. Go and look by your turtle area.")
 once = true
 marks = &"tracks_noticed"
 
@@ -37,130 +37,138 @@ marks = &"tracks_noticed"
 script = ExtResource("2_t")
 id = &"crates"
 when = PackedStringArray("asked:boxes")
-lines = PackedStringArray("Foam boxes? In my father's day the fish came ashore in wooden crates with the boat's name burned into the side.", "Every crate went back to its boat. A box that comes back is better than one you throw away.")
+lines = PackedStringArray("Foam? In my father's day the fish came ashore in wooden crates, with the boat's name burned into the side.", "Every crate went home again. If yours didn't come back, you heard about it all winter.")
 
 [sub_resource type="Resource" id="Topic_5"]
 script = ExtResource("2_t")
 id = &"caught"
 when = PackedStringArray("tangled>=1")
-lines = PackedStringArray("I saw something caught out there from the top of the light. Go gently: you can free it.")
+lines = PackedStringArray("There's something caught out there. I saw it from the top of the light. Go gently, and you can free it.")
 
 [sub_resource type="Resource" id="Topic_6"]
 script = ExtResource("2_t")
 id = &"wood"
 when = PackedStringArray("asked:station", "!built:marine_rescue_station")
-lines = PackedStringArray("Maya sent you? Building takes wood, and this island is full of palms.", "Cut down a full-grown palm and you'll get wood and saplings. Plant a sapling for every tree you cut: the birds nest in them.")
+lines = PackedStringArray("Maya sent you for planks? You'll want wood, then, and this island's full of palms.", "Cut down a full-grown palm and you'll get wood, and a sapling or two. Plant a sapling for every one you cut. The birds have to live somewhere.")
 
 [sub_resource type="Resource" id="Topic_7"]
 script = ExtResource("2_t")
 id = &"no_area"
 when = PackedStringArray("!built:turtle_protection_area")
-lines = PackedStringArray("Turtles need a quiet stretch of sand. When I was young, the top of the beach was theirs.", "Somewhere nobody builds right next to. A Turtle Protection Area, maybe?")
+lines = PackedStringArray("Still no tracks. They want sand with nobody's shed next to it. A Turtle Protection Area, you'd call it. I call it leaving them be.")
 
 [sub_resource type="Resource" id="Topic_8"]
 script = ExtResource("2_t")
 id = &"busy"
 when = PackedStringArray("busy:turtle_protection_area>=1")
-lines = PackedStringArray("Your turtle area is too busy. A turtle won't come ashore with buildings right beside her.", "Give her a couple of tiles of quiet sand all round.")
+lines = PackedStringArray("You've built too close to your turtles. Would you lay an egg next to a workshop?", "Give her a couple of tiles of nothing, all the way round.")
 
 [sub_resource type="Resource" id="Topic_9"]
 script = ExtResource("2_t")
 id = &"off_season"
 when = PackedStringArray("!season:spring", "built:turtle_protection_area", "animals:green_turtle<10")
-lines = PackedStringArray("Turtles nest in spring. Till then, keep their beach quiet and the water clean.", "And most of the little ones swim far out to sea. Only a few stay near the island they hatched on.")
+lines = PackedStringArray("Wrong season. Turtles nest in spring, and you can't hurry one. Keep the beach quiet and the water clean till then.", "Most of the little ones swim off and don't look back. A few stay. A few's enough.")
 
 [sub_resource type="Resource" id="Topic_10"]
 script = ExtResource("2_t")
 id = &"litter"
 when = PackedStringArray("litter>12")
-lines = PackedStringArray("The litter always comes in on the same tide. Catch it out on the water, before it reaches the beach.")
+lines = PackedStringArray("The litter comes in on the tide, same as the post. Catch it while it's floating, and you won't have to pick it out of the sand.")
 
 [sub_resource type="Resource" id="Topic_11"]
 script = ExtResource("2_t")
 id = &"wreck"
 when = PackedStringArray("built:marine_rescue_station", "!flag:wreck_found")
-lines = PackedStringArray("Maya's been staring at her old charts again.", "When I was young, the beam of this light used to catch something out west, past the point.")
+lines = PackedStringArray("Maya's at those old charts again. Been at them since supper.", "When I was young, the beam used to catch on something out west, past the point. I never did find out what.")
 
 [sub_resource type="Resource" id="Topic_12"]
 script = ExtResource("2_t")
 id = &"turtles_full"
 when = PackedStringArray("animals:green_turtle>=10")
-lines = PackedStringArray("{count:green_turtle} turtles. I didn't think I'd see this again.", "Now I have something new to remember.")
+lines = PackedStringArray("{count:green_turtle} turtles. I went down this morning, and I had to step over the tracks.", "First time in years I've been late for breakfast.")
 
 [sub_resource type="Resource" id="Topic_13"]
 script = ExtResource("2_t")
 id = &"turtles_many"
 when = PackedStringArray("animals:green_turtle>=6")
-lines = PackedStringArray("{count:green_turtle} turtles! I haven't seen that many since my father's day.")
+lines = PackedStringArray("{count:green_turtle} turtles. I counted again, in case I'd made it up.")
 
 [sub_resource type="Resource" id="Topic_14"]
 script = ExtResource("2_t")
 id = &"nests_back"
 when = PackedStringArray("nests>=1")
-lines = PackedStringArray("Nests on the beach again. I counted them from up there this morning.")
+lines = PackedStringArray("Nests on the beach. I counted them from up top this morning. Then I went down and counted them again.")
 
 [sub_resource type="Resource" id="Topic_15"]
 script = ExtResource("2_t")
 id = &"few_turtles"
 when = PackedStringArray("animals:green_turtle<3")
-lines = PackedStringArray("I haven't seen many turtle tracks lately. They need quiet sand, and clean water to come back to.")
+lines = PackedStringArray("I haven't seen many tracks lately. Quiet sand and clean water, that's all they've ever asked for.")
 
 [sub_resource type="Resource" id="Topic_16"]
 script = ExtResource("2_t")
 id = &"far_waters"
 when = PackedStringArray("installed:salvaged_sonar_core")
-lines = PackedStringArray("Wherever you sail, look for the people who've watched those waters longest. They remember what they used to be.")
+lines = PackedStringArray("Wherever you end up, find whoever's been there longest, and make them a cup of tea. They'll remember what it used to be.")
 
 [sub_resource type="Resource" id="Topic_17"]
 script = ExtResource("2_t")
 id = &"light"
-lines = PackedStringArray("The light's still turning. Come by any time.")
+lines = PackedStringArray("Light's still turning. So am I, more or less. Come by any time.")
 
 [sub_resource type="Resource" id="Obs_0"]
 script = ExtResource("2_t")
 id = &"crabs_dig"
 when = PackedStringArray("animals:ghost_crab>=1")
-lines = PackedStringArray("I watched one of your ghost crabs digging its burrow this morning, and it turned up an old bottle cap! Where the crabs dig, look for litter they've uncovered.")
+lines = PackedStringArray("One of your ghost crabs was digging its burrow this morning, and up came a bottle cap. Where they dig, have a look. They find things.")
 
 [sub_resource type="Resource" id="Obs_1"]
 script = ExtResource("2_t")
 id = &"boobies_circle"
 when = PackedStringArray("animals:red_footed_booby>=1")
-lines = PackedStringArray("When the boobies circle low over one spot of sea, look underneath. More often than not there's something floating there that shouldn't be.")
+lines = PackedStringArray("When the boobies go round and round over one bit of sea, look underneath. There's usually something floating there that shouldn't be.")
 
 [sub_resource type="Resource" id="Obs_2"]
 script = ExtResource("2_t")
 id = &"boobies_nest"
 when = PackedStringArray("animals:red_footed_booby>=1")
-lines = PackedStringArray("The boobies nest up in the palms you planted. Before you cut a palm down, have a look up into it for a nest.")
+lines = PackedStringArray("Look up before you cut a palm. The boobies nest in the tops, and they take it personally.")
 
 [sub_resource type="Resource" id="Obs_3"]
 script = ExtResource("2_t")
 id = &"turtle_young"
 when = PackedStringArray("young:green_turtle>=1")
-lines = PackedStringArray("Did you see the hatchlings? Tiny and dark, nothing like the big ones. A green turtle takes many years to grow up.")
+lines = PackedStringArray("Seen the hatchlings? Tiny dark things, nothing like the big ones. Takes a green turtle twenty years or more to grow up. And they call me slow.")
 
 [sub_resource type="Resource" id="Obs_4"]
 script = ExtResource("2_t")
 id = &"booby_young"
 when = PackedStringArray("young:red_footed_booby>=1")
-lines = PackedStringArray("A booby chick! Just a ball of white fluff. It'll be brown for a while yet before it looks like its parents.")
+lines = PackedStringArray("There's a booby chick up there. Looks like somebody dropped a ball of wool. It'll be brown a good while before it looks like its parents.")
 
 [sub_resource type="Resource" id="Want"]
 script = ExtResource("2_t")
 id = &"want"
 when = PackedStringArray()
-lines = PackedStringArray("When I was a boy I'd count turtle tracks below this lighthouse before school. Every summer, dozens.", "I'd love to see tracks down there just once more.")
+lines = PackedStringArray("I used to count turtle tracks below this lighthouse every spring, before school. Dozens, some mornings.", "I'd like to see one more set. That's not so much to ask.")
 outcome_when = PackedStringArray("nested:green_turtle>=1")
-outcome = "I saw tracks below the lighthouse this morning, {name}. Just like when I was a boy. Thank you."
+outcome = "There were tracks below the lighthouse this morning, {name}. I stood there till my tea went cold. Thank you."
 
 [sub_resource type="Resource" id="Topic_tag"]
 script = ExtResource("2_t")
 id = &"tag_kept"
 when = PackedStringArray("helped:green_turtle", "!flag:net_tag_found")
-lines = PackedStringArray("Here, {name}. I kept this from the net your first turtle was caught in.", "An old tag: a hook-shaped mark and some letters, worn away. ...EEP. I've never seen a boat with that mark round here.")
+lines = PackedStringArray("Here, {name}. I kept this from the net your first turtle was caught in.", "There's a mark like a hook, and some letters worn away: ...EEP. I know every boat round here, and none of them carries that.")
 once = true
 marks = &"net_tag_found"
+
+[sub_resource type="Resource" id="Topic_lantern"]
+script = ExtResource("2_t")
+id = &"lantern"
+when = PackedStringArray("animals:green_turtle>=6")
+lines = PackedStringArray("{count:green_turtle} turtles last night. Last time I saw that many, a woman sat down there till morning with a lantern, counting.", "Had a little girl with her. Never heard anyone ask so many questions.", "Hm. Well. That's the kettle.")
+once = true
+aside = true
 
 [resource]
 script = ExtResource("1_p")
@@ -170,11 +178,12 @@ short_name = "Tom"
 job = "Lighthouse keeper"
 region = &"home_island"
 role = &"hint"
-storm_worry = "See those clouds gathering out to sea, {name}? Fifty years at the light and I still don't like that colour. A storm's coming. Tie things down!"
-storm_after = "Phew! The lamp held, but what a night, {name}! Rubbish blown all over the island and out on the water. Help me get it cleaned up, and fix anything the wind broke?"
+storm_worry = "See that colour out to sea, {name}? I've never liked that colour. There's a storm coming. Secure your buildings."
+storm_after = "Well. The lamp held. Half the sea's on my doorstep, {name}, and some of your buildings have taken a knock. Shall we get on with it?"
 spot = Vector2(-48, 372)
 where = "at the lighthouse"
 place_offset = Vector2(-38, 8)
+lamp = Vector2(30, 22)
 skin = Color(0.88, 0.67, 0.54, 1)
 hair = 8
 hair_colour = Color(0.9, 0.9, 0.9, 1)
@@ -183,11 +192,11 @@ trousers = Color(0.23, 0.25, 0.28, 1)
 hat = 3
 hat_colour = Color(0.17, 0.24, 0.4, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16"), SubResource("Topic_17")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_lantern"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16"), SubResource("Topic_17")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2"), SubResource("Obs_3"), SubResource("Obs_4")])
 want = SubResource("Want")
-visit_line = "Fifty years I kept my light on one island, {name}. Now I've seen the {island} with my own eyes. {host} showed me round."
-year_line = "A year since you came, {name}. Fifty years I've kept this light, and this was the best one."
+visit_line = "All that time pointing a light at the sea, {name}, and I'd never once been across it. So this is the {island}. {host}'s been showing me round."
+year_line = "One year since I saw your boat, {name}. I've had fifty of them up here, and this was the best."
 top = 2
 jacket = 1
 jacket_colour = Color(0.17, 0.24, 0.4, 1)

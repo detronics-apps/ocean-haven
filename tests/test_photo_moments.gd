@@ -97,7 +97,7 @@ func _initialize() -> void:
 	root.get_node("People").restore({"met": ["maya"]})
 	var texts: Array = root.get_node("People").talk(load("res://data/people/maya.tres")).map(func(l: Dictionary) -> String: return l.text)
 	root.get_node("People").finish_talk()
-	_expect(texts.any(func(t: String) -> bool: return t.contains("1 of %d photo moments" % journal.moments_total())), "Maya: '1 of N photo moments so far' (%s)" % [texts])
+	_expect(texts.any(func(t: String) -> bool: return t.contains("1 of %d moments" % journal.moments_total())), "Maya: '1 of N photo moments so far' (%s)" % [texts])
 
 	# --- A released turtle turns up on another island, tagged ---
 	var rescues := root.get_node("Rescues")

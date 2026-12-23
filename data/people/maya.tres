@@ -9,25 +9,25 @@
 script = ExtResource("2_t")
 id = &"hello_far"
 when = PackedStringArray("first", "flag:sonar_recovered")
-lines = PackedStringArray("You must be {name}, the ranger who pulled the old sonar out of that wreck! I'm Maya, a researcher.", "I came to find out why so few animals live here. It looks like you've already started answering that.")
+lines = PackedStringArray("{name}! You're the one who pulled the old sonar out of that wreck, and I'd hardly unpacked.", "I'm Maya. I wrote the letter. I came back to find out where everybody went. The animals, I mean.")
 
 [sub_resource type="Resource" id="Topic_1"]
 script = ExtResource("2_t")
 id = &"hello_station"
 when = PackedStringArray("first", "built:marine_rescue_station")
-lines = PackedStringArray("{name}, you built the rescue station already? Then we'll work well together. I'm Maya, a researcher.", "I came to find out why so few animals live on this island now.")
+lines = PackedStringArray("{name}? You built a rescue station before I'd finished my tea! I'm Maya. I wrote the letter.", "I counted turtles on this beach when I was six. I'd like to know where they all went.")
 
 [sub_resource type="Resource" id="Topic_2"]
 script = ExtResource("2_t")
 id = &"hello"
 when = PackedStringArray("first")
-lines = PackedStringArray("Oh, hello! You must be {name}, the new ranger. I'm Maya, a researcher. I'm here to find out why so few animals live on this island.")
+lines = PackedStringArray("You came! {name}, isn't it? I'm Maya. I wrote the letter. I counted turtles on this beach when I was six. This morning I counted bottles.")
 
 [sub_resource type="Resource" id="Topic_3"]
 script = ExtResource("2_t")
 id = &"ending"
 when = PackedStringArray("flag:observatory_opened")
-lines = PackedStringArray("When we started, we thought we were helping six islands.")
+lines = PackedStringArray("When I wrote that letter, I thought I was asking for help with one beach.")
 
 [sub_resource type="Resource" id="Goal_4"]
 script = ExtResource("3_g")
@@ -38,13 +38,13 @@ text = "Photograph an animal"
 [sub_resource type="Resource" id="Topic_4"]
 script = ExtResource("2_t")
 id = &"photos"
-lines = PackedStringArray("Here, take my old camera. Could you photograph the animals for me? Walk up slowly, so they stay calm.", "And this is from the fundraiser back home that sent you here: 200 funding to get you started.", "And go and see Tom at the lighthouse. He's watched this beach for fifty years.")
+lines = PackedStringArray("The people back home sent this ahead for you: 200, mostly in coins.", "And here, take my old camera. Could you photograph whoever still lives here? Walk up slowly, so they stay calm.", "Then go and see Tom at the lighthouse. He's been watching this beach for fifty years.")
 instead_when = PackedStringArray("met:tom")
-instead = PackedStringArray("Here, take my old camera. Could you photograph the animals for me? Walk up slowly, so they stay calm.", "And this is from the fundraiser back home that sent you here: 200 funding to get you started.")
+instead = PackedStringArray("The people back home sent this ahead for you: 200, mostly in coins.", "And here, take my old camera. Could you photograph whoever still lives here? Walk up slowly, so they stay calm.")
 objective = SubResource("Goal_4")
 marks = &"camera"
-thanks = PackedStringArray("Look at this, {name}! Every animal here does something for this island, even the little ones.", "Now I want to know what changed for them.")
-reminder = PackedStringArray("Any luck with the photos? Walk up slowly and the animals stay calm.")
+thanks = PackedStringArray("Look at that, {name}, it's even in focus! Mine always come out as one flipper and some sky.", "Every animal here does something for this island. I want to know what changed for them.")
+reminder = PackedStringArray("Any luck with the photos? Slow feet. If you run, all you get is a picture of sand.")
 
 [sub_resource type="Resource" id="Goal_5"]
 script = ExtResource("3_g")
@@ -56,14 +56,14 @@ text = "Build the Marine Search & Rescue Station"
 [sub_resource type="Resource" id="Topic_5"]
 script = ExtResource("2_t")
 id = &"station"
-lines = PackedStringArray("How do you think we'd see what's happening out on the water?", "> From a boat? | From up high?", "Good thinking! With a search and rescue station we could send boats out to look, and to help animals in trouble. Could you build one? It's in your Make menu.")
+lines = PackedStringArray("I keep standing on the beach, squinting. How do you think we'd see what's really happening out there?", "> From a boat? | From up high?", "< A boat. Yes. No, wait. Lots of boats. | Tom's got the up high covered. We need to be out on the water.", "With a search and rescue station we could go out every day and look, and help anyone who's in trouble. Could you build us one?")
 instead_when = PackedStringArray("flag:boat_used")
-instead = PackedStringArray("You've been out on the water already, {name}. What did you see out there?", "> Litter everywhere. | Animals in trouble.", "A search and rescue station could send boats out every day: to look, and to help animals in trouble. Could you build one? It's in your Make menu.")
+instead = PackedStringArray("You've been out on the water already, {name}. What did you see?", "> Litter everywhere. | Animals in trouble.", "< Everywhere. I stopped counting at two hundred. | I was afraid you'd say that.", "With a search and rescue station we could send boats out every day. Could you build us one?")
 objective = SubResource("Goal_5")
-thanks = PackedStringArray("A real station! I'm moving my notes in right away.")
-reminder = PackedStringArray("The Marine Search & Rescue Station is in your Make menu. I'll move my notes in as soon as it's up.")
+thanks = PackedStringArray("A real station, with a door! I've been keeping my notes in a cooking pot. I'm moving in right now.")
+reminder = PackedStringArray("I've packed my notes twice already. The moment that rescue station is up, I'm in.")
 stuck_when = PackedStringArray("flag:build_menu_opened")
-stuck = PackedStringArray("You've looked in the Make menu? Building takes more than funding.", "Tom at the lighthouse has watched this island for fifty years. Ask him where to start.")
+stuck = PackedStringArray("Not enough to build with? I can count turtles, but I couldn't tell you where planks come from.", "Tom at the lighthouse can. He's mended everything on this island at least once.")
 
 [sub_resource type="Resource" id="Goal_6"]
 script = ExtResource("3_g")
@@ -74,10 +74,10 @@ text = "Find what's hidden off the coast"
 [sub_resource type="Resource" id="Topic_6"]
 script = ExtResource("2_t")
 id = &"wreck"
-lines = PackedStringArray("Look at this old chart. There's a mark off the west coast that isn't on any map today.", "What do you think it could be?", "> A rock? | Treasure!", "Let's find out! The station has a sonar: sweep that stretch of coast with it and see what echoes back.")
+lines = PackedStringArray("Look at this old chart. There's a mark off the west coast that isn't on any map today. What do you think it could be?", "> A rock? | Treasure!", "< That's what I said. Then I thought: who draws a map of one rock? | I was hoping you'd say that. Come on, let's go and be disappointed together.", "The station has a sonar. Sweep that bit of sea with it, and we'll see what answers.")
 objective = SubResource("Goal_6")
-thanks = PackedStringArray("A wreck! So that's what the old chart was marking.")
-reminder = PackedStringArray("Try a Sonar Sweep at the station. A Coastal survey mission could find it too, but it can take a few tries.")
+thanks = PackedStringArray("A wreck! A whole ship, lying there all this time, and the only one who knew was a piece of paper.")
+reminder = PackedStringArray("I've stared at that chart so long, I see it when I blink. Try a Sonar Sweep at the station. A Coastal survey might find it too, if we're lucky.")
 
 [sub_resource type="Resource" id="Goal_7"]
 script = ExtResource("3_g")
@@ -88,10 +88,10 @@ text = "Clear the litter around the old wreck"
 [sub_resource type="Resource" id="Topic_7"]
 script = ExtResource("2_t")
 id = &"clear"
-lines = PackedStringArray("The wreck is tangled with old nets and rubbish. What do you think that does to the animals swimming past?", "> They could get caught. | Let's clean it up!", "That's what I was hoping you'd say. Could you row out and clear it?")
+lines = PackedStringArray("It's wrapped in old nets, that wreck. What do you think happens to whoever swims past?", "> They could get caught. | Let's clean it up!", "< Yes. That's the bit that keeps me awake. | I knew I liked you.", "Could you row out there and clear it?")
 objective = SubResource("Goal_7")
-thanks = PackedStringArray("It's clear! Fish are already hiding in it again.")
-reminder = PackedStringArray("Is the wreck clear yet? You can pick up everything around it from your boat.")
+thanks = PackedStringArray("It's clear! I looked down this morning and there were fish in the wheelhouse. Three of them, like a crew.")
+reminder = PackedStringArray("Is the wreck clear yet? You can reach everything around it from your boat.")
 
 [sub_resource type="Resource" id="Goal_8"]
 script = ExtResource("3_g")
@@ -102,10 +102,10 @@ text = "Lift the wreck's old sonar unit"
 [sub_resource type="Resource" id="Topic_8"]
 script = ExtResource("2_t")
 id = &"sonar"
-lines = PackedStringArray("Now that it's clear, I saw something inside: an old sonar unit.", "I wonder if it still works? A ship with sonar could find its way to places nobody has mapped.", "Could you lift it into your boat? Sail right over the wreck.")
+lines = PackedStringArray("Now that we can see inside, there's an old sonar in there, bolted to the wall.", "If it still works, a ship could find places nobody's ever drawn. Could you sail right over the wreck and lift it out?")
 objective = SubResource("Goal_8")
-thanks = PackedStringArray("It works! It actually works.", "With this, a ship could find new islands. Imagine what lives out there.")
-reminder = PackedStringArray("Sail your boat right over the wreck to lift the old sonar.")
+thanks = PackedStringArray("It works! I hit it, and it works. Don't tell anyone I hit it.", "With this, {name}, a ship could find islands that aren't on any map.")
+reminder = PackedStringArray("The old sonar's still down there. Sail right over the top of the wreck and you can lift it.")
 
 [sub_resource type="Resource" id="Goal_9"]
 script = ExtResource("3_g")
@@ -116,40 +116,40 @@ text = "Build an Exploration Ship and fit the sonar"
 [sub_resource type="Resource" id="Topic_9"]
 script = ExtResource("2_t")
 id = &"ship"
-lines = PackedStringArray("What do you think is out there, past our waters?", "> Other islands? | Let's go and see!", "Maybe! An Exploration Ship goes by the dock, next to two planks. Fit the sonar to it, and we'll know.")
+lines = PackedStringArray("I've been thinking. The turtles left. So where did they go? What's out there, past our waters?", "> Other islands? | Let's go and see!", "< There must be. Nobody swims off to nothing. | You've already got one foot in the boat, haven't you?", "An Exploration Ship needs two planks of dock to tie up to. Fit the sonar to it, and we'll know.")
 objective = SubResource("Goal_9")
-thanks = PackedStringArray("Your ship can find its way now, {name}. Wherever you go, look for the people who know those waters best.", "And take photos for me! Every island has its own story.")
-reminder = PackedStringArray("Build the Exploration Ship beside two dock planks, then fit the sonar at the ship.")
+thanks = PackedStringArray("She floats, she pings, and she's yours. Wherever you go, {name}, find the people who know those waters. They'll know things I don't.", "And take pictures for me. Please. I'll be the one on the beach, waiting for the post.")
+reminder = PackedStringArray("Two planks of dock, then the ship, then the sonar goes in. I've got goosebumps, and I'm not even going.")
 
 [sub_resource type="Resource" id="Goal_10"]
 script = ExtResource("3_g")
 kind = &"flag"
 target = &"foam_traced"
-text = "Find out where the foam boxes come from"
+text = "Trace the foam boxes (rescue station)"
 
 [sub_resource type="Resource" id="Topic_10"]
 script = ExtResource("2_t")
 id = &"foam"
 when = PackedStringArray("installed>=2", "picked:foam_box>=15")
-lines = PackedStringArray("These white foam boxes keep breaking into tiny beads on the beach. You've picked up {picked:foam_box} of them, {name}.", "Where do you think they come from?", "> Fishing boats? | The beach?", "Let's find out. A rescue boat can follow the foam back along the coast: send Trace the foam boxes from the station.")
+lines = PackedStringArray("These white boxes. They crumble into beads, and the beads go everywhere. You've picked up {picked:foam_box} of them, {name}. I've been counting.", "Where do you think they start out?", "> Fishing boats? | The beach?", "< Could be. I'd like to be sure before I knock on anyone's door. | They end up on the beach. But nobody makes a box on a beach.", "A rescue boat could follow them back along the coast. Send it out to trace the foam boxes.")
 objective = SubResource("Goal_10")
-thanks = PackedStringArray("So it's the fishing boats: one trip, and the box is thrown away.")
-reminder = PackedStringArray("Send Trace the foam boxes from the rescue station, and we'll know where they come from.")
+thanks = PackedStringArray("So it's the fishing boats. One trip, and over the side it goes.")
+reminder = PackedStringArray("Has a boat gone out to trace the foam boxes yet? I don't want to guess. I want to know.")
 marks = &"foam_asked"
 
 [sub_resource type="Resource" id="Goal_11"]
 script = ExtResource("3_g")
 kind = &"stopped"
 target = &"foam_box"
-text = "Stop the foam boxes at their source"
+text = "Stop the foam boxes: a Box Return Depot (tap Make)"
 
 [sub_resource type="Resource" id="Topic_11"]
 script = ExtResource("2_t")
 id = &"boxes"
-lines = PackedStringArray("What could the boats pack their fish in instead?", "> Stronger boxes? | Ask Tom!", "Tom remembers how they did it in his father's day. A Box Return Depot by the dock could do the same: it's in your Make menu.")
+lines = PackedStringArray("I can't ask them to stop catching fish. What could they pack it in instead?", "> Stronger boxes? | Ask Tom!", "< Strong enough to come home again. I like that. | You're right. He remembers everything.", "Tom says the boats had it worked out in his father's day. Ask him. A Box Return Depot by the dock could bring it back.")
 objective = SubResource("Goal_11")
-thanks = PackedStringArray("No more foam! The same boxes go out on the boats, trip after trip.", "We didn't just clean the beach this time. We stopped it getting dirty.")
-reminder = PackedStringArray("The Box Return Depot is in your Make menu: sturdy boxes that come back to be washed and used again.")
+thanks = PackedStringArray("Not one new foam box all week. I counted twice.", "All that time I've spent cleaning beaches, {name}, and we just stopped one getting dirty.")
+reminder = PackedStringArray("Has Tom told you about the old crates? A Box Return Depot by our dock would do the same job.")
 
 [sub_resource type="Resource" id="Goal_12"]
 script = ExtResource("3_g")
@@ -161,67 +161,75 @@ text = "Open the Global Ocean Observatory (on the Map)"
 script = ExtResource("2_t")
 id = &"observatory"
 when = PackedStringArray("installed>=6", "stopped:plastic_bottle", "stopped:plastic_bag", "stopped:six_pack_rings", "stopped:foam_box", "stopped:ghost_net", "stopped:microfibres")
-lines = PackedStringArray("{name}, look at this. Six islands, six discoveries, and not one of those kinds of litter still starting.", "Your ships are Ocean Research Vessels now. What do you think we've learned?", "> It's all connected? | I'm still working it out.", "Come and see. Open the Global Ocean Observatory on your Map: it watches the whole ocean.")
+lines = PackedStringArray("Sit down a second, {name}. Six islands, and nothing new is washing in. Not rings, not bags, not nets. I've checked my numbers four times.", "What do you think we've found out?", "> It's all connected? | I'm still working it out.", "< That's what I wrote down too. Then I ran out of page. | Good. So am I. I'd worry if you weren't.", "There's a place that watches the whole ocean at once, the Global Ocean Observatory. It's on your Map now. Come and look at it with me.")
 objective = SubResource("Goal_12")
-thanks = PackedStringArray("You saw it too, didn't you? We thought we were helping six islands.", "And the world's still open, {name}. There's always more to watch.")
-reminder = PackedStringArray("The Global Ocean Observatory is at the top of your Map.")
+thanks = PackedStringArray("You saw it too, didn't you? It was never six islands.", "Don't put your boots away, {name}. I'm counting again tomorrow.")
+reminder = PackedStringArray("The Observatory's at the top of your Map. I'll wait. I'm good at waiting.")
 
 [sub_resource type="Resource" id="Topic_13"]
 script = ExtResource("2_t")
 id = &"guess_nest"
 when = PackedStringArray("built:turtle_protection_area", "nested:green_turtle<1")
-lines = PackedStringArray("Your turtle area is ready. What do you think will happen on that quiet sand?", "> A turtle will nest! | Nothing, yet.", "Let's watch and see. I'll write your guess down in your Journal.")
+lines = PackedStringArray("Your turtle area's ready, and now there's nothing to do but wait. What do you think will happen on all that quiet sand?", "> A turtle will nest! | Nothing, yet.", "< I hope so. I've sharpened my pencil. | Sensible. Turtles don't hurry for anybody.", "Your guess is in your Journal, so neither of us can cheat.")
 outcome_when = PackedStringArray("nested:green_turtle>=1")
-outcome = "A turtle came ashore at night and laid her eggs in the quiet sand. The first nest on this beach in years."
+outcome = "She came up in the dark and laid her eggs in the quiet sand. The first nest on this beach in years, and I slept right through it."
 
 [sub_resource type="Resource" id="Topic_14"]
 script = ExtResource("2_t")
 id = &"album"
 when = PackedStringArray("installed:salvaged_sonar_core", "missing_moments>0")
-lines = PackedStringArray("I'm putting together a photo record of every island's animals: not just who lives there, but what they do.", "You have {moments} of {moments_total} photo moments so far. The ones still missing are in your Journal, if you're passing by.")
+lines = PackedStringArray("I'm making a photo album of everybody, on every island. Not just who they are. What they get up to.", "You've caught {moments} of {moments_total} moments so far. Your Journal knows who's still hiding.")
 
 [sub_resource type="Resource" id="Topic_15"]
 script = ExtResource("2_t")
 id = &"out_there"
 when = PackedStringArray("installed:salvaged_sonar_core")
-lines = PackedStringArray("What do you think is happening out there? Come back and tell me everything you find.")
+lines = PackedStringArray("What's it like out there? No, start at the beginning. Leave nothing out.")
 
 [sub_resource type="Resource" id="Topic_16"]
 script = ExtResource("2_t")
 id = &"watch"
-lines = PackedStringArray("What do you think is happening on this island? Keep watching: the animals will show you.")
+lines = PackedStringArray("I'm no use at explaining things today. Sit here and watch with me. They'll show us.")
 
 [sub_resource type="Resource" id="Obs_0"]
 script = ExtResource("2_t")
 id = &"dolphins_lead"
 when = PackedStringArray("animals:bottlenose_dolphin>=1")
-lines = PackedStringArray("Did you notice? Once a dolphin trusts you, after a little play it swims off ahead of your boat, and it's leading you to floating litter. Follow it!")
+lines = PackedStringArray("Play with a dolphin for a while, then see what it does. It swims off ahead, and waits for you to catch up. It's found some litter. Follow it!")
 
 [sub_resource type="Resource" id="Obs_1"]
 script = ExtResource("2_t")
 id = &"turtles_quiet"
 when = PackedStringArray("built:turtle_protection_area")
-lines = PackedStringArray("Turtles want a quiet beach to nest. If anything else is built close to a protection area, within two tiles, they won't nest there. Docks and trees are fine.")
+lines = PackedStringArray("I measured it. Turtles won't nest with a building within two tiles of their area. Docks and trees, they don't mind. Buildings, no.")
 
 [sub_resource type="Resource" id="Obs_2"]
 script = ExtResource("2_t")
 id = &"crab_young"
 when = PackedStringArray("young:ghost_crab>=1")
-lines = PackedStringArray("The baby ghost crabs are almost see-through, the colour of the sand. That keeps them hidden from hungry birds.")
+lines = PackedStringArray("Have you seen the baby ghost crabs? You probably have, and didn't know it. They're the same colour as the sand, so the birds can't find them.")
 
 [sub_resource type="Resource" id="Obs_3"]
 script = ExtResource("2_t")
 id = &"dolphin_young"
 when = PackedStringArray("young:bottlenose_dolphin>=1")
-lines = PackedStringArray("There's a dolphin calf! It swims tucked in close to its mother, riding along in the water she pushes. It stays with her for years.")
+lines = PackedStringArray("There's a dolphin calf! It tucks in beside its mother and rides along in the water she pushes. It'll stay with her for years.")
 
 [sub_resource type="Resource" id="Want"]
 script = ExtResource("2_t")
 id = &"want"
 when = PackedStringArray()
-lines = PackedStringArray("My mum studied turtles here when I was little. Her old notebook says the beach was full of them.", "One day I'd like to write a good number in it again.")
+lines = PackedStringArray("I've still got my mum's old notebook. The numbers in it go down every spring, and then they stop.", "I'd like to write a good one on the next line.")
 outcome_when = PackedStringArray("animals:green_turtle>=10")
-outcome = "Ten turtles, {name}! I wrote it in Mum's notebook today, under her old counts. The beach is coming back."
+outcome = "Ten turtles, {name}! I phoned Mum and read her the number. She made me read it twice."
+
+[sub_resource type="Resource" id="Topic_lantern_back"]
+script = ExtResource("2_t")
+id = &"lantern_back"
+when = PackedStringArray("heard:lantern")
+lines = PackedStringArray("Tom told you about a woman with a lantern? And a little girl who wouldn't stop asking questions?", "> Was it you? | Was it your mum?", "< It was me. He's known since I got off the boat, and he never said a word. | It was Mum. And the one with the questions was me. He's known since I got off the boat.", "He used to bring us soup.")
+once = true
+aside = true
 
 [resource]
 script = ExtResource("1_p")
@@ -231,8 +239,8 @@ short_name = "Maya"
 job = "Researcher"
 region = &"home_island"
 role = &"objective"
-storm_worry = "{name}, the barometer's dropping fast. A storm is on its way! Look at those clouds out past the reef. Secure what you can, and keep the turtle areas safe."
-storm_after = "Wow, {name}, that storm was incredible! The wind nearly took my notebook. There's litter everywhere now, and some buildings took a beating. Could you help clean up and fix the damage?"
+storm_worry = "{name}, the barometer's dropping, and so is my stomach. There's a storm coming. Look at those clouds! Secure what you can, the turtle areas first."
+storm_after = "Are you all right? The wind took my notebook, and I chased it down the beach in my socks. There's litter everywhere, and things are broken. Shall we start?"
 spot = Vector2(304, 16)
 where = "at her field camp"
 moves_to = &"marine_rescue_station"
@@ -244,9 +252,9 @@ hair_colour = Color(0.1, 0.07, 0.06, 1)
 shirt = Color(0.18, 0.56, 0.51, 1)
 trousers = Color(0.54, 0.48, 0.33, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_lantern_back"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2"), SubResource("Obs_3")])
 want = SubResource("Want")
-visit_line = "I had to see the {island} for myself, {name}. {host} and I have been comparing notebooks all morning."
-year_line = "One year, {name}! Mum's notebook has a new page now, and it's all yours."
+visit_line = "I had to see the {island} for myself, {name}. {host} and I have been comparing notebooks since breakfast. Mine's muddier."
+year_line = "One year, {name}! Mum's notebook has a whole new page, and you're on most of it."
 top = 0

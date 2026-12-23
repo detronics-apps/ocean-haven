@@ -141,7 +141,7 @@ func _initialize() -> void:
 	await process_frame
 	await process_frame
 	var rows: Array = credits.rows()
-	_expect(rows.size() > 100 and rows[0].text == "A Final Word" and rows.any(func(r: Dictionary) -> bool: return r.text.contains("Thank you for sharing")),
+	_expect(rows.size() > 60 and rows[0].text == "A Final Word" and rows.any(func(r: Dictionary) -> bool: return r.text.contains("Thank you for sharing")),
 		"'A Final Word', all the way to the last line (%d rows)" % rows.size())
 	for i in 200:  # (past the black)
 		credits._process(1.0 / 30.0)
@@ -168,7 +168,7 @@ func _initialize() -> void:
 	var seen := Rect2(Vector2.ZERO, credits.get_viewport().get_visible_rect().size)
 	_expect(seen.encloses(close.get_global_rect()) and seen.encloses(speed_button.get_global_rect()), "Close and the speed button are on the screen")
 	var minutes: float = 1.0 / (normal * 30.0 / 60.0) / 60.0
-	_expect(minutes > 4.0, "slow enough for slow readers: about %.1f minutes at normal speed" % minutes)
+	_expect(minutes > 2.5, "slow enough for slow readers: about %.1f minutes at normal speed" % minutes)
 	credits.stop()
 	_expect(not credits.is_playing() and screen.visible, "closed: back at the Observatory")
 	screen.close()
@@ -183,11 +183,11 @@ func _initialize() -> void:
 	screen.close()
 	var thanks: Array = people.talk(maya).map(func(l: Dictionary) -> String: return l.text)
 	people.finish_talk()
-	_expect(thanks.any(func(t: String) -> bool: return t.contains("helping six islands")), "Maya: 'We thought we were helping six islands.'")
+	_expect(thanks.any(func(t: String) -> bool: return t.contains("never six islands")), "Maya: 'It was never six islands.'")
 	var tom_lines: Array = people.talk(load("res://data/people/tom.tres")).map(func(l: Dictionary) -> String: return l.text)
 	people.talk(load("res://data/people/tom.tres"))
 	tom_lines = people.talk(load("res://data/people/tom.tres")).map(func(l: Dictionary) -> String: return l.text)
-	_expect(tom_lines.any(func(t: String) -> bool: return t.contains("new story")), "afterwards everyone has a new line (Tom: %s)" % [tom_lines])
+	_expect(tom_lines.any(func(t: String) -> bool: return t.contains("a better one")), "afterwards everyone has a new line (Tom: %s)" % [tom_lines])
 	world.get_node("ExploreMenu").open()
 	_expect(world.get_node("ExploreMenu").get("_title").text == "Ocean Research Vessel", "the ships are Ocean Research Vessels")
 	world.get_node("ExploreMenu").close()

@@ -19,7 +19,7 @@ extends Resource
 ## It's found once these hold (People.check), e.g. the rescue station is built.
 @export var offer_when: PackedStringArray = []
 ## Said when it's found (on the HUD) and the first time the ranger visits.
-@export_multiline var found_note: String
+@export_multiline var found_note: String  # (said by `person` when the ranger next talks to them)
 @export_multiline var intro: String
 ## Game days in care before it goes home.
 @export var days := 6

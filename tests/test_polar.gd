@@ -157,7 +157,8 @@ func _initialize() -> void:
 
 	# --- After an Ice Survey, old ice shows bluish (it can be told by eye) ---
 	fleet.unmark(&"old_ice_shown")
-	eco.run_mission(load("res://data/missions/ice_survey.tres"))
+	var survey: Dictionary = eco.run_mission(load("res://data/missions/ice_survey.tres"))
+	_expect(not survey.found.is_empty(), "the survey marks what it found (%s)" % survey.detail)
 	var old_cells: Array = eco._base.keys().filter(func(c: Vector2i) -> bool: return eco.is_old_ice(c))
 	_expect(fleet.has_flag(&"old_ice_shown") and old_cells.size() > 0, "an ice survey shows the old ice (%d tiles)" % old_cells.size())
 

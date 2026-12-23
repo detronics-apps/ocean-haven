@@ -9,19 +9,19 @@
 script = ExtResource("2_t")
 id = &"hello_far"
 when = PackedStringArray("first", "flag:mangrove_flowing")
-lines = PackedStringArray("{name}! You're the one who got the water flowing again. I'm Rosa. I fish these waters.", "My nets aren't empty any more.")
+lines = PackedStringArray("{name}. So you're the one who got the water moving. I'm Rosa.", "My nets have fish in them again. I'm not going to make a speech about it.")
 
 [sub_resource type="Resource" id="Topic_1"]
 script = ExtResource("2_t")
 id = &"hello"
 when = PackedStringArray("first")
-lines = PackedStringArray("Hello, {name}. I'm Rosa. I fish here, like my mother did.", "My nets come up nearly empty these days.")
+lines = PackedStringArray("You're {name}? Rosa. I'd shake your hand, but mine smells of fish.", "One fish. That was today's catch.")
 
 [sub_resource type="Resource" id="Topic_2"]
 script = ExtResource("2_t")
 id = &"ending"
 when = PackedStringArray("flag:observatory_opened")
-lines = PackedStringArray("My nets are full, and the fish start their lives right here in the pools.")
+lines = PackedStringArray("The fish start out in our pools and end up everywhere. I tell people that now. I never used to tell people things.")
 
 [sub_resource type="Resource" id="Goal_3"]
 script = ExtResource("3_g")
@@ -33,10 +33,10 @@ text = "Build the Mangrove Waterworks Station"
 [sub_resource type="Resource" id="Topic_3"]
 script = ExtResource("2_t")
 id = &"station"
-lines = PackedStringArray("The young fish used to grow up in the pools back in the mangroves. Why do you think they've gone?", "> The pools are cut off? | The water's bad?", "Maybe both. A waterworks station could show us where the water goes, and where it doesn't.")
+lines = PackedStringArray("There used to be so many young fish in those pools, you could hear them. Now you can hear me complaining. Why do you think they've gone?", "> The pools are cut off? | The water's bad?", "< Could be. That's what my mother would have said. | Could be. I've smelled better.", "I don't like could-be. A waterworks station would show us where the water goes, and where it doesn't. Will you build it?")
 objective = SubResource("Goal_3")
-thanks = PackedStringArray("Now we can see the water! Some of those pools haven't had fresh sea water in years.")
-reminder = PackedStringArray("The Waterworks Station is in your Make menu. Then we'll see where the water flows.")
+thanks = PackedStringArray("There. Now I can see it. Some of those pools haven't had fresh sea in years, and I've been blaming my nets.")
+reminder = PackedStringArray("I can't fix water I can't see, {name}. We need that waterworks station.")
 
 [sub_resource type="Resource" id="Goal_4"]
 script = ExtResource("3_g")
@@ -47,18 +47,18 @@ text = "Get the water flowing: link 3 nursery pools to the sea, island at 70 %"
 [sub_resource type="Resource" id="Topic_4"]
 script = ExtResource("2_t")
 id = &"flowing"
-lines = PackedStringArray("The pools are full of silt, cut off from the sea. How do you think the little fish get in and out?", "> They can't! | Through channels?", "Then let's give them a way. The station has a map of the channels: try a Channel Flow there.", "Open every water gate, I say: the fish need the sea. Samuel thinks I'm wrong. Ask him, if you must!")
+lines = PackedStringArray("It's silt. The channels are choked with it. So how's a fish the size of my thumb meant to get in?", "> They can't! | Through channels?", "< No. And they can't get out again, either. | If there were any. You'll have to dig them.", "Try a Channel Flow at the station first, so you know where to dig. And open every water gate you see. Samuel will say I'm wrong. Samuel builds boats.")
 objective = SubResource("Goal_4")
-thanks = PackedStringArray("Look! Tiny snappers in the channels. When these pools fill with young fish, my nets aren't empty any more.", "Samuel and I argued about those gates for years. You found the balance between us.")
-reminder = PackedStringArray("How are the channels coming along? The station's water survey shows which pools are cut off.")
+thanks = PackedStringArray("Look. Down there, by the roots. Dozens of them, no bigger than my thumb.", "And yes, all right, I've spoken to Samuel. Some gates open, some shut. Don't look so pleased.")
+reminder = PackedStringArray("Still digging? Samuel watches that water all day from his yard. Ask him which way it isn't going. I'd help, but I've got one fish to sell.")
 
 [sub_resource type="Resource" id="Topic_5"]
 script = ExtResource("2_t")
 id = &"guess_pools"
 when = PackedStringArray("asked:flowing")
-lines = PackedStringArray("When the pools join the sea again, who do you think will come in first?", "> Little fish! | Flamingos!", "Let's watch. Your guess is in your Journal.")
+lines = PackedStringArray("When the sea gets back into those pools, who's first through the door?", "> Little fish! | Flamingos!", "< They'd better be. | Ha. They'd have to wipe their feet.", "It's in your Journal. We'll see.")
 outcome_when = PackedStringArray("flag:mangrove_flowing")
-outcome = "Young snappers came in with the tide first. The pools are a nursery: shallow, safe from big fish, full of food."
+outcome = "It was the little snappers. They came in with the first good tide. It's shallow, the big fish can't follow, and there's plenty to eat. I'd go in first too."
 
 [sub_resource type="Resource" id="Goal_6"]
 script = ExtResource("3_g")
@@ -70,10 +70,10 @@ text = "Gather 5 pieces of mangrove resin"
 [sub_resource type="Resource" id="Topic_6"]
 script = ExtResource("2_t")
 id = &"resin"
-lines = PackedStringArray("Full-grown mangroves drop old branches, sticky with resin. My mother sealed her boat with it.", "Could you gather five? It could protect your ships' instruments too.")
+lines = PackedStringArray("Old mangroves drop their dead branches, and they're sticky with resin. My mother sealed her boat with it, and that boat's older than I am.", "Bring me five. If it keeps the sea out of a boat, it'll keep it out of your instruments.")
 objective = SubResource("Goal_6")
-thanks = PackedStringArray("Five! That's enough to seal a whole set of instruments against the salt.")
-reminder = PackedStringArray("Fallen branches lie by full-grown mangroves each morning.")
+thanks = PackedStringArray("Five. That'll do. Don't touch your hair now. Or do, and see what happens.")
+reminder = PackedStringArray("The branches drop overnight, under the big mangroves. Go in the morning.")
 
 [sub_resource type="Resource" id="Goal_7"]
 script = ExtResource("3_g")
@@ -84,77 +84,77 @@ text = "Build this island's Exploration Ship and fit the Mangrove Resin"
 [sub_resource type="Resource" id="Topic_7"]
 script = ExtResource("2_t")
 id = &"ship"
-lines = PackedStringArray("What do you think lies past these waters?", "> More islands? | Let's go and see!", "Build this island's Exploration Ship beside two dock planks, and fit the Mangrove Resin to it. Then we'd find out.")
+lines = PackedStringArray("You've got that look. My son gets it when there's a boat in the bay. What do you think's out there?", "> Other fishers? | Let's go and see!", "< Fishing the wrong way round, I expect. | You haven't even got a ship yet. Sit down.", "Two planks of dock, then the ship, and seal her instruments with the resin. Then you can go and see.")
 objective = SubResource("Goal_7")
-thanks = PackedStringArray("Fair winds, {name}. There are more fish here than when I was young.")
-reminder = PackedStringArray("The Exploration Ship goes beside two dock planks, from the Make menu. Fit the Mangrove Resin at the ship (Explore).")
+thanks = PackedStringArray("Fair winds, {name}. Go on, before I say something nice.")
+reminder = PackedStringArray("Two planks of dock. The ship. The resin goes on the instruments. Are you writing this down?")
 
 [sub_resource type="Resource" id="Goal_8"]
 script = ExtResource("3_g")
 kind = &"flag"
 target = &"bags_traced"
-text = "Find out where the plastic bags come from"
+text = "Trace the bags (Waterworks Station)"
 
 [sub_resource type="Resource" id="Topic_8"]
 script = ExtResource("2_t")
 id = &"bags"
 when = PackedStringArray("installed:mangrove_resin", "picked:plastic_bag>=12")
-lines = PackedStringArray("The bags catch in the mangrove roots like leaves in a fence. You've pulled out {picked:plastic_bag} of them.", "Where do you think they come from?", "> The market? | The tide?", "The waterworks station can follow the water back up the channels: send Trace the bags.")
+lines = PackedStringArray("I pulled my net up this morning and it was full. Of bags. You've had {picked:plastic_bag} of them out of the roots yourself.", "So where are they coming from?", "> The market? | The tide?", "< That's where I sell my fish, so I hope you're wrong. | The tide brings them. Somebody gives them to the tide.", "The station can follow the water back up the channels. Have it trace the bags.")
 objective = SubResource("Goal_8")
-thanks = PackedStringArray("The fish market! Every fish goes home in a new bag, used once.")
-reminder = PackedStringArray("Send Trace the bags from the waterworks station.")
+thanks = PackedStringArray("It's the fish market. My fish. Every one I ever sold went home in a new bag, and I never thought about it once.")
+reminder = PackedStringArray("Has the station traced those bags yet? I want to know whose door to knock on.")
 marks = &"bags_asked"
 
 [sub_resource type="Resource" id="Goal_9"]
 script = ExtResource("3_g")
 kind = &"stopped"
 target = &"plastic_bag"
-text = "Stop the plastic bags at their source"
+text = "Stop the bags: a Weaving Workshop (tap Make)"
 
 [sub_resource type="Resource" id="Topic_9"]
 script = ExtResource("2_t")
 id = &"weaving"
-lines = PackedStringArray("What do you think people carried their fish in before plastic?", "> Baskets? | Ask Samuel!", "Samuel's family wove baskets. Ask him, then build a Weaving Workshop: it's in your Make menu now.")
+lines = PackedStringArray("People ate fish before there was plastic. So what did they carry it home in?", "> Baskets? | Ask Samuel!", "< Baskets. Samuel's grandmother made them. He'll tell you. He'll tell you for an hour. | He'll be unbearable about it. But yes.", "Talk to him, then build a Weaving Workshop. I'll sell my fish in a basket, or I won't sell it.")
 objective = SubResource("Goal_9")
-thanks = PackedStringArray("Baskets at the market! One basket lasts for years of market days, and when it wears out it rots away like a leaf.")
-reminder = PackedStringArray("The Weaving Workshop is in your Make menu. Samuel knows the leaves to use.")
+thanks = PackedStringArray("Not a bag in the place. Baskets on every arm, and Samuel walking up and down as if he'd invented them.", "They last for years. When one wears out, you throw it on the garden, and it turns into garden.")
+reminder = PackedStringArray("I'm still waiting on that Weaving Workshop. Samuel knows which leaves. He knows every leaf.")
 
 [sub_resource type="Resource" id="Topic_10"]
 script = ExtResource("2_t")
 id = &"full_nets"
 when = PackedStringArray("animals:juvenile_snapper>=10")
-lines = PackedStringArray("My nets are full again. There are more fish than when I was young.")
+lines = PackedStringArray("Full nets. More than when I was young. I counted twice, because I don't believe in luck.")
 
 [sub_resource type="Resource" id="Topic_11"]
 script = ExtResource("2_t")
 id = &"chat"
-lines = PackedStringArray("Something happening to the fish? You come and tell me.")
+lines = PackedStringArray("If the fish do something odd, you tell me. If Samuel does something odd, that's just Samuel.")
 
 [sub_resource type="Resource" id="Obs_0"]
 script = ExtResource("2_t")
 id = &"crabs_channels"
 when = PackedStringArray("animals:mangrove_crab>=1")
-lines = PackedStringArray("The mangrove crabs dig and turn over the mud, which helps keep the channels from silting up. A few crabs help; too many and the banks crumble in.")
+lines = PackedStringArray("See the crabs digging in the channels? Good. They keep the silt out. A few, mind. Too many, and they'll dig the banks down on top of us.")
 
 [sub_resource type="Resource" id="Obs_1"]
 script = ExtResource("2_t")
 id = &"snappers_reef"
 when = PackedStringArray("animals:juvenile_snapper>=1")
-lines = PackedStringArray("Young snappers grow up in the nursery pools, safe among the mangrove roots. When they're big enough, they swim out to the reef.")
+lines = PackedStringArray("The little snappers hide in the roots till they're big enough. Then they're off, out to the reef. No thank you, no goodbye.")
 
 [sub_resource type="Resource" id="Obs_2"]
 script = ExtResource("2_t")
 id = &"flamingo_young"
 when = PackedStringArray("young:american_flamingo>=1")
-lines = PackedStringArray("Have you seen the flamingo chick? It's grey and fluffy, not pink at all! Flamingos turn pink from the food they eat, and it takes a couple of years.")
+lines = PackedStringArray("That grey fluffy thing is a flamingo chick. It's not pink at all! They go pink from what they eat, and it takes a couple of years.")
 
 [sub_resource type="Resource" id="Want"]
 script = ExtResource("2_t")
 id = &"want"
 when = PackedStringArray()
-lines = PackedStringArray("My family fished these pools for years. When the pools went quiet, we stopped.", "I want to show my son where the young fish grow.")
+lines = PackedStringArray("My family fished these pools till they went quiet. Then we stopped coming. Nobody decided it. We just stopped.", "My son's never seen them with fish in. I'd like him to.")
 outcome_when = PackedStringArray("health>=70")
-outcome = "I took my son to the pools at dawn, {name}. Little snappers everywhere, darting between the roots. He wants to be a fisher, the careful kind."
+outcome = "I took my son to the pools at dawn, {name}. He lay on his belly and watched the little ones for two hours. He says he's going to be a fisher. The careful sort."
 
 [resource]
 script = ExtResource("1_p")
@@ -164,8 +164,8 @@ short_name = "Rosa"
 job = "Fisher"
 region = &"mangrove_coast"
 role = &"objective"
-storm_worry = "Look how dark it is inland, {name}. That's a flash flood coming: the rain up there will rush down the channels. Open your gates so it can flush through!"
-storm_after = "{name}, that flood was scary! Brown water everywhere, rushing past the station. Silt in the channels, rubbish all over. Please help clean up and fix the damage?"
+storm_worry = "It's black over the hills, {name}. When that flood comes down the channels, it won't stop to say hello. Open your gates and let it through. Secure the rest."
+storm_after = "Brown water up to my knees, {name}. Silt in the channels, rubbish in the trees, and some of the buildings knocked about. I've rolled my sleeves up. Now you."
 spot = Vector2(10064, -464)
 where = "by her boat on the shore"
 moves_to = &"waterworks_station"
@@ -182,6 +182,6 @@ place = ExtResource("4_place")
 topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
-visit_line = "So this is the {island}, {name}! {host} and I have been talking about fish since breakfast."
-year_line = "A year, and my nets have young fish in them again. The pools did that, and you did the pools."
+visit_line = "So this is the {island}. {host}'s been telling me how they fish here. I've been very polite about it, {name}."
+year_line = "One year. My nets are full, and my son can swim. That's all I'm going to say, {name}, so don't get used to it."
 top = 0

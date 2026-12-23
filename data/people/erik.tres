@@ -9,92 +9,92 @@
 script = ExtResource("2_t")
 id = &"hello"
 when = PackedStringArray("first")
-lines = PackedStringArray("Hello, {name}. I'm Erik. I've written down the ice every day for thirty years.", "When I started, the ice stayed much longer. I've got it all in my notebooks.")
+lines = PackedStringArray("Minus nineteen. Wind from the north. One new ranger. There, {name}, you're in the book.", "Erik. Thirty years of this, a page a day. The ice used to stay a good deal longer. It's all in there.")
 
 [sub_resource type="Resource" id="Topic_1"]
 script = ExtResource("2_t")
 id = &"ending"
 when = PackedStringArray("flag:observatory_opened")
-lines = PackedStringArray("My notebooks have a new page now: the year the ocean came back.")
+lines = PackedStringArray("Today's page says: clear, light wind, the ocean came back. I underlined it.")
 
 [sub_resource type="Resource" id="Topic_2"]
 script = ExtResource("2_t")
 id = &"caught"
 when = PackedStringArray("tangled>=1")
-lines = PackedStringArray("Something's caught out there. Go gently: you can free it.")
+lines = PackedStringArray("Note for today: something's caught out there. Go gently, and you can free it. Then I can cross it out.")
 
 [sub_resource type="Resource" id="Topic_3"]
 script = ExtResource("2_t")
 id = &"terns"
 when = PackedStringArray("soon:terns_arriving")
-lines = PackedStringArray("The terns come back early each spring, all the way from the far south. Thirty years, and they've never missed one.")
+lines = PackedStringArray("Any day now, if they come: the terns. All the way from the far south, early in spring. I've left a space on the page.")
 
 [sub_resource type="Resource" id="Topic_4"]
 script = ExtResource("2_t")
 id = &"old_ice"
 when = PackedStringArray("!flag:polar_balanced")
-lines = PackedStringArray("Pups need ice that lasts. The white ice in the middle never melts: that's the old ice.", "And boats break the thin ice while it freezes. Keep them out of the channels then.")
+lines = PackedStringArray("See the white ice in the middle, the sort that never melts? That's the old ice. Pups need that kind. The rest is only visiting.", "And keep your boats out of the channels while it freezes. They break it up, and then nobody can get across.")
 
 [sub_resource type="Resource" id="Topic_5"]
 script = ExtResource("2_t")
 id = &"on"
 when = PackedStringArray("installed:ice_core")
-lines = PackedStringArray("Go back to the Starting Island some time. Old Tom will want to hear all about it.")
+lines = PackedStringArray("Go back and see old Tom on the Starting Island some time. Tell him the wind's from the north. He'll want to know.")
 
 [sub_resource type="Resource" id="Topic_6"]
 script = ExtResource("2_t")
 id = &"chat"
-lines = PackedStringArray("The ice remembers everything. So do my notebooks.")
+lines = PackedStringArray("Minus twelve, light snow, nothing to report. I like those days.")
 
 [sub_resource type="Resource" id="Obs_0"]
 script = ExtResource("2_t")
 id = &"skua_trouble"
 when = PackedStringArray("animals:arctic_skua>=1")
-lines = PackedStringArray("The skua circles over trouble. When you see it going round and round, something down there needs help.")
+lines = PackedStringArray("When the skua goes round and round, somebody down there's in trouble. I've got nineteen pages of that, and it's been right every time.")
 
 [sub_resource type="Resource" id="Obs_1"]
 script = ExtResource("2_t")
 id = &"rubbish_bears"
 when = PackedStringArray("animals:polar_bear>=1", "!flag:bear_at_camp")
-lines = PackedStringArray("A polar bear can smell food from a long way off. Keep rubbish away from the camp, or a bear will come to see what it is.")
+lines = PackedStringArray("A polar bear can smell its dinner from a very long way off. It can smell yours, too. Keep the camp clean, or you'll have company.")
 
 [sub_resource type="Resource" id="Obs_storm"]
 script = ExtResource("2_t")
 id = &"warmer_storms"
 when = PackedStringArray("flag:storm_struck")
-lines = PackedStringArray("Forty winters of notebooks, {name}. The storms come stronger now than when I started. Warmer seas give them more to feed on.")
+lines = PackedStringArray("I looked it up, {name}. The storms are stronger than when I started this book. Warmer seas, you see. It gives them more to feed on.")
 
 [sub_resource type="Resource" id="Obs_2"]
 script = ExtResource("2_t")
 id = &"bear_young"
 when = PackedStringArray("young:polar_bear>=1")
-lines = PackedStringArray("A polar bear cub! It'll stay with its mother for about two years, learning to hunt seals on the ice.")
+lines = PackedStringArray("Today: one polar bear cub. It'll stay with its mother for about two years, learning to hunt on the ice. I drew it in the margin.")
 
 [sub_resource type="Resource" id="Obs_3"]
 script = ExtResource("2_t")
 id = &"tern_young"
 when = PackedStringArray("young:arctic_tern>=1")
-lines = PackedStringArray("Tern chicks are speckled like the stones they hatch on. Hard to spot, so watch your step!")
+lines = PackedStringArray("Mind your feet. Tern chicks look exactly like the stones they're sitting on. I've apologised to a lot of stones.")
 
 [sub_resource type="Resource" id="Want"]
 script = ExtResource("2_t")
 id = &"want"
 when = PackedStringArray()
-lines = PackedStringArray("My grandfather started this weather log. Every spring he wrote: the terns are back.", "The last pages just say: none.")
+lines = PackedStringArray("This was my grandfather's log before it was mine. Every spring he wrote the same thing: the terns are back.", "Three springs now, I've had to write: none.")
 outcome_when = PackedStringArray("flag:seen_terns_arriving")
-outcome = "I wrote it in Grandad's log today, {name}: the terns are back. First time in years."
+outcome = "The terns are back. I wrote it in Grandad's log, {name}. Then I went outside and said it out loud."
 
 [resource]
 script = ExtResource("1_p")
-scared_line = "Stay close, {name}, there's a bear about! Forty winters up here and they still make my heart race. It's the rubbish that drew it: clear that, and it'll leave on its own."
+scared_line = "Stay by me, {name}, there's a bear about. Thirty years, and they still make my pencil shake. It's the rubbish it's after. Clear that, and it'll leave."
 id = &"erik"
 display_name = "Erik Holm"
 short_name = "Erik"
 job = "Weather watcher"
 region = &"arctic_ocean"
 role = &"hint"
-storm_worry = "Forty winters and I know that sky, {name}: a snowstorm's coming, strong enough to break the ice. Tie everything down!"
-storm_after = "Well, {name}, that was a wild one! Ice cracking like thunder, snow everywhere. The wind scattered rubbish all over the island. Help me tidy it up and fix the damage?"
+storm_worry = "Pressure falling, wind rising, sky the colour of slate. I know that page, {name}. It's a snowstorm, and it could break the ice. Secure everything."
+storm_after = "I've run out of words for wind, {name}. The ice went off like thunder. There's rubbish everywhere, and things to mend. I've left a page for when it's done."
 spot = Vector2(25232, 336)
 where = "at the weather hut"
 place_offset = Vector2(-56, 8)
@@ -109,6 +109,6 @@ place = ExtResource("4_place")
 topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2"), SubResource("Obs_3"), SubResource("Obs_storm")])
 want = SubResource("Want")
-visit_line = "I came to see the weather on the {island}, {name}. {host} says it's always like this. Imagine!"
-year_line = "My notebook says: one year, mostly fair weather. Happy Ocean Day, {name}!"
+visit_line = "Plus twenty-four, {name}. Plus! I've written it down twice. {host} says the {island}'s always like this."
+year_line = "One year in the book, {name}. Mostly fair, good company. Happy Ocean Day."
 top = 2

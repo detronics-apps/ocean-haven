@@ -1,0 +1,76 @@
+# The storybook: how BlueHaven tells its story
+
+The plan the owner chose (version B, "The storybook"). Rules for anyone writing a line or a scene.
+
+## How people talk
+
+- **Two short sentences a bubble.** One thought. A seven-year-old reads it out loud.
+- **One real detail** beats any adjective: "He used to bring us soup", not "he was always kind".
+- **Nobody says the lesson.** No "everything is connected", no "every animal matters". The player
+  works it out, or doesn't.
+- **Nobody knows they're in a game.** No menus, buttons or percentages in anyone's mouth (the goal
+  line may say "tap Make").
+- **They answer what you said.** `"> A rock? | Treasure!"` is followed by `"< answer to the first |
+  answer to the second"`. `tests/test_story.gd` fails if an answer is missing.
+- **They have lives.** They're wrong sometimes, they argue (Rosa and Samuel), they feel guilty (Bram).
+- Hints only come from hint-givers; objective-givers ask, and may send the ranger to them.
+
+| Who | How they sound |
+|---|---|
+| Maya | Thinks out loud, counts everything, corrects herself |
+| Tom | Dry, short, never excited. Changes the subject when it gets personal |
+| Finn | Talks fast, runs on, goes quiet when it matters. Sold urchins the boom year and never asked why |
+| Ines | Feeds you first. Bossy and kind; everything is a kitchen |
+| Rosa | Blunt and proud, no compliments, softer than she lets on. Argues with Samuel |
+| Samuel | Slow. Starts with a saying, then spoils it. Teases Rosa |
+| Kai | A tinkerer with half-finished inventions, who admits what broke |
+| Leilani | Whispers and points, as if she's under water |
+| Imani | A calm pilot with a checklist, then suddenly delighted |
+| Bram | Few words. Leaves the hard part out, until the net |
+| Sanna | Exact, says what she doesn't know, drier than she looks |
+| Erik | Reads from his notebook; a weather report for everything |
+
+## The threads
+
+- **The empty line.** Maya and her mum counted turtles: 41, 36, 22, 9, 3. The game is the next number.
+- **The lantern.** Once six turtles are back, Tom lets slip that he watched a woman and a little
+  girl with a lantern on his beach, years ago (`tom/lantern`). Then Maya can tell the rest
+  (`maya/lantern_back`: "He used to bring us soup").
+- **Bram's net.** The net round the first turtle was his. When he's told, his scene plays.
+- **Everyone's want** comes true because of something the ranger did (`PersonData.want`).
+
+A secret that can't wait is a topic with `aside` + `once`: said after whatever else they had to say,
+as soon as its `when` holds.
+
+## The scenes
+
+`data/story/*.tres` (StoryData, its pages StoryPage), shown by StoryScreen, painted by StoryStage. Under
+a minute each, one or two sentences a page, always skippable, all of them in the Journal afterwards
+("The story so far"). Never a gameplay fact that isn't said elsewhere.
+
+| Scene | When | Pages |
+|---|---|---|
+| `opening` | A new game, before the ranger is made | The beach by lantern · the notebook · the beach now · the letter |
+| `arrival` | After the ranger is made | Rowing in · Chapter One, The empty page |
+| `chapter_<island>` | The first time an island is found | One page: chapter number (the order found), title, a line from someone there |
+| `bram_net` | After Bram hears about the tag (`TalkTopic.scene`) | The storm · the net in the dark · its way across the chart · the turtle freed |
+
+A new page: a picture is a function `_name()` in `scripts/ui/story_stage.gd` (480 x 300, the game's own
+sprites at twice their size), then a StoryPage with `picture = &"name"`. A chapter picture
+(`chapter:<island>`) needs nothing: it looks slowly over the island's start picture (`look` sets where).
+
+**The art is a placeholder**, made to be replaced by the owner's own at the same size, in
+`assets/ui/story/`:
+
+| Picture | Size | Made by |
+|---|---|---|
+| `beach`, `arrival` | 480 x 300 | `tools/make_story_pictures.gd` (the real island, photographed; run it with a window) |
+| `trawler` | 230 x 170 | `tools/make_story_art.py` |
+| `net` (with its tag) | 130 x 104 | same |
+| `desk`, `chart` | 480 x 300 | same |
+| `notebook` | 400 x 272 | same (the words and tallies are written by the game) |
+| `letter` | 270 x 284 | same (the game writes the words) |
+| `pencil` | 90 x 14 | same |
+
+Not built (offered, not picked): a closing page per island, a night scene for the first nest,
+postcards home, Maya's mum visiting.

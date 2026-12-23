@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/story_data.gd" id="1_s"]
+[ext_resource type="Script" path="res://scripts/systems/story_page.gd" id="2_p"]
+
+[sub_resource type="Resource" id="Page_0"]
+script = ExtResource("2_p")
+picture = &"chapter:deep_sea"
+look = PackedVector2Array(15640, 640, 15429, 615)
+title = "Whatever is down there"
+text = "\"Folk say there's nothing in that water. Folk haven't sat up here at night and listened.\""
+who = &"bram"
+sound = &"arrive"
+
+[resource]
+script = ExtResource("1_s")
+id = &"chapter_deep_sea"
+title = "Whatever is down there"
+pages = Array[ExtResource("2_p")]([SubResource("Page_0")])

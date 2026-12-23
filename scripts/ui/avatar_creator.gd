@@ -81,6 +81,7 @@ func _ready() -> void:
 func open() -> void:
 	_before = RangerProfile.look.duplicate()
 	_name.text = RangerProfile.ranger_name
+	_subtitle.text = "BUILD YOUR CHARACTER" if RangerProfile.created else "The letter was for..."  # (after Maya's letter)
 	visible = true
 	get_tree().paused = true
 	_show_tab()

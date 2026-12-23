@@ -9,81 +9,81 @@
 script = ExtResource("2_t")
 id = &"booby_trees"
 when = PackedStringArray("flag:sprouted_tropical_reef")
-lines = PackedStringArray("Have you seen the little palm? Red-footed boobies nest in trees and bushes.", "One day, when it's grown, it could hold their nests.")
+lines = PackedStringArray("Shh. Look. There's a little tree! We've never had a tree.", "Red-footed boobies nest in trees. When it's grown, who knows who'll move in.")
 once = true
 
 [sub_resource type="Resource" id="Topic_0"]
 script = ExtResource("2_t")
 id = &"hello"
 when = PackedStringArray("first")
-lines = PackedStringArray("Aloha, {name}! I'm Leilani. I take people diving here.", "Before anything else, come and see this: the last patch of living coral, right by my dive spot. This is what the whole reef looked like.", "It's fading, though. The water's too dirty for it.")
+lines = PackedStringArray("Shh. Aloha, {name}. I'm Leilani. Come here, slowly. See that bright patch, by my dive spot?", "It all used to look like that. That's the last patch of living coral. I've started saying good morning to it.", "It's fading, though. The water's too dirty for it.")
 
 [sub_resource type="Resource" id="Topic_1"]
 script = ExtResource("2_t")
 id = &"ending"
 when = PackedStringArray("flag:observatory_opened")
-lines = PackedStringArray("The reef's full of colour again. Every dive is different.")
+lines = PackedStringArray("I say good morning to the whole reef now. It takes me till lunch.")
 
 [sub_resource type="Resource" id="Topic_2"]
 script = ExtResource("2_t")
 id = &"caught"
 when = PackedStringArray("tangled>=1")
-lines = PackedStringArray("Something's caught out there. Go gently: you can free it.")
+lines = PackedStringArray("Careful. Somebody's caught out there. Go gently, hardly a ripple, and you can free it.")
 
 [sub_resource type="Resource" id="Topic_3"]
 script = ExtResource("2_t")
 id = &"spawning"
 when = PackedStringArray("soon:coral_spawning")
-lines = PackedStringArray("Early in summer, on a few nights after dark, the whole reef spawns at once. Come and watch from the water at night!")
+lines = PackedStringArray("Soon, soon. On a few nights early in summer, after dark, the whole reef spawns at once. Be out on the water. Don't talk. Just look.")
 
 [sub_resource type="Resource" id="Topic_4"]
 script = ExtResource("2_t")
 id = &"shark"
 when = PackedStringArray("animals:reef_shark>=1")
-lines = PackedStringArray("The shark isn't the trouble. Follow it: it's circling something caught down there.")
+lines = PackedStringArray("Don't be scared of the shark. Watch where it goes. Round and round, always the same place. There's something caught down there.")
 
 [sub_resource type="Resource" id="Topic_5"]
 script = ExtResource("2_t")
 id = &"coral"
 when = PackedStringArray("!flag:reef_restored")
-lines = PackedStringArray("Parrotfish graze the algae off the reef so young coral can grow. And giant clams clean the water.", "Grow coral fragments, plant them on the reef from your boat, and give the reef animals a home.")
+lines = PackedStringArray("Everybody down there has a job. Parrotfish nibble off the fuzz, so young coral has room. Giant clams keep the water clear.", "So give them homes. And grow some coral yourself, little pieces of it, and plant them on the reef from your boat.")
 
 [sub_resource type="Resource" id="Topic_6"]
 script = ExtResource("2_t")
 id = &"litter"
 when = PackedStringArray("litter>12")
-lines = PackedStringArray("The lagoon keeps catching litter. Clear water lets the coral grow faster.")
+lines = PackedStringArray("The lagoon's like a bowl. What floats in, stays in. Fish it out, and the coral can see the sun again.")
 
 [sub_resource type="Resource" id="Topic_7"]
 script = ExtResource("2_t")
 id = &"on"
 when = PackedStringArray("installed:reef_limestone")
-lines = PackedStringArray("If you ever go to the Deep Sea, look for Bram. He's an old captain with a lot of stories.")
+lines = PackedStringArray("If you ever sail to the Deep Sea, look for Bram. He won't say much. Stay anyway.")
 
 [sub_resource type="Resource" id="Topic_8"]
 script = ExtResource("2_t")
 id = &"chat"
-lines = PackedStringArray("Every dive here is different. That's what I love about it.")
+lines = PackedStringArray("Same water, same rocks, and every single dive there's someone down there I've never met.")
 
 [sub_resource type="Resource" id="Obs_0"]
 script = ExtResource("2_t")
 id = &"shark_gear"
 when = PackedStringArray("animals:reef_shark>=1")
-lines = PackedStringArray("If the reef shark keeps circling the same spot, take a look there. There's often lost fishing gear hidden in the coral.")
+lines = PackedStringArray("When the reef shark keeps circling one spot, go and look. There's often old fishing gear hidden in the coral there.")
 
 [sub_resource type="Resource" id="Obs_1"]
 script = ExtResource("2_t")
 id = &"turtle_seagrass"
 when = PackedStringArray("built:seagrass_protection_area")
-lines = PackedStringArray("Green turtles graze the seagrass like cows on a lawn. Grazed seagrass grows back thicker, so turtles help the seahorses' meadows.")
+lines = PackedStringArray("Watch the turtles on the seagrass. Munch, munch, like cows on a lawn. It grows back thicker, and the seahorses love it.")
 
 [sub_resource type="Resource" id="Want"]
 script = ExtResource("2_t")
 id = &"want"
 when = PackedStringArray()
-lines = PackedStringArray("When I was a new dive guide, I saw the coral spawn: pink clouds rising on a summer night.", "I want my divers to see it too.")
+lines = PackedStringArray("My first summer here I saw the coral spawn. Pink clouds, going up past my mask like snow falling the wrong way.", "I've told my divers about it so often, they think I dreamed it.")
 outcome_when = PackedStringArray("flag:seen_coral_spawning")
-outcome = "My divers saw the coral spawn, {name}. One of them cried. So did I, a little."
+outcome = "They saw it, {name}! All my divers, in the dark, with the pink going up all round them. One of them cried. So did I, a little."
 
 [resource]
 script = ExtResource("1_p")
@@ -93,8 +93,8 @@ short_name = "Leilani"
 job = "Dive guide"
 region = &"tropical_reef"
 role = &"hint"
-storm_worry = "The sea's gone all strange, {name}, and the fish have dived deep. A hurricane's coming! Secure your buildings and stay safe."
-storm_after = "Wow, {name}, that hurricane! I hid in the dive shop the whole time. Now there's litter everywhere, on the sand and in the water. Help me clean it up and fix the damage?"
+storm_worry = "The fish have all gone deep, {name}. They always know first. There's a hurricane coming. Secure your buildings, and then get yourself inside."
+storm_after = "I held the dive shop door shut with my feet, {name}. Now there's litter on the sand and in the lagoon, and some things are broken. Will you help me?"
 spot = Vector2(20592, 560)
 where = "at the dive shack"
 place_offset = Vector2(-56, 8)
@@ -107,8 +107,8 @@ place = ExtResource("4_place")
 topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_trees"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1")])
 want = SubResource("Want")
-visit_line = "Hello from the {island}, {name}! {host} is showing me what lives here."
-year_line = "Happy Ocean Day! The reef sends its greetings, {name}. Well, the parrotfish do."
+visit_line = "I've had my head under the water all morning, {name}. {host} keeps having to pull me out. The {island} is beautiful."
+year_line = "One year! Happy Ocean Day, {name}. The reef says hello. The parrotfish say crunch."
 top = 3
 bottoms = 1
 shoes = 1

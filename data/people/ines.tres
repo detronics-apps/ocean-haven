@@ -9,86 +9,86 @@
 script = ExtResource("2_t")
 id = &"hello"
 when = PackedStringArray("first")
-lines = PackedStringArray("Welcome to the harbour, {name}! I'm Ines. I run the cafe.", "My grandmother remembered sea otters floating in rafts out there. People hunted them for their fur until almost none were left.")
+lines = PackedStringArray("Come in, come in, you're letting the weather in. {name}, is it? I'm Ines. I feed this harbour.", "My grandmother saw sea otters out there in rafts, holding paws so they wouldn't drift apart. Then people hunted them for their fur, till there were hardly any left.")
 
 [sub_resource type="Resource" id="Topic_1"]
 script = ExtResource("2_t")
 id = &"ending"
 when = PackedStringArray("flag:observatory_opened")
-lines = PackedStringArray("Rafts of otters again, and lemonade from big glass jugs. Grandma would laugh.")
+lines = PackedStringArray("Otters in the bay, lemonade in jugs, and nobody's gone hungry. Grandma would have pretended not to be impressed.")
 
 [sub_resource type="Resource" id="Topic_2"]
 script = ExtResource("2_t")
 id = &"caught"
 when = PackedStringArray("tangled>=1")
-lines = PackedStringArray("Something's caught out there. Go gently: you can free it.")
+lines = PackedStringArray("There's something caught out there, poor love. Go gently, and you can free it. Soup can wait.")
 
 [sub_resource type="Resource" id="Topic_3"]
 script = ExtResource("2_t")
 id = &"refill_jugs"
 when = PackedStringArray("asked:refill")
-lines = PackedStringArray("When I was young, drinks came in glass bottles in wooden crates, and the crates went back to be filled again.", "A lemonade refill station works the same way: big glass jugs go back to be refilled, and the cups get washed. No cans, no rings.")
+lines = PackedStringArray("Finn told me. My own cafe! I didn't sleep.", "When I was small, the bottles went back to be filled. So: a Lemonade Refill Station. Big jugs, proper cups, and I'll do the washing up.")
 
 [sub_resource type="Resource" id="Topic_4"]
 script = ExtResource("2_t")
 id = &"no_platform"
 when = PackedStringArray("!built:kelp_research_platform")
-lines = PackedStringArray("Finn keeps talking about a research platform on the water. He's right: you can't fix what you can't see.")
+lines = PackedStringArray("Finn's talked about nothing but that research platform since breakfast, and for once he's right. You can't cook in the dark.")
 
 [sub_resource type="Resource" id="Topic_5"]
 script = ExtResource("2_t")
 id = &"otters"
 when = PackedStringArray("animals:sea_otter<2")
-lines = PackedStringArray("Otters eat urchins, and urchins eat kelp. Grandma said that when the otters went, the kelp went too.", "Otters need a quiet stretch of shore to rest on, and enough to eat. An Otter Habitat or two, perhaps?")
+lines = PackedStringArray("Too many urchins, not enough kelp. Grandma always said the otters went first, and the kelp went after them.", "So make the otters comfortable. A quiet bit of shore, an Otter Habitat or two. And something to eat, of course. Always something to eat.")
 
 [sub_resource type="Resource" id="Topic_6"]
 script = ExtResource("2_t")
 id = &"litter"
 when = PackedStringArray("litter>12")
-lines = PackedStringArray("The tide keeps bringing litter in. The otters will carry some ashore once they're back, bless them.")
+lines = PackedStringArray("The tide brings me rubbish every morning, like a bad waiter. The otters will carry some ashore once they're back. Until then, it's you.")
 
 [sub_resource type="Resource" id="Topic_7"]
 script = ExtResource("2_t")
 id = &"rafts"
 when = PackedStringArray("animals:sea_otter>=4")
-lines = PackedStringArray("Rafts of otters again! Just like in Grandma's stories.")
+lines = PackedStringArray("Look at that bay! A raft of them, just like Grandma said. I always thought she'd made up the bit about the paws.")
 
 [sub_resource type="Resource" id="Topic_8"]
 script = ExtResource("2_t")
 id = &"on"
 when = PackedStringArray("installed:kelp_fibre")
-lines = PackedStringArray("If you sail to the Mangrove Coast, find Samuel the boat builder. Nobody knows water like him.")
+lines = PackedStringArray("If you get as far as the Mangrove Coast, find Samuel, who builds the boats. And eat something before you go. He can't cook.")
 
 [sub_resource type="Resource" id="Topic_9"]
 script = ExtResource("2_t")
 id = &"chat"
-lines = PackedStringArray("Sit down a minute. The harbour's busier than it's been in years.")
+lines = PackedStringArray("Sit. You've got seaweed in your hair. Soup first, ocean after.")
 
 [sub_resource type="Resource" id="Obs_0"]
 script = ExtResource("2_t")
 id = &"cormorants_fish"
 when = PackedStringArray("animals:double_crested_cormorant>=1")
-lines = PackedStringArray("The cormorants are back by the kelp. They go where the rockfish are, and the rockfish go where the kelp is healthy.")
+lines = PackedStringArray("The cormorants are back by the kelp. They go where the rockfish go, and the rockfish go where the kelp is good. Like people and a bakery.")
 
 [sub_resource type="Resource" id="Obs_1"]
 script = ExtResource("2_t")
 id = &"clean_upstream"
 when = PackedStringArray()
-lines = PackedStringArray("The fishermen say the kelp grows back faster when the water drifting in from your Starting Island is clean. Everything out here is connected.")
+lines = PackedStringArray("Our kelp does better when the water off your Starting Island is clean. It all drifts down to us. What you spill in one kitchen, you smell in the next.")
 
 [sub_resource type="Resource" id="Obs_2"]
 script = ExtResource("2_t")
 id = &"cormorant_young"
 when = PackedStringArray("young:double_crested_cormorant>=1")
-lines = PackedStringArray("The cormorant chicks hatch with hardly any feathers, then grow dark fuzzy down. You'd never guess they'll be such sleek fishers.")
+lines = PackedStringArray("Cormorant chicks hatch bald as an egg, then go all dark and fuzzy. You'd never guess how sleek they turn out.")
 
 [sub_resource type="Resource" id="Want"]
 script = ExtResource("2_t")
 id = &"want"
 when = PackedStringArray()
-lines = PackedStringArray("I cook for the whole harbour, and everything I buy comes wrapped in plastic.", "I'd love a kitchen where nothing gets thrown away.")
+lines = PackedStringArray("Everything I buy for this kitchen comes wrapped in plastic. Everything! I unwrap for an hour before I can start cooking.", "I'd love a bin I only had to empty once a week.")
 outcome_when = PackedStringArray("stopped:six_pack_rings")
-outcome = "The lemonade comes in big refill jugs now, {name}, and I fill people's own cups. My bin is half empty!"
+outcome = "My bin's half empty, {name}. I keep lifting the lid to look at it."
 
 [resource]
 script = ExtResource("1_p")
@@ -98,8 +98,8 @@ short_name = "Ines"
 job = "Harbour cook"
 region = &"kelp_forest"
 role = &"hint"
-storm_worry = "{name}, the gulls have all gone quiet and the sea's turning grey. Heavy swell's coming. I've tied my pots down: you'd best tie down your buildings!"
-storm_after = "Oh my, {name}, what a swell! My kitchen's a mess and so is the island: litter everywhere. Would you help clean up and fix what got broken?"
+storm_worry = "The gulls have gone quiet, {name}, and I don't like a quiet gull. Heavy swell's coming. I've tied down my pots. You secure your buildings."
+storm_after = "My soup's on the ceiling, {name}. On the ceiling! And the island's no better: litter everywhere, and things broken. You fix, I'll cook, and we'll have it right by supper."
 spot = Vector2(4816, 432)
 where = "at the harbour cafe"
 place_offset = Vector2(-56, 8)
@@ -112,6 +112,6 @@ place = ExtResource("4_place")
 topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
-visit_line = "I came to taste the cooking on the {island}, {name}. {host} has given me three new recipes already."
-year_line = "Happy Ocean Day, {name}! I brought fish cakes, wrapped in leaves, not plastic."
+visit_line = "I came to see what they eat on the {island}, {name}. {host}'s given me three recipes, and I've corrected two of them."
+year_line = "One year! Happy Ocean Day, {name}. I made fish cakes, wrapped in leaves. Not a scrap of plastic. Go on, look."
 top = 1

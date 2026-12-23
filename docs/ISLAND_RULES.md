@@ -296,6 +296,12 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
 - **Animals come back because of what the ranger did**, gradually (see 9b, "A limit is never
   filled at once": each parent breeds at its own pace), and arrivals need the ranger's own work
   (seabirds: enough trees, 8 a bird), not only what the island already had.
+- **People sound like people** (`docs/STORY.md`): two short sentences a bubble, one real detail, a
+  habit of speech of their own, and never the lesson, a menu or a percentage. When the ranger
+  replies, they answer that reply. They can be wrong, argue and feel guilty.
+- **Story scenes are pages of a picture book:** a few pages of one or two sentences, always
+  skippable, kept in the Journal. A new island opens with its chapter page, whose title never gives
+  away an answer or another island. The game waits; no fact is only said there.
 - **The Build menu is short:** name, one line on what it does, cost.
 - **No preaching.** Wonder carries the message; balance is the central concept. The greatest
   reward is seeing creation recover.

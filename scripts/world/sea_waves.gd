@@ -24,7 +24,7 @@ var _crests := {}
 
 
 func _ready() -> void:
-	SaveGame.tile_changed.connect(func() -> void: _crests.clear(), CONNECT_DEFERRED)  # (after the faces are redone)
+	SaveGame.tile_changed.connect(_forget_crests, CONNECT_DEFERRED)  # (after the faces are redone)
 	z_index = -3  # just above every island's Ground (-4), under swimming animals (-2)
 	_speckle = Node2D.new()
 	_speckle.z_index = -5  # (under the islands' ground)
@@ -32,6 +32,10 @@ func _ready() -> void:
 	_speckle.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_speckle.draw.connect(_draw_speckle)
 	add_child(_speckle)
+
+
+func _forget_crests() -> void:
+	_crests.clear()
 
 
 func _process(_delta: float) -> void:

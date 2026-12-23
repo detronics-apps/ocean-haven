@@ -1035,7 +1035,7 @@ func advice(factor: HealthFactor) -> String:
 	if factor == null or factor.target != &"water":
 		return ""
 	if pools_connected() >= pools_needed:
-		return "That's %d pools joined to the sea! Now the island needs to be 70 %% healthy." % pools_connected() \
+		return "That's %d pools joined to the sea. Now it's the rest of the island: get it 70 %% healthy." % pools_connected() \
 			if not Fleet.has_flag(flowing_flag) else "The water's flowing through the pools."
 	var reach := connected()
 	var ways: Array[String] = []
@@ -1043,7 +1043,7 @@ func advice(factor: HealthFactor) -> String:
 		if not _pool_linked(i, reach) and not _pool_way(i) in ways:
 			ways.append(_pool_way(i))
 	var listed := ", ".join(ways.slice(0, -1)) + " and " + ways[-1] if ways.size() > 1 else ways[0]
-	return "The pools to the %s are still cut off from the sea. The station's water survey marks them for a day." % listed
+	return "The pools to the %s are still cut off from the sea. Ask the station for a water survey, and it marks them for a day." % listed
 
 
 ## The goal line for the objective (People.goal_text), only what's still missing, kept short

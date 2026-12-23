@@ -13,7 +13,8 @@ extends Resource
 ## "animals:green_turtle>=3", "flag:wreck_found", "nests>=1".
 @export var when: PackedStringArray = []
 ## What they say. A line starting with "> " is the ranger's reply: 2 options to pick from,
-## split by "|" ("> A rock? | Treasure!"); what they say next fits either.
+## split by "|" ("> A rock? | Treasure!"). The line after it, starting with "< ", is their answer
+## to each ("< That's what I said. | I was hoping you'd say that."); the rest fits either.
 ## "{name}" is the ranger's name, "{count:green_turtle}" how many there are on the island now.
 @export var lines: PackedStringArray = []
 ## Said instead of `lines` when these conditions all hold: the ranger has already done what the
@@ -32,6 +33,11 @@ extends Resource
 @export var stuck: PackedStringArray = []
 ## Only ever told once (a story).
 @export var once := false
+## Said after whatever else they had to say, as soon as `when` holds, once (with `once`): things
+## that shouldn't wait for a quiet moment (Tom and the woman with the lantern).
+@export var aside := false
+## A story scene (data/story/) that plays when the talk ends (Bram's net).
+@export var scene: StringName
 ## Said at the end of every talk while `when` holds, after what they had to say (Bram's next step
 ## to see the giant squid: the owner wanted to go back again and again for it).
 @export var every_time := false

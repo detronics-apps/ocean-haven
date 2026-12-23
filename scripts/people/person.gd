@@ -37,6 +37,12 @@ func _ready() -> void:
 		var size := data.place.get_size()
 		var shadow := Shadow.under(_place, null, size.x * 0.9, Vector2(size.x / 2.0, size.y - Shadow.TUCK / data.place_scale))
 		shadow.scale.y = clampf(size.x * data.place_scale * 0.27, 5.0, Shadow.TALL) / 64.0 / data.place_scale
+		if data.lamp != Vector2.ZERO:
+			var lamp := LighthouseLamp.new()
+			lamp.name = "Lamp"
+			lamp.top_level = true
+			lamp.global_position = _place.global_position + data.lamp * data.place_scale
+			add_child(lamp)
 	add_child(look_of(data))
 	Shadow.under(self, null, 22.0, Vector2(0, -2))  # (round the boots: lower, they seemed to float)
 	_news = Label.new()

@@ -9,19 +9,19 @@
 script = ExtResource("2_t")
 id = &"hello_far"
 when = PackedStringArray("first", "flag:kelp_balanced")
-lines = PackedStringArray("You're {name}? The one who brought the otters back? I'm Finn. I dive these waters.", "I used to dive for urchins to sell. I thought I was only taking urchins. Now I know what I'm part of.")
+lines = PackedStringArray("{name}? You're the one who brought the otters back! I'm Finn, I dive here, I've been down three times today, I can't stop looking at it.", "I used to sell urchins. One year there were thousands, and I thought I'd got lucky. I never asked why.")
 
 [sub_resource type="Resource" id="Topic_1"]
 script = ExtResource("2_t")
 id = &"hello"
 when = PackedStringArray("first")
-lines = PackedStringArray("Hi! You must be {name}. I'm Finn: I dive these waters.", "When I was a boy the kelp was so thick the sunlight came through green. Now it's mostly bare rock and urchins.", "And this morning I found an otter pup alone by the old jetty, crying for its mother. I've wrapped it in kelp to keep it floating, but it needs proper care.")
+lines = PackedStringArray("{name}! Good, you're here, I'm Finn, I dive. Listen, there's an otter pup alone by the old jetty, crying for its mother.", "I've wrapped it in kelp so it floats. I had to swim a long way to find enough kelp. When I was a boy you couldn't see the bottom for it.")
 
 [sub_resource type="Resource" id="Topic_2"]
 script = ExtResource("2_t")
 id = &"ending"
 when = PackedStringArray("flag:observatory_opened")
-lines = PackedStringArray("I used to take from the forest. Now I know what I'm part of.")
+lines = PackedStringArray("I went down this morning and didn't bring anything up. Best dive I've ever had.")
 
 [sub_resource type="Resource" id="Goal_3"]
 script = ExtResource("3_g")
@@ -33,10 +33,10 @@ text = "Build the Kelp Research Platform"
 [sub_resource type="Resource" id="Topic_3"]
 script = ExtResource("2_t")
 id = &"platform"
-lines = PackedStringArray("That pup can't wait long. Where could we look after it?", "> A vet? | A shelter?", "A research platform out on the water has a vet room, and from there we can find out what happened to the kelp too. It's in your Make menu.")
+lines = PackedStringArray("That pup needs somewhere warm, and someone who knows what they're doing. That isn't me. Where could we take it?", "> A vet? | A shelter?", "< A vet! Yes. With a table, and towels. | Somewhere dry, with a door, and a person who isn't me.", "A research platform out on the water would have a vet room. And we could find out what happened to the kelp. Could you build one?")
 objective = SubResource("Goal_3")
-thanks = PackedStringArray("A platform! Bring the pup in: its vet room is ready. And now we can see what's really going on down there.")
-reminder = PackedStringArray("The pup's still waiting by the jetty. The Kelp Research Platform is in your Make menu: it has a vet room.")
+thanks = PackedStringArray("It's up! Bring the pup in, the vet room's ready, I've put every towel I own in there.")
+reminder = PackedStringArray("The pup's still by the jetty. I've sung to it. That didn't help. We need that platform and its vet room, {name}.")
 
 [sub_resource type="Resource" id="Goal_4"]
 script = ExtResource("3_g")
@@ -47,18 +47,18 @@ text = "Bring the food web back into balance (island health 70 %)"
 [sub_resource type="Resource" id="Topic_4"]
 script = ExtResource("2_t")
 id = &"balance"
-lines = PackedStringArray("I used to dive for urchins to sell. I thought I was only taking urchins.", "Look at them now: they've eaten the kelp down to the rock. What do you think used to keep them in check?", "> Something that eats them? | I'm not sure.", "Let's count them first. Dive with me from the old jetty, and the platform's surveys will show the rest. Ines at the harbour might remember too.")
+lines = PackedStringArray("I have to tell you something. I used to sell urchins. One year there were suddenly thousands, every single dive, and I thought I'd got lucky.", "I never asked why there were so many. What do you think used to keep them down?", "> Something that eats them? | I'm not sure.", "< Something hungry, yes. And it's gone. | Me neither. I should have asked years ago.", "Come and count them with me, off the old jetty. And talk to Ines at the harbour. She remembers everything her grandmother ever said.")
 objective = SubResource("Goal_4")
-thanks = PackedStringArray("Look at that patch! The kelp is growing back. I didn't understand what else depended on it.")
-reminder = PackedStringArray("How's the forest doing? The platform's surveys show what's out of balance.")
+thanks = PackedStringArray("Come and look, {name}, come and look! There's kelp on that patch, it's this high, and it's got a fish in it!", "All that, because somebody came home who likes urchins more than I did.")
+reminder = PackedStringArray("How's it looking down there? The platform's surveys will tell you what's out of balance. I'd guess, but I've guessed wrong before.")
 
 [sub_resource type="Resource" id="Topic_5"]
 script = ExtResource("2_t")
 id = &"guess_kelp"
 when = PackedStringArray("asked:balance")
-lines = PackedStringArray("Here's something to watch. If the otters come back, what do you think happens to the kelp?", "> It grows back! | The otters eat it.", "We'll see. I've put your guess in your Journal.")
+lines = PackedStringArray("If the otters come back, what do you think happens to the kelp?", "> It grows back! | The otters eat it.", "< That's what I'm hoping. I've got my fingers crossed, inside my gloves. | Ha! I hope not. We'd better watch them.", "I've put your guess in your Journal.")
 outcome_when = PackedStringArray("flag:kelp_balanced")
-outcome = "The otters ate the urchins, not the kelp, and the kelp grew back. One animal coming back changed the whole forest."
+outcome = "The otters ate the urchins and never touched the kelp. So the kelp grew back, and everything that lives in it came too. One animal did that."
 
 [sub_resource type="Resource" id="Goal_6"]
 script = ExtResource("3_g")
@@ -70,10 +70,10 @@ text = "Gather 5 pieces of shed kelp"
 [sub_resource type="Resource" id="Topic_6"]
 script = ExtResource("2_t")
 id = &"shed"
-lines = PackedStringArray("Healthy kelp sheds old fronds. They float up by the best beds every morning.", "Could you gather five? I've got an idea for them.")
+lines = PackedStringArray("Healthy kelp drops its old fronds. They float up by the best beds, every morning, for free.", "Could you fish out five? I've got an idea. It might even be a good one.")
 objective = SubResource("Goal_6")
-thanks = PackedStringArray("Five! Kelp fibre is tough stuff: strong enough to help your ships work under water.")
-reminder = PackedStringArray("Shed kelp floats up by the healthiest beds each morning: pick it up, then sleep for more.")
+thanks = PackedStringArray("Five! Feel that. You can't tear it. I've tried, I used my teeth. That'll hold a ship's gear together under water.")
+reminder = PackedStringArray("Look by the healthiest kelp, first thing in the morning. If there's none left, sleep on it and come back.")
 
 [sub_resource type="Resource" id="Goal_7"]
 script = ExtResource("3_g")
@@ -84,77 +84,77 @@ text = "Build this island's Exploration Ship and fit the Kelp Fibre"
 [sub_resource type="Resource" id="Topic_7"]
 script = ExtResource("2_t")
 id = &"ship"
-lines = PackedStringArray("What do you think lies past these waters?", "> More islands? | Let's go and see!", "Build this island's Exploration Ship beside two dock planks, and fit the Kelp Fibre to it. Then we'd find out.")
+lines = PackedStringArray("You're going to leave, aren't you. I would. What do you reckon is out there?", "> More islands? | Let's go and see!", "< More islands, with people standing on them, wondering about us. | Take me with you. No, don't. Somebody has to count the otters.", "The ship goes by two planks of dock. Fit the kelp fibre to her and she'll hold together. I'd bet my good flippers on it.")
 objective = SubResource("Goal_7")
-thanks = PackedStringArray("Off you go, {name}. And the fish are back: I saw them myself.")
-reminder = PackedStringArray("The Exploration Ship goes beside two dock planks, from the Make menu. Fit the Kelp Fibre at the ship (Explore).")
+thanks = PackedStringArray("Off you go, then, {name}. I'll tell the otters you said goodbye.")
+reminder = PackedStringArray("Two planks of dock, the ship, then the kelp fibre goes in. Then you're off, and I'm not sad about it at all.")
 
 [sub_resource type="Resource" id="Goal_8"]
 script = ExtResource("3_g")
 kind = &"flag"
 target = &"rings_traced"
-text = "Find out where the plastic rings come from"
+text = "Trace the rings (Kelp Research Platform)"
 
 [sub_resource type="Resource" id="Topic_8"]
 script = ExtResource("2_t")
 id = &"rings"
 when = PackedStringArray("installed:kelp_fibre", "picked:six_pack_rings>=12")
-lines = PackedStringArray("{name}, I keep cutting plastic rings off the rocks where the otters rest. You've picked up {picked:six_pack_rings} yourself.", "Where do you think they come from?", "> The harbour? | Passing ships?", "Let's find out. The divers at the platform can follow the currents back: send Trace the rings.")
+lines = PackedStringArray("I cut another plastic ring off the otters' rocks today. That's every day this week. You've picked up {picked:six_pack_rings} yourself, {name}.", "Where are they all coming from?", "> The harbour? | Passing ships?", "< I hope not. I know everyone at the harbour. | Maybe. I'd like it to be somebody I don't know.", "The divers at the platform can follow the current back. Send them to trace the rings.")
 objective = SubResource("Goal_8")
-thanks = PackedStringArray("The harbour cafe! Every drink comes in a can, and the cans come in rings.")
-reminder = PackedStringArray("Send Trace the rings from the research platform.")
+thanks = PackedStringArray("The harbour cafe. Oh no. That's Ines. Every drink comes in a can, and the cans come in rings.", "She's going to hate this.")
+reminder = PackedStringArray("Have the divers traced the rings yet? They're at the platform. I'd go myself, but I've got otters to apologise to.")
 marks = &"rings_asked"
 
 [sub_resource type="Resource" id="Goal_9"]
 script = ExtResource("3_g")
 kind = &"stopped"
 target = &"six_pack_rings"
-text = "Stop the plastic rings at their source"
+text = "Stop the rings: a Lemonade Refill Station (tap Make)"
 
 [sub_resource type="Resource" id="Topic_9"]
 script = ExtResource("2_t")
 id = &"refill"
-lines = PackedStringArray("Picking them up won't stop them coming. What could the cafe do instead?", "> No more cans? | Ask Ines!", "Ines has an idea, she told me. Talk to her: the Lemonade Refill Station is in your Make menu now.")
+lines = PackedStringArray("I can cut rings off rocks till I'm ninety, and they'll keep coming. What could the cafe do instead?", "> No more cans? | Ask Ines!", "< No cans, no rings. Easy to say. | I did. She went very quiet, and then she started drawing.", "Go and see her. She wants a Lemonade Refill Station, and she wants it yesterday.")
 objective = SubResource("Goal_9")
-thanks = PackedStringArray("No new rings on the otters' rocks. Lemonade from jugs that go back to be filled, and cups that get washed.", "I used to think the problem was out here in the water. Some of it starts on land.")
-reminder = PackedStringArray("The Lemonade Refill Station is in your Make menu. Ines knows how it works.")
+thanks = PackedStringArray("Nothing on the otters' rocks this morning. I went round twice. Just otters.", "I always thought the trouble was out here in the water. It was sitting on the counter in the cafe.")
+reminder = PackedStringArray("Ines is waiting on that Lemonade Refill Station. She's already washed the jugs.")
 
 [sub_resource type="Resource" id="Topic_10"]
 script = ExtResource("2_t")
 id = &"fish_back"
 when = PackedStringArray("animals:blue_rockfish>=8")
-lines = PackedStringArray("The fish are back. I swam right through a school of rockfish this morning.")
+lines = PackedStringArray("I swam right into a school of rockfish this morning. Into it! They went round me like I was a rock.")
 
 [sub_resource type="Resource" id="Topic_11"]
 script = ExtResource("2_t")
 id = &"chat"
-lines = PackedStringArray("Something underwater not right? Come and tell me. I'll go and look.")
+lines = PackedStringArray("Something strange going on down there? Tell me, tell me. I'll get my fins.")
 
 [sub_resource type="Resource" id="Obs_0"]
 script = ExtResource("2_t")
 id = &"otter_bag"
 when = PackedStringArray("animals:sea_otter>=1")
-lines = PackedStringArray("You won't believe it: I saw an otter push a plastic bag right up onto the shore! The otters carry floating litter near them to the beach, so check the shore where they swim.")
+lines = PackedStringArray("You won't believe this. An otter pushed a plastic bag all the way up the beach, like it was putting the bins out! Check the shore where they swim.")
 
 [sub_resource type="Resource" id="Obs_1"]
 script = ExtResource("2_t")
 id = &"otters_urchins"
 when = PackedStringArray("animals:sea_otter>=1")
-lines = PackedStringArray("Watch an otter floating on its back: it cracks sea urchins open on its belly. Every urchin an otter eats is one less nibbling the kelp.")
+lines = PackedStringArray("Watch an otter on its back. Crack, crack, crack. That's an urchin, open on its tummy. Every one it eats is one less chewing on the kelp.")
 
 [sub_resource type="Resource" id="Obs_2"]
 script = ExtResource("2_t")
 id = &"otter_young"
 when = PackedStringArray("young:sea_otter>=1")
-lines = PackedStringArray("Did you see the otter pup? Its baby fur is so fluffy it floats like a cork: it can't dive yet. Its mother carries it on her belly.")
+lines = PackedStringArray("Did you see the otter pup? It's so fluffy it can't sink. It can't dive either. It just bobs about till its mother picks it up and puts it on her belly.")
 
 [sub_resource type="Resource" id="Want"]
 script = ExtResource("2_t")
 id = &"want"
 when = PackedStringArray()
-lines = PackedStringArray("I learned to dive here as a kid, in a whole forest of kelp. I promised my little sister I'd show her one day.", "Right now there's nothing to show her.")
+lines = PackedStringArray("I promised my little sister I'd show her the forest, the way it was when I learned to dive.", "She keeps asking when. I keep saying soon.")
 outcome_when = PackedStringArray("health>=70")
-outcome = "I took my sister diving today, {name}. She held my hand all the way through the kelp, and she hasn't stopped talking about the otters."
+outcome = "I took my sister diving today, {name}. She held my hand the whole way through the kelp. She hasn't stopped talking about the otters since, and it's been six hours."
 
 [resource]
 script = ExtResource("1_p")
@@ -164,8 +164,8 @@ short_name = "Finn"
 job = "Diver"
 region = &"kelp_forest"
 role = &"objective"
-storm_worry = "Feel that swell building, {name}? Out past the edge the sea's turning grey. A big one's coming: secure your buildings before it hits the kelp."
-storm_after = "That swell was insane, {name}! Waves right over the jetty! Kelp torn up and junk washed all round the island. Can you help clean up and fix the damage?"
+storm_worry = "Feel that, {name}? The swell's getting up, the sea's gone grey, and the otters have wrapped themselves in kelp. Something big's coming. Secure everything!"
+storm_after = "Did you see that? Waves right over the jetty! I lost a flipper. There's kelp torn up, there's junk everywhere, and some things got broken. Come on, I'll carry, you fix."
 spot = Vector2(4752, -304)
 where = "on the beach by his dive gear"
 moves_to = &"kelp_research_platform"
@@ -180,8 +180,8 @@ place = ExtResource("4_place")
 topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
-visit_line = "Diving here is something else, {name}! {host} took me out to see the {island}'s waters."
-year_line = "A year! I used to dive for urchins to sell. Now I dive to count otters with you."
+visit_line = "The water's different here, {name}! {host} took me down, and I don't know the names of anything. I love the {island}."
+year_line = "One year, {name}! I've dived nearly every day of it, and I haven't brought up a single thing to sell."
 top = 0
 jacket = 2
 jacket_colour = Color(0.15, 0.2, 0.28, 1)

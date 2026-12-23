@@ -1009,7 +1009,7 @@ a reef patch that can't go down here). Reef patches show their coral % above the
 only when there's room to split onto.
 
 People's own wants (PersonData.want, People.want_line / wish_came_true; ISLAND_RULES 9): each of
-the twelve hopes for something of their own, said once after a talk without news or tips
+the twelve hopes for something of their own, said once, early (after fresh news, before any tip)
 (`lines`, when `when` holds), and once it comes true (`outcome_when`: Tom a nest, Maya 10
 turtles, Finn / Rosa / Sanna their island at 70 %, Ines / Samuel / Bram rings / bags / ghost
 nets stopped, Kai glass made, Leilani and Erik the coral spawning and the terns seen, Imani the
@@ -1067,6 +1067,26 @@ their PersonData.year_line once that day, every released rescue is out at once
 ranger wears the Ocean Day badge (RangerProfile "badge", shown in the creator only once earned:
 RangerProfile.EARNED). Fleet flag "ocean_day"; People "festival_day" saved.
 After a talk people add one thing at most: their island's news, else one tip (funding or wood).
+
+**The storybook (the owner's pick, version B)**: voice guide, threads, scene list and the placeholder
+art's sizes in `docs/STORY.md`: read it before writing any line or scene. In short:
+- People talk in two short sentences a bubble, one real detail, each with their own habit of speech;
+  nobody says the lesson or names a menu. They answer the reply picked: `"> A | B"` is followed by
+  `"< answer to A | answer to B"` (People._lines `answers`, TalkBox.choose). The talk box shows the face
+  of whoever is talking (an Avatar; the ranger's own on their lines).
+- TalkTopic.aside (with `once`): said after whatever else, as soon as `when` holds (Tom's lantern
+  secret at 6 turtles, then Maya's side: condition "heard:lantern"). TalkTopic.scene: a story scene
+  played when the talk ends (Bram's `bram_net`). After a talk they add one thing: a rescue calling
+  (Rescues.call_from), an aside, fresh island news, their wish, a tip, then an observation.
+- Story scenes (data/story/, StoryData / StoryPage; StoryScreen in group "story_screen",
+  `tell(id)`, `finished`; StoryStage paints them in a 480 x 300 SubViewport with the game's sprites):
+  `opening` before the avatar is made on a new game and `arrival` after, `chapter_<island>` when an
+  island is found (HUD.voyage, while the screen is black; numbered in the order found:
+  Journal.chapter_number, saved "chapters"), `bram_net`. Tap turns the page, Back, Skip; the
+  Journal's This island tab has them all again ("The story so far").
+- Tom's and Bram's lighthouses have a lamp (PersonData.lamp, LighthouseLamp): on from dusk to dawn,
+  two beams turning.
+- The end credits' final word is the owner's, cut from 890 to 297 words with every point kept.
 
 Characters (the owner's character sheets): the ranger and all 12 people are one layered `Avatar`
 (scripts/player/avatar.gd; avatar.tscn is just the root): parts drawn by

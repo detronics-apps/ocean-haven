@@ -9,19 +9,19 @@
 script = ExtResource("2_t")
 id = &"hello_far"
 when = PackedStringArray("first", "flag:reef_restored")
-lines = PackedStringArray("{name}! The reef's alive again thanks to you. I'm Kai, the engineer around here.", "I keep wondering: how could we make things so they don't hurt the reef in the first place?")
+lines = PackedStringArray("{name}! You got the reef going again! I'm Kai. I build things. I've been trying to build something half as good as that for years.", "Now I keep wondering: how do you make things so they never hurt it in the first place?")
 
 [sub_resource type="Resource" id="Topic_1"]
 script = ExtResource("2_t")
 id = &"hello"
 when = PackedStringArray("first")
-lines = PackedStringArray("Hey, {name}! I'm Kai. I'm an engineer: I like working out how things could be made differently.")
+lines = PackedStringArray("Mind the bucket, it's holding the roof up. I'm Kai. I build things, {name}.", "The best thing ever built here is that reef, and it's mostly rubble. I want to know how it worked before I touch it.")
 
 [sub_resource type="Resource" id="Topic_2"]
 script = ExtResource("2_t")
 id = &"ending"
 when = PackedStringArray("flag:observatory_opened")
-lines = PackedStringArray("The best design was the one that didn't make the problem.")
+lines = PackedStringArray("You know the best thing I ever made? The mess that never happened.")
 
 [sub_resource type="Resource" id="Goal_3"]
 script = ExtResource("3_g")
@@ -33,10 +33,10 @@ text = "Build the Coral Restoration Laboratory"
 [sub_resource type="Resource" id="Topic_3"]
 script = ExtResource("2_t")
 id = &"lab"
-lines = PackedStringArray("The reef here is mostly grey rubble. What do you think a reef needs to grow back?", "> New coral? | Clean water?", "Probably both, and more. A coral restoration lab would help us find out. It's in your Make menu.")
+lines = PackedStringArray("So I took the reef apart. In my head, I mean. What do you think it needs to run?", "> New coral? | Clean water?", "< Parts, yes. Living ones. | Right. Nothing runs on dirty water.", "And I bet that's not the whole list. A coral restoration lab would let us test it properly. Want to build one?")
 objective = SubResource("Goal_3")
-thanks = PackedStringArray("A lab! Let's see what this reef needs.")
-reminder = PackedStringArray("The Coral Restoration Laboratory is in your Make menu.")
+thanks = PackedStringArray("A lab! With a bench! That doesn't wobble! Right. Let's find out what this reef needs.")
+reminder = PackedStringArray("I'm testing coral in a bucket, {name}, and I need the bucket for the roof. We really want that lab.")
 
 [sub_resource type="Resource" id="Goal_4"]
 script = ExtResource("3_g")
@@ -47,18 +47,18 @@ text = "Bring the reef back to life (island health 70 %)"
 [sub_resource type="Resource" id="Topic_4"]
 script = ExtResource("2_t")
 id = &"reef"
-lines = PackedStringArray("Coral grows slowly, and only where the water is clear and something keeps the algae down.", "Who do you think does that work on a reef?", "> Fish? | Nobody?", "Let's find out. Leilani the dive guide knows every animal down there.")
+lines = PackedStringArray("Here's what I've got so far. Coral's slow, it likes clear water, and it can't stand being covered in fuzz. So something must be doing the cleaning.", "Who do you think has that job?", "> Fish? | Nobody?", "< Fish! With tiny toothbrushes. I'm only half joking. | That's the trouble. Right now, nobody.", "Leilani knows everyone down there. Ask her who does what.")
 objective = SubResource("Goal_4")
-thanks = PackedStringArray("Colour! Real colour on the reef again.")
-reminder = PackedStringArray("How's the reef? The lab's surveys show what it still needs.")
+thanks = PackedStringArray("Look at the colour of it! I had a whole plan for this, {name}, with diagrams. They did most of it without me.")
+reminder = PackedStringArray("How's the reef running? The lab's surveys will tell you which part's missing.")
 
 [sub_resource type="Resource" id="Topic_5"]
 script = ExtResource("2_t")
 id = &"guess_parrotfish"
 when = PackedStringArray("asked:reef")
-lines = PackedStringArray("Something to watch: what do you think parrotfish do to a reef?", "> Eat it up! | Make sand!", "Keep an eye on them. Your guess is in your Journal.")
+lines = PackedStringArray("Here's one for you. What do you think a parrotfish does to a reef all day?", "> Eat it up! | Make sand!", "< It does sound like it. Listen to that crunching. | Sand? Out of a fish? Well, I've had dafter ideas.", "Your guess is in the Journal. Keep watching them.")
 outcome_when = PackedStringArray("flag:reef_restored")
-outcome = "They scrape algae off the coral so young coral can grow, and grind up dead coral as they go. A lot of a reef's white sand has been through a parrotfish!"
+outcome = "They scrape the fuzz off, so young coral has room to grow. And the old coral they bite goes in one end and comes out the other as sand. A good bit of this beach has been through a fish."
 
 [sub_resource type="Resource" id="Goal_6"]
 script = ExtResource("3_g")
@@ -70,10 +70,10 @@ text = "Collect 5 pieces of dead coral rubble"
 [sub_resource type="Resource" id="Topic_6"]
 script = ExtResource("2_t")
 id = &"rubble"
-lines = PackedStringArray("Dead coral rubble lies on the sea floor by the reef. Never break living coral, but the rubble we can use.", "Could you collect five pieces from your boat?")
+lines = PackedStringArray("There's old dead coral lying on the sea floor by the reef. Never break a living piece. But the rubble? The rubble's spare parts.", "Could you bring me five, from your boat?")
 objective = SubResource("Goal_6")
-thanks = PackedStringArray("Five! Reef limestone: perfect for a mapping system that can see the sea floor.")
-reminder = PackedStringArray("Rubble lies by the reef each morning: pick it up from your boat.")
+thanks = PackedStringArray("Five! Millions of tiny animals built this. Now it's going into a machine that can draw the sea floor. That's a good second job.")
+reminder = PackedStringArray("There's new rubble by the reef every morning. You can pick it up without leaving the boat.")
 
 [sub_resource type="Resource" id="Goal_7"]
 script = ExtResource("3_g")
@@ -84,74 +84,74 @@ text = "Build this island's Exploration Ship and fit the Reef Limestone"
 [sub_resource type="Resource" id="Topic_7"]
 script = ExtResource("2_t")
 id = &"ship"
-lines = PackedStringArray("What do you think lies past these waters?", "> More islands? | Let's go and see!", "Build this island's Exploration Ship beside two dock planks, and fit the Reef Limestone to it. Then we'd find out.")
+lines = PackedStringArray("I drew you a ship. Version four. We don't talk about version three. Where will you take her?", "> Another reef? | No idea. Isn't that great?", "< Could be. Bring me something from it. Something broken, if you can. | That's not a plan. I like it.", "She sits against two planks of dock. Fit the limestone, and she'll see the bottom of the sea like it's daylight.")
 objective = SubResource("Goal_7")
-thanks = PackedStringArray("Off you go, {name}. Maybe the best design is the one that doesn't create the problem.")
-reminder = PackedStringArray("The Exploration Ship goes beside two dock planks, from the Make menu. Fit the Reef Limestone at the ship (Explore).")
+thanks = PackedStringArray("There she goes. And nothing fell off! {name}, nothing fell off!")
+reminder = PackedStringArray("Two planks of dock, the ship, then fit the limestone. I've checked the drawing. The right way up, this time.")
 
 [sub_resource type="Resource" id="Goal_8"]
 script = ExtResource("3_g")
 kind = &"stopped"
 target = &"plastic_bottle"
-text = "Stop the plastic bottles at their source"
+text = "Stop the bottles: make glass and clean water"
 
 [sub_resource type="Resource" id="Topic_8"]
 script = ExtResource("2_t")
 id = &"bottles"
 when = PackedStringArray("installed:reef_limestone", "picked:plastic_bottle>=12")
-lines = PackedStringArray("{picked:plastic_bottle} plastic bottles you've picked up! Each one was used once, and could last hundreds of years out there.", "What if nobody needed a new one?", "> Make our own? | Refill them?", "Glass lasts, and you can fill it again and again. Glass from the Glassworks, and clean water from the giant clams: reusable bottles.")
+lines = PackedStringArray("{picked:plastic_bottle} bottles, {name}. You've picked up {picked:plastic_bottle} bottles. Each one got used once, and it could be out there for hundreds of years. What if nobody needed a new one?", "> Make our own? | Refill them?", "< Out of what, though? Oh. Oh, wait. We're standing on it. | Then it has to be a bottle you'd want to keep.", "Glass! It's only sand that's been very, very hot.", "Get the Glassworks going for the bottle, and the clam beds for clean water to put in it.")
 objective = SubResource("Goal_8")
-thanks = PackedStringArray("No new bottles drifting in, on any island! The best design is the one that doesn't create the problem.")
-reminder = PackedStringArray("Make glass at the Glassworks (3 sand), and clean water at the Marine Water Treatment Facility.")
+thanks = PackedStringArray("Not one new bottle, on any island. I keep checking the beach, and there's just beach.")
+reminder = PackedStringArray("Sand for the Glassworks. Clean water from the clams, at the water treatment beds. Put the two together, and nobody needs a new bottle.")
 
 [sub_resource type="Resource" id="Topic_9"]
 script = ExtResource("2_t")
 id = &"glass"
 when = PackedStringArray("flag:glassworks_firing", "!flag:glass_made")
-lines = PackedStringArray("The furnace is going! But the broken glass going in with the sand is all mixed up.", "Come to the Glassworks and help me sort it by colour: Glass Sort, at the bench.")
+lines = PackedStringArray("The furnace is lit! Don't touch it. I touched it.", "The old glass going in with the sand is all mixed up, though, and mixed glass comes out murky. Help me with a Glass Sort, at the bench in the Glassworks?")
 
 [sub_resource type="Resource" id="Topic_10"]
 script = ExtResource("2_t")
 id = &"filters"
 when = PackedStringArray("asked:filters")
-lines = PackedStringArray("Sanna sent you about the fibres? A filter in a washing machine catches them before they go down the drain.", "Some countries are starting to require them. I've drawn the plans: the Filter Workshop is in your Make menu here.")
+lines = PackedStringArray("Sanna sent you about the threads in the ice? I've been thinking about that one. Clothes shed, every time you wash them.", "So put a filter in the washing machine. It won't catch every last thread, but it catches a lot. The Filter Workshop's all drawn up. We can build it right here.")
 
 [sub_resource type="Resource" id="Topic_11"]
 script = ExtResource("2_t")
 id = &"chat"
-lines = PackedStringArray("Want to know how we could make something differently? That's what I'm here for.")
+lines = PackedStringArray("Got something you want made differently? Or taken apart? I'm better at that one.")
 
 [sub_resource type="Resource" id="Obs_0"]
 script = ExtResource("2_t")
 id = &"parrotfish_sand"
 when = PackedStringArray("animals:parrotfish>=1")
-lines = PackedStringArray("Hear that crunching? Parrotfish bite off old coral and grind it up, and what comes out the other end is fine white sand. A lot of the reef's sand is made that way.")
+lines = PackedStringArray("Hear that crunching? That's parrotfish, biting old coral. They grind it up, and it comes out the other end as lovely white sand. Don't think about it too long.")
 
 [sub_resource type="Resource" id="Obs_1"]
 script = ExtResource("2_t")
 id = &"clams_filter"
 when = PackedStringArray("built:water_treatment_facility")
-lines = PackedStringArray("Giant clams filter the seawater all day long. That's why the water round the treatment facility is so clear.")
+lines = PackedStringArray("Those giant clams pump sea water through themselves all day long, and it comes out cleaner. No plug, no moving parts. I'm a bit jealous.")
 
 [sub_resource type="Resource" id="Obs_water"]
 script = ExtResource("2_t")
 id = &"water_speed"
 when = PackedStringArray("flag:clean_water_made")
-lines = PackedStringArray("Take some clean water home and store it at your tent or house, {name}. With a drink in you, you'll get about faster.")
+lines = PackedStringArray("Take some of that clean water home, {name}, and store it at your tent or house. You'll be quicker on your feet with a drink in you.")
 
 [sub_resource type="Resource" id="Obs_2"]
 script = ExtResource("2_t")
 id = &"split_coral"
 when = PackedStringArray()
-lines = PackedStringArray("When a reef patch is full of coral, you can split it: a broken-off piece of coral can grow into a whole new colony. More patches, more reef.")
+lines = PackedStringArray("When a reef patch gets full, you can split it. That's how coral gardeners do it: a healthy piece, given room, grows into a whole new patch. If only boats did that.")
 
 [sub_resource type="Resource" id="Want"]
 script = ExtResource("2_t")
 id = &"want"
 when = PackedStringArray()
-lines = PackedStringArray("This whole island is made of sand. I'm sure we could make something useful from it.", "I just haven't found the way yet.")
+lines = PackedStringArray("This whole island's made of sand. There must be something useful in it.", "I've tried bricks. The bricks didn't like the rain.")
 outcome_when = PackedStringArray("flag:glass_made")
-outcome = "Glass, {name}! From the parrotfish's sand. I keep holding the first bottle up to the light."
+outcome = "Glass, {name}! The parrotfish made the sand, and we made this. I keep holding it up to the light."
 
 [resource]
 script = ExtResource("1_p")
@@ -161,8 +161,8 @@ short_name = "Kai"
 job = "Engineer"
 region = &"tropical_reef"
 role = &"objective"
-storm_worry = "{name}, the satellite shows a hurricane heading our way! Look at those clouds spinning out past the reef. Secure the buildings, quickly!"
-storm_after = "That hurricane was insane, {name}! The wind just kept spinning round. Coral broken, rubbish all over the island and the lagoon. Can you help clean up and fix what got damaged?"
+storm_worry = "{name}, it's a hurricane! It's on the screen. It's the size of the screen! Secure everything, and I'll see to the roof. And the bucket."
+storm_after = "The bucket held, {name}. The roof didn't. There's coral broken, there's rubbish all over the lagoon, and your buildings want mending. I've got a hammer. I've got two hammers."
 spot = Vector2(21136, 176)
 where = "by the workbench"
 moves_to = &"coral_restoration_lab"
@@ -177,6 +177,6 @@ place = ExtResource("4_place")
 topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_water"), SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
-visit_line = "I wanted to see how things are done on the {island}, {name}. {host} has some clever ideas."
-year_line = "A year of fixing things with you, {name}. The best machine I ever saw is a healthy reef."
+visit_line = "I came to see how they do things on the {island}, {name}. {host} has a clever trick with rope. I'm stealing it."
+year_line = "One year, {name}! I made you a card that folds itself. It caught fire. Happy Ocean Day."
 top = 0

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/story_data.gd" id="1_s"]
+[ext_resource type="Script" path="res://scripts/systems/story_page.gd" id="2_p"]
+
+[sub_resource type="Resource" id="Page_0"]
+script = ExtResource("2_p")
+picture = &"chapter:arctic_ocean"
+look = PackedVector2Array(25136, 16, 25400, -20)
+title = "The quiet under the ice"
+text = "\"I came all this way to listen to the seals. So far I have nine pages, and they all say: nothing yet.\""
+who = &"sanna"
+sound = &"arrive"
+
+[resource]
+script = ExtResource("1_s")
+id = &"chapter_arctic_ocean"
+title = "The quiet under the ice"
+pages = Array[ExtResource("2_p")]([SubResource("Page_0")])

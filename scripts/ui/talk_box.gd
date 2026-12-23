@@ -13,6 +13,10 @@ var _more: Label
 var _back: Button
 ## The ranger's two replies to pick from (on their lines).
 var _choices: HBoxContainer
+## Who's talking: their face, as they look in the game (the ranger's on the ranger's lines).
+var _face: Control
+## How big the face's frame is.
+const FACE := 92.0
 ## The frame it opened on (the key press that opened it doesn't also skip the first line).
 var _opened_at := -1
 
@@ -39,6 +43,7 @@ func _ready() -> void:
 	_panel.offset_right = -24.0
 	_panel.offset_top = -210.0
 	_panel.offset_bottom = -40.0
+	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN  # (more words: taller, never off the screen)
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(0.97, 0.95, 0.88, 0.97)
@@ -48,10 +53,32 @@ func _ready() -> void:
 	box.set_content_margin_all(18)
 	_panel.add_theme_stylebox_override("panel", box)
 	add_child(_panel)
+	var across := HBoxContainer.new()
+	across.add_theme_constant_override("separation", 18)
+	across.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.add_child(across)
+	var mount := PanelContainer.new()
+	mount.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	mount.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color("a9d3d0")
+	frame.border_color = Color("8a5a1c")
+	frame.set_border_width_all(3)
+	frame.set_corner_radius_all(8)
+	frame.set_content_margin_all(3)
+	mount.add_theme_stylebox_override("panel", frame)
+	across.add_child(mount)
+	_face = Control.new()
+	_face.name = "Face"
+	_face.custom_minimum_size = Vector2.ONE * FACE
+	_face.clip_contents = true
+	_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mount.add_child(_face)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel.add_child(column)
+	across.add_child(column)
 	_who = Label.new()
 	_who.add_theme_font_size_override("font_size", 18)
 	_who.add_theme_color_override("font_color", Color("8a5a1c"))
@@ -129,6 +156,7 @@ func _show() -> void:
 	Sound.play(&"talk")
 	var line: Dictionary = _lines[_at]
 	_who.text = line.who if line.job == "" else "%s · %s" % [line.who, line.job]
+	_show_face(line.get("person"))
 	for child in _choices.get_children():
 		child.queue_free()
 	var options: Array = line.get("options", [])
@@ -151,9 +179,24 @@ func _show() -> void:
 			pick.grab_focus.call_deferred()  # (controller and keyboard: pick with the arrows)
 
 
-## Picks the ranger's reply `index` and goes on.
+## The face of whoever is talking (null: the ranger).
+func _show_face(person: PersonData) -> void:
+	for child in _face.get_children():
+		child.queue_free()
+	var look := Avatar.new()
+	look.person = person
+	look.scale = Vector2.ONE * 4.0
+	look.position = Vector2(FACE / 2.0, FACE + 50.0)  # (head and shoulders)
+	_face.add_child(look)
+
+
+## Picks the ranger's reply `index`: what they say back is the answer to that one.
 func choose(index: int) -> void:
 	People.chose(_lines[_at], index)
+	if _at + 1 < _lines.size():
+		var answers: Array = _lines[_at + 1].get("answers", [])
+		if index < answers.size():
+			_lines[_at + 1].text = answers[index]
 	next()
 
 

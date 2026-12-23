@@ -36,7 +36,7 @@ func _initialize() -> void:
 	_expect(&"gates_argue" in ids and &"gates_agree" in ids and ids.find(&"caught") < ids.find(&"gates_argue"),
 		"Samuel disagrees with Rosa about the gates (after any caught-animal alert)")
 	var rosa_flowing: Resource = by_id[&"rosa"].topics.filter(func(t: Resource) -> bool: return t.id == &"flowing")[0]
-	_expect(" ".join(rosa_flowing.lines).contains("Open every water gate") and " ".join(rosa_flowing.thanks).contains("balance between us"),
+	_expect(" ".join(rosa_flowing.lines).contains("open every water gate") and " ".join(rosa_flowing.thanks).contains("Some gates open, some shut"),
 		"Rosa wants every gate open, and thanks the ranger for the balance")
 	_expect(people.check("!water_right", samuel) or people.check("water_right", samuel), "the water level condition works")
 

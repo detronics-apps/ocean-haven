@@ -899,7 +899,8 @@ func run_mission(mission: MissionData) -> Dictionary:
 				Fleet.mark(OLD_ICE_SHOWN)
 				queue_redraw()
 			var risky := _buildings(&"seal_pupping_zone").filter(func(z: Building) -> bool: return not on_old_ice(z))
-			var found: Array = risky.duplicate()
+			var found: Array = []  # (not a copy: that only takes buildings, and the marker below isn't one)
+			found.append_array(risky)
 			if risky.is_empty():
 				found.append(_mark(_oldest_ice()))
 			return {"found": found, "detail": "It's %s. The old, thick ice now shows a little bluer than the seasonal ice: it lasts all season. %s" % [status_note().to_lower(),

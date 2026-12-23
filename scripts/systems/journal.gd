@@ -43,6 +43,10 @@ var _arrived: Dictionary[StringName, int] = {}
 func note_arrival(region: RegionData) -> void:
 	if not _arrived.has(region.id):
 		_arrived[region.id] = GameClock.day
+	if region.direction != &"" and not region.id in _chapters:
+		_chapters = chapters().slice(1)  # (any found before chapters were kept come first)
+		if not region.id in _chapters:
+			_chapters.append(region.id)
 
 
 ## The day the ranger first got to `region` (-1: not known, from before it was kept).
@@ -50,6 +54,29 @@ func arrived_day(region: RegionData) -> int:
 	if region.direction == &"":
 		return 1
 	return _arrived.get(region.id, -1)
+
+
+## The islands in the order the ranger found them (saved): their chapters in the story (StoryScreen).
+## The Starting Island is chapter one.
+var _chapters: Array[StringName] = []
+
+
+## The chapters so far, in order: region ids. (Islands found before chapters were kept go by the day
+## the ranger got there.)
+func chapters() -> Array[StringName]:
+	var list: Array[StringName] = [&"home_island"]
+	list.append_array(_chapters)
+	var others := Regions.all().filter(func(r: RegionData) -> bool: return Regions.is_discovered(r) and not r.id in list)
+	others.sort_custom(func(a: RegionData, b: RegionData) -> bool: return arrived_day(a) < arrived_day(b))
+	for region: RegionData in others:
+		list.append(region.id)
+	return list
+
+
+## Which chapter of the story island `region_id` is, from 1 (one just being found: the next).
+func chapter_number(region_id: StringName) -> int:
+	var at := chapters().find(region_id)
+	return at + 1 if at >= 0 else chapters().size() + 1
 
 
 ## `region_id`'s start picture (null: not made yet).
@@ -383,6 +410,7 @@ func details() -> Dictionary:
 	return {"observed": _observed.keys(), "photos": _photos.duplicate(), "helped": _helped.duplicate(),
 		"nests": _nests.duplicate(), "hatched": _hatched.duplicate(), "gifts": _gifts.duplicate(),
 		"plants": _plants.keys(), "moments": _moments.keys(),
+		"chapters": _chapters.map(func(id: StringName) -> String: return String(id)),
 		"arrived_days": _arrived.keys().map(func(id: StringName) -> Array: return [String(id), _arrived[id]]),
 		"now_days": _now_days.keys().map(func(id: StringName) -> Array: return [String(id), _now_days[id]])}
 
@@ -409,6 +437,9 @@ func restore(species_ids: Array, saved_details: Dictionary = {}) -> void:
 	_moments.clear()
 	for key in saved_details.get("moments", []):
 		_moments[String(key)] = true
+	_chapters.clear()
+	for id in saved_details.get("chapters", []):
+		_chapters.append(StringName(id))
 	_arrived.clear()
 	for entry in saved_details.get("arrived_days", []):
 		_arrived[StringName(entry[0])] = int(entry[1])

@@ -1,0 +1,566 @@
+class_name StoryStage
+extends SubViewport
+## The living pictures of the story scenes (StoryPage.picture): a small stage of 480 x 300 pixels
+## with its own light, played with the game's own art (the real beach, turtles, avatars, the ranger
+## as the player made them) and a few pictures drawn for it (assets/ui/story/,
+## tools/make_story_art.py). The game's sprites stand on it at twice their size.
+
+const SIZE := Vector2i(480, 300)
+const ART := "res://assets/ui/story/%s.png"
+const INK := Color("34486e")
+## Maya's mum, and Maya at six (they only live in the story): Maya's own look, changed.
+const MUM := {"hair": 1, "shirt": Color("a8553a"), "trousers": Color("54616b"), "glasses": 0}
+const LITTLE_MAYA := {"glasses": 0, "shirt": Color("e0b13e"), "trousers": Color("7d4b5a")}
+## The turtles Mum counted, spring by spring, and how old Maya was.
+const COUNTS := [[6, 41], [7, 36], [8, 22], [9, 9], [10, 3]]
+const LETTER := ["Dear ranger,", "", "I can count what's missing.", "I can't bring it back", "on my own.", "", "Come if you can.", "Bring boots.", "", "Maya"]
+
+var _tint: CanvasModulate
+var _root: Node2D
+var _time := 0.0
+## What moves in this picture: func(time, delta).
+var _moves: Array[Callable] = []
+
+
+func _init() -> void:
+	size = SIZE
+	world_2d = World2D.new()
+	transparent_bg = false
+	canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	render_target_update_mode = SubViewport.UPDATE_DISABLED
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+## Puts picture `id` on the stage ("" clears it); `look`: StoryPage.look.
+func show_picture(id: StringName, look: PackedVector2Array = []) -> void:
+	for child in get_children():
+		child.queue_free()
+	_moves.clear()
+	_time = 0.0
+	_tint = CanvasModulate.new()
+	add_child(_tint)
+	_root = Node2D.new()
+	add_child(_root)
+	render_target_update_mode = SubViewport.UPDATE_DISABLED if id == &"" else SubViewport.UPDATE_ALWAYS
+	if id == &"":
+		return
+	var kind := String(id).get_slice(":", 0)
+	if kind == "chapter":
+		_chapter(StringName(String(id).get_slice(":", 1)), look)
+	elif has_method("_" + kind):
+		call("_" + kind)
+	else:
+		push_warning("StoryStage: no picture '%s'" % id)
+
+
+func _process(delta: float) -> void:
+	if _moves.is_empty():
+		return
+	_time += delta
+	for move in _moves:
+		move.call(_time, delta)
+
+
+# --- The paintings ---
+
+## Maya at six and her mum, counting turtles by lantern light under Tom's lighthouse.
+func _beach_then() -> void:
+	_backdrop("beach")
+	_tint.color = Color(0.36, 0.42, 0.72)
+	_glints(14, Color(0.75, 0.85, 1.0, 0.5))
+	for one: Array in [[Vector2(96, 112), -24.0], [Vector2(150, 176), -32.0], [Vector2(118, 40), 196.0], [Vector2(184, 104), 188.0],
+			[Vector2(176, 240), -52.0], [Vector2(292, 236), -64.0]]:
+		_turtle(one[0], one[1])
+	var mum := _someone(MUM, Vector2(252, 190), 2.0)
+	var book := _paint(func(on: Node2D) -> void:
+		on.draw_rect(Rect2(-7, -5, 14, 9), Color("4a2c22"))
+		on.draw_rect(Rect2(-6, -4, 12, 7), Color("f0e8d0"))
+		on.draw_line(Vector2(0, -4), Vector2(0, 3), Color("b0a080")))
+	book.position = Vector2(252, 172)
+	book.z_index = 6
+	var small := _someone(LITTLE_MAYA, Vector2(210, 196), 1.45)
+	var lantern := _paint(func(on: Node2D) -> void:
+		on.draw_rect(Rect2(-5, -12, 10, 12), Color("2a2430"))
+		on.draw_rect(Rect2(-3, -10, 6, 8), Color(1.0, 0.86, 0.5))
+		on.draw_arc(Vector2(0, -12), 4.0, PI, TAU, 8, Color("2a2430"), 1.0))
+	lantern.position = Vector2(231, 202)
+	lantern.z_index = 6
+	var glow := _light(Vector2(231, 190), 160.0, Color(1.0, 0.78, 0.42), 1.1)
+	_lamp(Vector2(378, 138))
+	_moves.append(func(t: float, _d: float) -> void:
+		glow.energy = 1.05 + 0.08 * sin(t * 7.0) + 0.06 * sin(t * 17.3)
+		book.position.y = 172.0 + roundf(sin(t * 5.0)) * 0.5
+		mum.position.y = 190.0
+		# She can't stand still: she hops, and turns to see who else is coming.
+		small.position.y = 196.0 - absf(sin(t * 4.2)) * (5.0 if fmod(t, 3.2) < 1.5 else 0.0)
+		small.set_view(Avatar.View.SIDE if fmod(t, 3.2) > 2.0 else Avatar.View.FRONT)
+		small.scale.x = -1.45 if fmod(t, 3.2) > 2.0 else 1.45)
+
+
+## The same beach by day, years later: litter, no turtles, and Maya where she stood as a child.
+func _beach_now() -> void:
+	_backdrop("beach")
+	_tint.color = Color(0.70, 0.72, 0.80)
+	_glints(10, Color(0.85, 0.92, 1.0, 0.4))
+	for one: Array in [["plastic_bottle", Vector2(104, 112), 0.2], ["ghost_net", Vector2(166, 206), 0.3], ["foam_box", Vector2(292, 238), 0.0],
+			["fishing_line", Vector2(148, 48), 0.0], ["six_pack_rings", Vector2(196, 246), 0.5], ["plastic_bottle", Vector2(330, 178), 1.4]]:
+		_item(one[0], one[1], one[2])
+	var bag := _item("plastic_bag", Vector2(58, 76), 0.0)
+	var maya := _someone({}, Vector2(210, 194), 2.0)
+	var gull := _paint(func(on: Node2D) -> void:  # (only its shadow: there's nobody much about)
+		on.draw_circle(Vector2.ZERO, 4.0, Color(0, 0, 0, 0.22))
+		on.draw_line(Vector2(-16, -3), Vector2(16, -3), Color(0, 0, 0, 0.2), 4.0))
+	_moves.append(func(t: float, _d: float) -> void:
+		bag.position = Vector2(58 + 6.0 * sin(t * 0.9), 76 - absf(sin(t * 1.7)) * 4.0)
+		bag.rotation = 0.25 * sin(t * 1.3)
+		var look := fmod(t, 6.4)
+		maya.set_view(Avatar.View.FRONT if look < 1.6 or look > 5.0 else Avatar.View.SIDE)
+		maya.scale.x = -2.0 if look >= 1.6 and look < 3.4 else 2.0
+		gull.position = Vector2(-60.0 + fmod(t * 46.0, 700.0), 250.0 - fmod(t * 46.0, 700.0) * 0.32))
+
+
+## Mum's notebook by lamplight: the turtles of five springs, in fives, fewer every time.
+func _notebook() -> void:
+	_backdrop("desk")
+	_picture("notebook", Vector2(240, 152))
+	_tint.color = Color(0.70, 0.66, 0.72)
+	var glow := _light(Vector2(60, 40), 420.0, Color(1.0, 0.82, 0.55), 0.45)
+	var pencil := _picture("pencil", Vector2(330, 250))
+	pencil.z_index = 5
+	var words := _paint(func(on: Node2D) -> void:
+		var font := ThemeDB.fallback_font
+		_write(on, font, Vector2(94, 50), "Turtles, by Mum and Maya", 11, INK)
+		for i in COUNTS.size():
+			var done := clampf((_time - 0.5 - i * 0.8) / 0.7, 0.0, 1.0)
+			if done <= 0.0:
+				break
+			var y := 78.0 + i * 44.0 - 16.0
+			_write(on, font, Vector2(96, y + 12), "Maya is %d" % COUNTS[i][0], 13, INK)
+			if done >= 1.0:
+				_write(on, font, Vector2(196, y + 14), str(COUNTS[i][1]), 19, Color("b8432f"))
+			on.draw_set_transform(Vector2.ZERO)
+			for n in int(COUNTS[i][1] * done):
+				var x := 92.0 + floorf(n / 5.0) * 15.0 + (n % 5) * 3.0
+				if n % 5 == 4:
+					on.draw_line(Vector2(x - 13.5, y + 32), Vector2(x - 1.0, y + 21), INK, 1.0)
+				else:
+					on.draw_line(Vector2(x, y + 21), Vector2(x, y + 32), INK, 1.0))
+	words.z_index = 4
+	_moves.append(func(t: float, _d: float) -> void:
+		glow.energy = 0.45 + 0.02 * sin(t * 6.0) + 0.02 * sin(t * 15.0)
+		var row := clampf(floorf((t - 0.5) / 0.8), 0.0, COUNTS.size() - 1.0)
+		if t < 4.7:
+			pencil.position = Vector2(118.0 + fmod(maxf(t - 0.5, 0.0), 0.8) * 140.0, 92.0 + row * 44.0 + 2.0 * sin(t * 30.0))
+			pencil.rotation = -0.9
+		else:  # put down
+			pencil.position = pencil.position.lerp(Vector2(330, 262), 0.12)
+			pencil.rotation = lerpf(pencil.rotation, 0.12, 0.12)
+		words.queue_redraw())
+
+
+## Maya's letter, written as you watch.
+func _letter() -> void:
+	_backdrop("desk")
+	_tint.color = Color(0.70, 0.66, 0.72)
+	_picture("letter", Vector2(236, 150))
+	var glow := _light(Vector2(60, 40), 420.0, Color(1.0, 0.82, 0.55), 0.45)
+	var pencil := _picture("pencil", Vector2.ZERO)
+	pencil.z_index = 5
+	pencil.rotation = -0.9
+	var total := 0
+	for line in LETTER:
+		total += (line as String).length()
+	var at_pencil := [Vector2(130, 40)]
+	var words := _paint(func(on: Node2D) -> void:
+		var font := ThemeDB.fallback_font
+		var left := int(_time * 24.0)
+		for i in LETTER.size():
+			var line: String = LETTER[i]
+			var part := line.left(left)
+			var from := Vector2(128 + (96 if i == LETTER.size() - 1 else 0), 42 + i * 21)
+			_write(on, font, from, part, 15, INK)
+			if part.length() > 0:
+				at_pencil[0] = from + Vector2(font.get_string_size(part, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x, 0)
+			left -= line.length()
+			if left <= 0:
+				break)
+	words.z_index = 4
+	_moves.append(func(t: float, _d: float) -> void:
+		glow.energy = 0.45 + 0.02 * sin(t * 6.0) + 0.02 * sin(t * 15.0)
+		if t * 24.0 < total + 4:
+			pencil.position = at_pencil[0] + Vector2(28, -34) + Vector2(0, sin(t * 32.0) * 1.5)
+		else:
+			pencil.position = pencil.position.lerp(Vector2(412, 214), 0.1)
+			pencil.rotation = lerpf(pencil.rotation, 1.2, 0.1)
+		words.queue_redraw())
+
+
+## The ranger, rowing in at sunrise.
+func _arrival() -> void:
+	_backdrop("arrival")
+	_tint.color = Color(1.0, 0.86, 0.76)
+	_glints(20, Color(1.0, 0.93, 0.75, 0.75))
+	_lamp(Vector2(138, 42)).modulate.a = 0.6
+	_item("plastic_bottle", Vector2(392, 176), 0.4)
+	var wake := _wake()
+	var boat := _rowboat()
+	var gulls: Array[Sprite2D] = []
+	for i in 2:
+		var gull := _sprite("res://assets/animals/seabird/red_footed_booby.svg", Vector2.ZERO, 1.6)
+		gull.z_index = 9
+		gulls.append(gull)
+	_moves.append(func(t: float, _d: float) -> void:
+		var along := 1.0 - pow(1.0 - clampf(t / 8.0, 0.0, 1.0), 2.4)
+		boat.position = Vector2(470, 268).lerp(Vector2(304, 196), along) + Vector2(0, sin(t * 2.2) * 1.5)
+		boat.rotation = 0.03 * sin(t * 2.2 + 0.6)
+		boat.scale.x = -1.0  # (bow first)
+		wake.position = boat.position + Vector2(16, 6)
+		wake.modulate.a = 1.0 - along * 0.8
+		for i in gulls.size():
+			var go := fmod(t * (34.0 + i * 5.0) + i * 90.0, 760.0)
+			gulls[i].position = Vector2(520.0 - go, 60.0 + i * 26.0 + go * 0.12)
+			gulls[i].rotation = PI - 0.12  # (flying left)
+			gulls[i].scale = Vector2(1.6, 1.6 * (0.8 + 0.2 * sin(t * 9.0 + i))))
+
+
+## An island as the ranger finds it (its start picture), looked over slowly: from where they land
+## to where one of its people lives.
+func _chapter(region_id: StringName, look: PackedVector2Array) -> void:
+	var path := "res://assets/ui/islands/%s_start.png" % region_id
+	var region: RegionData = DataFiles.res("res://data/regions/%s.tres" % region_id)
+	if not region or not ResourceLoader.exists(path):
+		return
+	var island := Sprite2D.new()
+	island.texture = DataFiles.res(path)
+	island.centered = false
+	_root.add_child(island)
+	var room := island.texture.get_size() - Vector2(SIZE)
+	var per_pixel := island.texture.get_size() / region.start_frame.size
+	var spots := look.duplicate()
+	if spots.is_empty():
+		spots.append(region.arrival)
+		for person: PersonData in People.on(region_id):
+			spots.append(person.spot)
+	var from: Vector2 = ((spots[0] - region.start_frame.position) * per_pixel - Vector2(SIZE) / 2.0).clamp(Vector2.ZERO, room)
+	var to: Vector2 = ((spots[-1] - region.start_frame.position) * per_pixel - Vector2(SIZE) / 2.0).clamp(Vector2.ZERO, room)
+	_moves.append(func(t: float, _d: float) -> void:
+		var along := smoothstep(0.0, 1.0, clampf(t / 9.0, 0.0, 1.0))
+		island.position = -from.lerp(to, along).round())
+
+
+## The night the net went: the Hook in a storm.
+func _storm() -> void:
+	var sky := _paint(func(on: Node2D) -> void:
+		for i in 20:
+			on.draw_rect(Rect2(0, i * 10, 480, 10), Color("141a2c").lerp(Color("39455c"), i / 20.0))
+		for i in 26:  # clouds, rolling
+			var x := fmod(i * 73.0 + _time * (10.0 + i % 4 * 5.0), 600.0) - 60.0
+			on.draw_circle(Vector2(x, 14 + (i * 37) % 62), 20.0 + (i * 13) % 22, Color(0.10, 0.12, 0.19, 0.55)))
+	var flash := ColorRect.new()
+	flash.size = SIZE
+	flash.color = Color(0.8, 0.86, 1.0, 0.0)
+	_root.add_child(flash)
+	var back := _waves(168.0, 9.0, 0.032, 1.1, Color("26384e"), Color("52687e"))
+	var boat := Node2D.new()
+	_root.add_child(boat)
+	var hull := _picture("trawler", Vector2.ZERO, boat)
+	hull.offset = Vector2(0, -44)
+	var net := _picture("net", Vector2.ZERO)
+	net.scale = Vector2(0.9, 0.9)
+	var front := _waves(214.0, 12.0, 0.026, 1.6, Color("1b2c40"), Color("6d8496"))
+	var rain := _paint(func(on: Node2D) -> void:
+		for i in 90:
+			var y := fmod(i * 61.0 + _time * (520.0 + i % 5 * 40.0), 340.0) - 20.0
+			var x := fmod(i * 97.0 - _time * 130.0, 520.0)
+			x = x + 520.0 if x < 0.0 else x
+			on.draw_line(Vector2(x, y), Vector2(x - 4, y + 15), Color(0.72, 0.8, 0.92, 0.35), 1.0))
+	var lamp := _light(Vector2(300, 100), 130.0, Color(1.0, 0.85, 0.55), 0.8)
+	_moves.append(func(t: float, _d: float) -> void:
+		boat.position = Vector2(262 + 6.0 * sin(t * 0.7), 206 + 10.0 * sin(t * 1.6))
+		boat.rotation = 0.13 * sin(t * 1.6 + 0.8)
+		lamp.position = boat.position + Vector2(30, -120).rotated(boat.rotation)
+		# the net slides off the stern, floats a moment, and goes
+		var stern := boat.position + Vector2(-92, -70).rotated(boat.rotation)
+		var go := clampf((t - 1.8) / 2.6, 0.0, 1.0)
+		var away := clampf((t - 4.4) / 4.0, 0.0, 1.0)
+		net.position = stern.lerp(Vector2(108, 226), go * go) + Vector2(-70 * away, 46 * away + 4.0 * sin(t * 2.0) * go)
+		net.rotation = -0.5 * go + 0.12 * sin(t * 1.8)
+		net.modulate.a = 1.0 - away
+		var beat := fmod(t + 3.6, 7.0)  # (one soft flash, never a flicker)
+		flash.color.a = 0.32 * clampf(1.0 - beat / 0.7, 0.0, 1.0)
+		for one: Node2D in [sky, back, front, rain]:
+			one.queue_redraw())
+
+
+## The net by itself, a long way down in the dark, still open.
+func _net_dark() -> void:
+	var sea := _paint(func(on: Node2D) -> void:
+		for i in 30:
+			on.draw_rect(Rect2(0, i * 10, 480, 10), Color("1f5a78").lerp(Color("050b18"), pow(i / 29.0, 0.7)))
+		for i in 4:  # the last of the light
+			var x := 60.0 + i * 120.0 + 16.0 * sin(_time * 0.3 + i)
+			var bright := Color(0.55, 0.82, 0.92, 0.16)
+			on.draw_polygon(PackedVector2Array([Vector2(x, 0), Vector2(x + 26, 0), Vector2(x + 110, 280), Vector2(x + 16, 280)]),
+				PackedColorArray([bright, bright, Color(bright, 0.0), Color(bright, 0.0)])))
+	var whale := _sprite("res://assets/animals/whale/sperm_whale.png", Vector2.ZERO, 3.2)
+	whale.modulate = Color(0.03, 0.08, 0.15, 0.5)
+	var fish: Array[Sprite2D] = []
+	for i in 7:
+		var one := _sprite("res://assets/animals/rockfish/blue_rockfish.svg", Vector2.ZERO, 0.8)
+		one.modulate = Color(0.25, 0.45, 0.6, 0.6)
+		fish.append(one)
+	var net := _picture("net", Vector2(240, 150))
+	net.scale = Vector2(1.5, 1.5)
+	var snow := _paint(func(on: Node2D) -> void:
+		for i in 60:
+			var y := fmod(i * 47.0 + _time * (6.0 + i % 4 * 3.0), 310.0) - 5.0
+			on.draw_rect(Rect2(fmod(i * 83.0 + 8.0 * sin(_time * 0.6 + i), 480.0), y, 1.0 + i % 2, 1.0 + i % 2), Color(0.75, 0.88, 0.95, 0.35)))
+	_moves.append(func(t: float, _d: float) -> void:
+		net.position = Vector2(236 + 16.0 * sin(t * 0.4), 146 + 10.0 * sin(t * 0.7))
+		net.rotation = 0.16 * sin(t * 0.5)
+		whale.position = Vector2(-90.0 + t * 38.0, 78.0 + 8.0 * sin(t * 0.4))
+		for i in fish.size():  # they come close, and turn away just in time
+			var turn := clampf((t - 2.5 - i * 0.12) / 2.0, 0.0, 1.0)
+			fish[i].position = Vector2(500.0 - minf(t, 3.4) * 38.0 + turn * 170.0, 196.0 + (i * 23) % 60 + turn * 40.0 + 3.0 * sin(t * 3.0 + i)) + Vector2((i * 31) % 70, 0)
+			fish[i].flip_h = turn < 0.4
+		sea.queue_redraw()
+		snow.queue_redraw())
+
+
+## Its way across the chart, from the Deep Sea to the ranger's beach, summers and winters going by.
+func _net_travels() -> void:
+	_backdrop("chart")
+	var stops := {&"deep_sea": Vector2(84, 92), &"kelp_forest": Vector2(236, 196), &"home_island": Vector2(388, 100)}
+	for id: StringName in stops:
+		var region: RegionData = DataFiles.res("res://data/regions/%s.tres" % id)
+		var icon := Sprite2D.new()
+		icon.texture = region.map_icon
+		icon.position = stops[id]
+		icon.modulate = Color(0.94, 0.9, 0.8)
+		_root.add_child(icon)
+		_paint(func(on: Node2D) -> void:
+			on.draw_string(ThemeDB.fallback_font, stops[id] + Vector2(-60, 62), region.display_name, HORIZONTAL_ALIGNMENT_CENTER, 120, 13, Color("50483c")))
+	var way := Curve2D.new()  # (nobody drifts in a straight line)
+	way.add_point(Vector2(96, 116), Vector2.ZERO, Vector2(-10, 90))
+	way.add_point(Vector2(196, 224), Vector2(-60, 40), Vector2(40, 34))
+	way.add_point(Vector2(300, 170), Vector2(-10, 50), Vector2(10, -80))
+	way.add_point(Vector2(372, 134), Vector2(-50, -30), Vector2.ZERO)
+	var line := way.tessellate_even_length(5, 6.0)
+	var trail := _paint(func(on: Node2D) -> void:
+		var gone := int(line.size() * clampf(_time / 8.0, 0.0, 1.0))
+		for i in range(0, gone, 2):
+			on.draw_line(line[i], line[mini(i + 1, line.size() - 1)], Color("a8402e"), 2.0))
+	var net := _picture("net", line[0])
+	net.scale = Vector2(0.42, 0.42)
+	_moves.append(func(t: float, _d: float) -> void:
+		var along := clampf(t / 8.0, 0.0, 1.0)
+		net.position = line[mini(int(along * (line.size() - 1)), line.size() - 1)] + Vector2(0, -12)
+		net.rotation = 0.2 * sin(t * 2.4)
+		var season := 0.5 + 0.5 * cos(t * 2.4) if along < 1.0 else 1.0  # light and dark, light and dark
+		_tint.color = Color(0.62, 0.66, 0.86).lerp(Color.WHITE, season)
+		trail.queue_redraw())
+
+
+## The ranger's beach: the first turtle comes out of the net.
+func _turtle_freed() -> void:
+	_backdrop("arrival")
+	_glints(16, Color(0.95, 1.0, 1.0, 0.5))
+	var wake := _wake()
+	var turtle := _sprite("res://assets/animals/turtle/green_turtle.svg", Vector2(292, 214), 2.0)
+	var boat := _rowboat()
+	boat.position = Vector2(340, 196)
+	boat.scale.x = -1.0
+	var net := _picture("net", Vector2(292, 210))
+	net.scale = Vector2(0.62, 0.62)
+	net.z_index = 6
+	_moves.append(func(t: float, _d: float) -> void:
+		boat.position.y = 196.0 + sin(t * 2.0) * 1.2
+		var lift := smoothstep(0.0, 1.0, clampf((t - 1.4) / 1.6, 0.0, 1.0))
+		net.position = Vector2(292, 210).lerp(Vector2(346, 186), lift) - Vector2(0, 26.0 * sin(lift * PI))
+		net.scale = Vector2.ONE * lerpf(0.62, 0.34, lift)
+		var swim := maxf(t - 3.2, 0.0)
+		var struggling := 1.0 - lift
+		turtle.position = Vector2(292.0 + sin(t * 14.0) * 1.2 * struggling, 214.0) + Vector2(-swim * 17.0, 6.0 * sin(swim * 1.3) + swim * 5.0)
+		turtle.rotation = 0.1 * sin(t * (9.0 if struggling > 0.5 else 2.6))
+		turtle.flip_h = true
+		wake.position = turtle.position + Vector2(30, 4)
+		wake.modulate.a = clampf(swim, 0.0, 0.7))
+
+
+# --- Props ---
+
+## A line of handwriting: `text` leaning a little, starting at `at`.
+func _write(on: Node2D, font: Font, at: Vector2, text: String, size_px: int, colour: Color) -> void:
+	on.draw_set_transform_matrix(Transform2D(Vector2(1, -0.02), Vector2(-0.2, 1), at))
+	on.draw_string(font, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, colour)
+
+
+func _backdrop(name: String) -> void:
+	var back := Sprite2D.new()
+	back.name = "Backdrop"
+	back.texture = DataFiles.res(ART % name)
+	back.centered = false
+	_root.add_child(back)
+
+
+func _picture(name: String, at: Vector2, on: Node2D = null) -> Sprite2D:
+	return _sprite(ART % name, at, 1.0, on)
+
+
+func _sprite(path: String, at: Vector2, scale: float, on: Node2D = null) -> Sprite2D:
+	var one := Sprite2D.new()
+	one.texture = DataFiles.res(path)
+	one.position = at
+	one.scale = Vector2.ONE * scale
+	(on if on else _root).add_child(one)
+	return one
+
+
+func _item(id: String, at: Vector2, turned: float) -> Sprite2D:
+	var one := _sprite("res://assets/items/%s.svg" % id, at, 2.0)
+	one.rotation = turned
+	return one
+
+
+## A node that draws itself with `with` (func(node)).
+func _paint(with: Callable) -> Node2D:
+	var one := Node2D.new()
+	one.draw.connect(with.bind(one))
+	_root.add_child(one)
+	return one
+
+
+## Maya's look with `changes`, their feet at `at`.
+func _someone(changes: Dictionary, at: Vector2, scale: float) -> Avatar:
+	var data: PersonData = (DataFiles.res("res://data/people/maya.tres") as PersonData).duplicate()
+	for key: String in changes:
+		data.set(key, changes[key])
+	var one := Avatar.new()
+	one.person = data
+	one.position = at
+	one.scale = Vector2.ONE * scale
+	one.z_index = 5
+	_root.add_child(one)
+	return one
+
+
+## The rowboat with the ranger in it, as the player made them. At 1 it's twice the game's size.
+func _rowboat() -> Node2D:
+	const HULL := 32.0 / 56.0 * 2.0
+	var boat := Node2D.new()
+	boat.z_index = 5
+	_root.add_child(boat)
+	_sprite("res://assets/boats/rowboat.png", Vector2.ZERO, HULL, boat)
+	var ranger := Avatar.new()
+	ranger.position = Vector2(-8, -2)
+	ranger.scale = Vector2.ONE * 2.0
+	boat.add_child(ranger)
+	ranger.set_view(Avatar.View.FRONT)
+	ranger.sit()
+	_sprite("res://assets/boats/rowboat_front.png", Vector2.ZERO, HULL, boat)
+	return boat
+
+
+## A turtle hauling herself up the sand at `degrees`, her trail behind her.
+func _turtle(at: Vector2, degrees: float) -> void:
+	var way := Vector2.RIGHT.rotated(deg_to_rad(degrees))
+	var side := Vector2(-way.y, way.x)
+	var start := at - way * 16.0
+	var trail := _paint(func(on: Node2D) -> void:
+		var here := start + way * minf(_time * 3.0, 32.0)
+		for i in 15:
+			var p := here - way * (20.0 + i * 8.0) + side * (8.0 if i % 2 == 0 else -8.0)
+			on.draw_line(p - side * 3.0, p + side * 3.0, Color(0.32, 0.23, 0.13, 0.5 * (1.0 - i / 18.0)), 2.0))
+	var turtle := _sprite("res://assets/animals/turtle/green_turtle.svg", start, 2.0)
+	turtle.flip_h = way.x < 0.0
+	turtle.z_index = 3
+	var beat := randf() * TAU
+	_moves.append(func(t: float, _d: float) -> void:
+		turtle.position = start + way * minf(t * 3.0, 32.0)
+		turtle.rotation = 0.07 * sin(t * 3.0 + beat)
+		trail.queue_redraw())
+
+
+func _light(at: Vector2, radius: float, colour: Color, energy: float) -> PointLight2D:
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	fade.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.35), Color(1, 1, 1, 0)])
+	var round_light := GradientTexture2D.new()
+	round_light.gradient = fade
+	round_light.fill = GradientTexture2D.FILL_RADIAL
+	round_light.fill_from = Vector2(0.5, 0.5)
+	round_light.fill_to = Vector2(1.0, 0.5)
+	round_light.width = 128
+	round_light.height = 128
+	var light := PointLight2D.new()
+	light.texture = round_light
+	light.texture_scale = radius / 64.0
+	light.color = colour
+	light.energy = energy
+	light.position = at
+	_root.add_child(light)
+	return light
+
+
+## The lighthouse's own lamp, as in the game.
+func _lamp(at: Vector2) -> LighthouseLamp:
+	var lamp := LighthouseLamp.new()
+	lamp.always = true
+	lamp.position = at
+	lamp.scale = Vector2.ONE * 1.6
+	_root.add_child(lamp)
+	return lamp
+
+
+## Little waves coming and going on the water of the backdrop.
+func _glints(count: int, colour: Color) -> void:
+	var sea := (_root.get_node("Backdrop") as Sprite2D).texture.get_image()
+	if sea.is_compressed():
+		sea.decompress()
+	var spots: Array[Vector2] = []
+	for i in 400:
+		var at := Vector2i(randi_range(8, SIZE.x - 24), randi_range(4, SIZE.y - 6))
+		var wet := true
+		for corner: Vector2i in [Vector2i(-6, 0), Vector2i(20, 0), Vector2i(6, 4)]:
+			var c := sea.get_pixelv((at + corner).clamp(Vector2i.ZERO, SIZE - Vector2i.ONE))
+			wet = wet and c.b > c.r + 0.08
+		if wet:
+			spots.append(Vector2(at))
+		if spots.size() >= count:
+			break
+	var crests := _paint(func(on: Node2D) -> void:
+		for i in spots.size():
+			var beat := fmod(_time * 0.45 + i * 0.37, 1.0)
+			var shown := sin(beat * PI)
+			var from := spots[i] + Vector2(beat * 8.0, 0)
+			on.draw_polyline(PackedVector2Array([from, from + Vector2(4, -2), from + Vector2(9, -2), from + Vector2(13, 0)]), Color(colour, colour.a * shown), 1.0))
+	_moves.append(func(_t: float, _d: float) -> void: crests.queue_redraw())
+
+
+## Ripples spreading behind something that swims or rows (put it where the something is).
+func _wake() -> Node2D:
+	var wake := _paint(func(on: Node2D) -> void:
+		for i in 4:
+			var far := fmod(_time * 16.0 + i * 14.0, 56.0)
+			var fade := 1.0 - far / 56.0
+			on.draw_line(Vector2(far, -2 - far * 0.18), Vector2(far + 9, -3 - far * 0.2), Color(1, 1, 1, 0.55 * fade), 1.0)
+			on.draw_line(Vector2(far, 5 + far * 0.18), Vector2(far + 9, 6 + far * 0.2), Color(1, 1, 1, 0.55 * fade), 1.0))
+	_moves.append(func(_t: float, _d: float) -> void: wake.queue_redraw())
+	return wake
+
+
+## A band of rolling sea from `y` down.
+func _waves(y: float, high: float, tight: float, fast: float, water: Color, foam: Color) -> Node2D:
+	return _paint(func(on: Node2D) -> void:
+		var top := PackedVector2Array()
+		for x in range(0, SIZE.x + 6, 6):
+			top.append(Vector2(x, roundf(y + high * sin(x * tight + _time * fast) + high * 0.45 * sin(x * tight * 2.7 - _time * fast * 1.4))))
+		var shape := top.duplicate()
+		shape.append(Vector2(SIZE.x + 6, SIZE.y))
+		shape.append(Vector2(0, SIZE.y))
+		on.draw_colored_polygon(shape, water)
+		for step in 3:
+			var lower := PackedVector2Array()
+			for p in top:
+				lower.append(p + Vector2(0, 2 + step * 14))
+			on.draw_polyline(lower, Color(foam, 0.75 - step * 0.25), 2.0 if step == 0 else 1.0))

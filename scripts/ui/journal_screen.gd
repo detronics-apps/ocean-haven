@@ -169,8 +169,50 @@ func _fill() -> void:
 	var rescues := _rescues()
 	if rescues:
 		_content.add_child(rescues)
+	_content.add_child(_story_card())
 	_content.add_child(_funding_card())
 	_content.add_child(_backup_card())
+
+
+## The story so far: its scenes and chapters, to read again (StoryScreen). The game's own, never a
+## hint that there's more to come.
+func _story_card() -> Control:
+	var panel := PanelContainer.new()
+	panel.name = "Story"
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+	var heading := Label.new()
+	heading.text = "The story so far"
+	heading.add_theme_font_size_override("font_size", 20)
+	box.add_child(heading)
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("v_separation", 10)
+	box.add_child(row)
+	var scenes: Array[StringName] = [&"opening", &"arrival"]
+	for region_id in Journal.chapters().slice(1):
+		scenes.append(StringName("chapter_%s" % region_id))
+	if People.has_heard(&"hook_tag"):
+		scenes.append(&"bram_net")
+	for id in scenes:
+		if not StoryScreen.has(id):
+			continue
+		var data: StoryData = DataFiles.res(StoryScreen.PATH % id)
+		var button := Button.new()
+		button.name = "Scene_" + String(id)
+		button.text = data.title
+		button.custom_minimum_size = Vector2(0, 48)
+		for state: String in ["normal", "hover", "pressed"]:  # (little pages, like the book's)
+			var paper := StoryScreen.page_box(StoryScreen.PAPER.darkened({"normal": 0.0, "hover": 0.06, "pressed": 0.16}[state]), 6)
+			paper.set_content_margin_all(12)
+			button.add_theme_stylebox_override(state, paper)
+			button.add_theme_color_override("font_color" if state == "normal" else "font_%s_color" % state, StoryScreen.PAPER_INK)
+		button.pressed.connect(func() -> void:
+			close()
+			get_tree().call_group("story_screen", "tell", id))
+		row.add_child(button)
+	return panel
 
 
 ## An island's name over its animals or plants (one not found yet keeps its name a surprise).

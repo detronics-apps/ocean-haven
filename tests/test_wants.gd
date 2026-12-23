@@ -50,7 +50,7 @@ func _initialize() -> void:
 	_expect(people.wish_came_true(tom), "a turtle nests: Tom's wish has come true")
 	if true:
 		var told := _text(people.talk(tom))
-		_expect(told.contains("I saw tracks below the lighthouse"), "once it comes true, Tom says so (%s)" % told)
+		_expect(told.contains("tracks below the lighthouse this morning"), "once it comes true, Tom says so (%s)" % told)
 		_expect(not _text(people.talk(tom)).contains("I saw tracks below"), "and only once")
 	var saved: Dictionary = people.to_dict()
 	people.restore(saved)

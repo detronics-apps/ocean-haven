@@ -47,10 +47,10 @@ func _initialize() -> void:
 	root.get_node("RangerProfile").set_ranger_name("Sam")
 	var lines: Array = people.talk(maya)
 	var texts: Array = lines.map(func(l: Dictionary) -> String: return l.text)
-	_expect(texts[0].contains("I'm Maya, a researcher") and texts.any(func(t: String) -> bool: return t.contains("take my old camera"))
-		and texts.any(func(t: String) -> bool: return t.contains("go and see Tom")) and texts.any(func(t: String) -> bool: return t.contains("fundraiser")) and texts.size() == 4,
+	_expect(texts[0].contains("I'm Maya. I wrote the letter.") and texts.any(func(t: String) -> bool: return t.contains("take my old camera"))
+		and texts.any(func(t: String) -> bool: return t.contains("go and see Tom")) and texts.any(func(t: String) -> bool: return t.contains("200, mostly in coins")) and texts.size() == 4,
 		"Maya's first talk is short: hello, her camera and the grant, then off to Tom (%s)" % [texts])
-	_expect(texts[0].contains("Sam, the new ranger"), "she calls the ranger by their name (%s)" % texts[0])
+	_expect(texts[0].contains("Sam, isn't it?"), "she calls the ranger by their name (%s)" % texts[0])
 	_expect(root.get_node("Fleet").has_flag(&"camera"), "she gave the ranger her camera")
 	_expect(not hud.objective_text().begins_with("Goal:"), "the objective doesn't show while she's still talking")
 	people.finish_talk()
@@ -68,11 +68,11 @@ func _initialize() -> void:
 	_expect(hud.objective_text().begins_with("Done! Go back to Maya"), "photos done: go back to Maya (%s)" % hud.objective_text())
 	_expect(people.has_news(maya), "a '!' above her")
 	texts = people.talk(maya).map(func(l: Dictionary) -> String: return l.text)
-	_expect(texts[0].contains("Every animal here does something") and texts.any(func(t: String) -> bool: return t.contains("search and rescue station")),
+	_expect(texts.any(func(t: String) -> bool: return t.contains("Every animal here does something")) and texts.any(func(t: String) -> bool: return t.contains("search and rescue station")),
 		"she thanks the ranger and asks about a search and rescue station")
 	people.finish_talk()
 	await create_timer(people.DELAY + 0.2).timeout
-	_expect(hud.objective_text() == "Goal: Build the Marine Search & Rescue Station", "the next objective (%s)" % hud.objective_text())
+	_expect(hud.objective_text() == "Goal: Build the Marine Search & Rescue Station (tap Make)", "the next objective (%s)" % hud.objective_text())
 
 	# --- Looked in the Build menu but built nothing: Maya sends the ranger to Tom, who says to gather wood ---
 	fleet.mark(&"build_menu_opened")
@@ -80,8 +80,8 @@ func _initialize() -> void:
 	_expect(texts.any(func(t: String) -> bool: return t.contains("Tom at the lighthouse")), "Maya sends the ranger to Tom (%s)" % [texts])
 	people.finish_talk()
 	texts = people.talk(tom).map(func(l: Dictionary) -> String: return l.text)
-	_expect(texts.any(func(t: String) -> bool: return t.contains("Sam, isn't it") and t.contains("fifty years")), "Tom meets the ranger (%s)" % [texts])
-	_expect(texts.any(func(t: String) -> bool: return t.contains("turtle tracks every summer")), "and remembers the beach full of turtle tracks")
+	_expect(texts.any(func(t: String) -> bool: return t.contains("You'll be Sam") and t.contains("Fifty years")), "Tom meets the ranger (%s)" % [texts])
+	_expect(texts.any(func(t: String) -> bool: return t.contains("turtle tracks on my way to school")), "and remembers the beach full of turtle tracks")
 	texts = people.talk(tom).map(func(l: Dictionary) -> String: return l.text)
 	_expect(texts.any(func(t: String) -> bool: return t.contains("caught out there")), "an animal caught in litter comes first (%s)" % [texts])
 	for animal: Node in get_nodes_in_group("animals"):
@@ -173,7 +173,7 @@ func _initialize() -> void:
 	texts = people.talk(rosa).map(func(l: Dictionary) -> String: return l.text)
 	people.finish_talk()
 	await create_timer(people.DELAY + 0.2).timeout
-	_expect(people.goal_text(&"mangrove_coast") == "Goal: Build the Mangrove Waterworks Station", "Rosa: build the waterworks station (%s)" % people.goal_text(&"mangrove_coast"))
+	_expect(people.goal_text(&"mangrove_coast") == "Goal: Build the Mangrove Waterworks Station (tap Make)", "Rosa: build the waterworks station (%s)" % people.goal_text(&"mangrove_coast"))
 
 	# --- Reminders: low funding, low wood (once a day each), and news the ranger may have missed ---
 	var funding := root.get_node("Funding")
@@ -186,6 +186,8 @@ func _initialize() -> void:
 	var fleet_before: Dictionary = root.get_node("Fleet").to_dict()
 	root.get_node("Fleet").restore({})  # (just getting started: the wood tip is for then)
 	people.talk(tom)  # (meeting him first: no reminders then)
+	people.finish_talk()
+	_expect(people.talk(tom).any(func(l: Dictionary) -> bool: return l.text.contains("count turtle tracks below this lighthouse")), "what he hopes for comes first, once")
 	people.finish_talk()
 	texts = people.talk(tom).map(func(l: Dictionary) -> String: return l.text)
 	people.finish_talk()

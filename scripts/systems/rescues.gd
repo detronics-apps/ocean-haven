@@ -277,13 +277,31 @@ func _on_storm(event: EventData, _damaged: int) -> void:
 			_storm_waiting.append(one.id)
 
 
+## Whether `person` has just brought in a young animal and wants the ranger to come (until they've
+## said so, or it's been named).
+func is_calling(person: PersonData) -> bool:
+	var one := in_care()
+	return one != null and one.person == person.id and not is_named() and not current.get("called", false)
+
+
+## What they say then (RescueData.found_note), once. "" = nothing.
+func call_from(person: PersonData) -> String:
+	if not is_calling(person):
+		return ""
+	current.called = true
+	if current.get("storm", false):
+		return "Oh, and {name}? The storm hurt another young %s. It's in the vet room, and it could do with a friendly face." \
+			% in_care().species.display_name.to_lower()
+	return in_care().found_note
+
+
 ## What's said when it's first brought in (before it's named).
 func intro() -> String:
 	var one := in_care()
 	if not one:
 		return ""
 	if current.get("storm", false):
-		return "The storm hurt another young %s. It isn't a pet: we'll help it get strong, then it goes home. Would you give it a name?" 			% one.species.display_name.to_lower()
+		return "The storm hurt another young %s. It isn't ours to keep: we'll get it strong again, and then it goes home. What shall we call it till then?" 			% one.species.display_name.to_lower()
 	return one.intro
 
 

@@ -30,6 +30,9 @@ extends Resource
 ## The owner's pictures carry more pixels than the game's grid (twice as many: the owner, so
 ## nothing is squeezed out of them); drawn at this scale they take their usual space.
 @export var place_scale := 0.5
+## Where the lamp is in the place's picture, in its own pixels (a lighthouse: LighthouseLamp shines
+## there at night). Zero = no lamp.
+@export var lamp := Vector2.ZERO
 
 @export_group("Look")
 @export var skin := Color("c68a5e")

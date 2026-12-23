@@ -9,31 +9,31 @@
 script = ExtResource("2_t")
 id = &"hello"
 when = PackedStringArray("first")
-lines = PackedStringArray("Welcome, {name}. I'm Samuel. I've built boats from these channels all my life.", "Water is like a road here. When the road is blocked, nothing gets through: not boats, not fish.")
+lines = PackedStringArray("No hurry, no hurry. You'll be {name}. I'm Samuel. I build boats, and I've never once finished one on time.", "Water's like a road. When somebody shuts the road, nothing gets through. Not boats, not fish.")
 
 [sub_resource type="Resource" id="Topic_1"]
 script = ExtResource("2_t")
 id = &"ending"
 when = PackedStringArray("flag:observatory_opened")
-lines = PackedStringArray("Keep the water moving, and everything else follows.")
+lines = PackedStringArray("Keep the water moving, and the rest follows. My grandmother said that. She was mostly talking about me.")
 
 [sub_resource type="Resource" id="Topic_2"]
 script = ExtResource("2_t")
 id = &"caught"
 when = PackedStringArray("tangled>=1")
-lines = PackedStringArray("Something's caught out there. Go gently: you can free it.")
+lines = PackedStringArray("There's someone caught out there. No rush and no splash. Go gently, and you can free it.")
 
 [sub_resource type="Resource" id="Topic_3"]
 script = ExtResource("2_t")
 id = &"nipa"
 when = PackedStringArray("asked:weaving")
-lines = PackedStringArray("My grandmother wove baskets from nipa palm leaves. Nipa grows right here, among the mangroves.", "Take a few leaves and the palm grows more. A good basket lasts for years.")
+lines = PackedStringArray("Baskets! Now you're talking. My grandmother wove them out of nipa palm, and nipa grows right here, with its feet in the mud.", "You take a few leaves, and the palm grows a few more. A good basket outlives the donkey that carries it.")
 
 [sub_resource type="Resource" id="Topic_4"]
 script = ExtResource("2_t")
 id = &"silt"
 when = PackedStringArray("!flag:mangrove_flowing")
-lines = PackedStringArray("Water that stands still drops its mud. Keep it moving.", "Dig a channel with your shovel from the sea to a pool, and see how the water rushes in.")
+lines = PackedStringArray("Water that stands still drops whatever it's carrying. I'm the same.", "So keep it moving. Take your shovel, dig from the sea to a pool, and stand back. It comes in like it's been waiting.")
 
 [sub_resource type="Resource" id="Topic_pools"]
 script = ExtResource("2_t")
@@ -46,63 +46,63 @@ every_time = true
 script = ExtResource("2_t")
 id = &"trees"
 when = PackedStringArray("built:waterworks_station")
-lines = PackedStringArray("Mangrove roots hold the mud in place. Plant a propagule beside a channel and it slows the silting.")
+lines = PackedStringArray("If you want mud to stay where it is, ask a mangrove. Plant a propagule beside a channel, and the roots do the work while you sleep.")
 
 [sub_resource type="Resource" id="Topic_6"]
 script = ExtResource("2_t")
 id = &"litter"
 when = PackedStringArray("litter>12")
-lines = PackedStringArray("The roots catch everything the tide brings in, rubbish too. Clear it and the water runs cleaner.")
+lines = PackedStringArray("Those roots catch everything the tide carries, and lately the tide's been carrying rubbish. Pick it out, and the water runs sweeter.")
 
 [sub_resource type="Resource" id="Topic_7"]
 script = ExtResource("2_t")
 id = &"on"
 when = PackedStringArray("installed:mangrove_resin")
-lines = PackedStringArray("At the Tropical Reef, find Leilani, the dive guide. She knows where every current goes.")
+lines = PackedStringArray("If you get to the Tropical Reef, find Leilani, the dive guide. She knows where every current's going. I only know where they've been.")
 
 [sub_resource type="Resource" id="Topic_8"]
 script = ExtResource("2_t")
 id = &"chat"
-lines = PackedStringArray("A boat is only as good as the water under it.")
+lines = PackedStringArray("A boat's only as good as the water under it. I've got that carved over my door. I spelled water wrong.")
 
 [sub_resource type="Resource" id="Obs_0"]
 script = ExtResource("2_t")
 id = &"flamingo_legs"
 when = PackedStringArray("animals:american_flamingo>=1")
-lines = PackedStringArray("Look at a flamingo's legs and you can tell the water level. Ankle-deep and feeding means it's just right; belly-deep is too high, and dry feet are too low.")
+lines = PackedStringArray("Want to know how deep the water is? Ask a flamingo. Ankle-deep and busy eating, that's just right. Belly-deep, too much. Dry feet, too little.")
 
 [sub_resource type="Resource" id="Obs_1"]
 script = ExtResource("2_t")
 id = &"mangroves_mud"
 when = PackedStringArray()
-lines = PackedStringArray("Mangrove roots catch the mud that the water carries. Channels beside grown mangroves stay clear much longer.")
+lines = PackedStringArray("Mangrove roots hold on to the mud that floats by. A channel with big mangroves beside it stays clear a good deal longer. Nobody ever had to tell them to.")
 
 [sub_resource type="Resource" id="Obs_2"]
 script = ExtResource("2_t")
 id = &"crocodile_young"
 when = PackedStringArray("young:american_crocodile>=1")
-lines = PackedStringArray("A crocodile hatchling! Yellow with black stripes, small enough to sit in your hand. A mother crocodile gently carries her hatchlings to the water in her mouth.")
+lines = PackedStringArray("There's a baby crocodile about. Yellow, with black stripes, and it'd fit in your hand. Its mother carries it to the water in her mouth. Very, very carefully.")
 
 [sub_resource type="Resource" id="Want"]
 script = ExtResource("2_t")
 id = &"want"
 when = PackedStringArray()
-lines = PackedStringArray("My grandmother wove baskets from nipa palm. Nobody wanted them once plastic bags were so cheap.", "I'd like to see her baskets back at the market.")
+lines = PackedStringArray("I've got one of my grandmother's baskets left. Nobody wanted them, once plastic bags were cheap.", "I'd like to see somebody carry a fish home in one. Just once.")
 outcome_when = PackedStringArray("stopped:plastic_bag")
-outcome = "Baskets at the fish market again, {name}! I wove the first one myself. Grandma would be proud."
+outcome = "I sold a basket today, {name}. To Rosa. She said it was for fish. She's put flowers in it."
 
 [sub_resource type="Resource" id="Gates_0"]
 script = ExtResource("2_t")
 id = &"gates_argue"
 when = PackedStringArray("asked:flowing", "!flag:mangrove_flowing")
-lines = PackedStringArray("Rosa wants every gate open. Open them all and the pools drain at low water: the flamingos have nothing to wade in.", "She's right about the fish, mind. Some gates open, some shut: that's the trick.")
+lines = PackedStringArray("Rosa told you to open every gate? She's been telling me that for eleven years.", "Open them all, and the flats dry out, and the flamingos have nothing to wade in. Leave some shut. And don't tell her she's half right.")
 
 [sub_resource type="Resource" id="Gates_1"]
 script = ExtResource("2_t")
 id = &"gates_agree"
 when = PackedStringArray("flag:mangrove_flowing", "water_right")
 once = true
-lines = PackedStringArray("Rosa came by this morning. We were both a bit right, she says. I say we were both a bit wrong.", "The pools are flowing and the flamingos are wading. That's what matters.")
+lines = PackedStringArray("Rosa came by this morning. She says we were both a bit right. I said we were both a bit wrong.", "That's the longest we've ever agreed about anything. She even stayed for tea.")
 
 [resource]
 script = ExtResource("1_p")
@@ -112,8 +112,8 @@ short_name = "Samuel"
 job = "Boat builder"
 region = &"mangrove_coast"
 role = &"hint"
-storm_worry = "Rain like that over the hills means a flood, {name}. I've pulled my boats up high. Secure your buildings, and keep the channels open!"
-storm_after = "In all my years building boats I've never seen water move like that, {name}! Litter's washed up everywhere and some things got knocked about. Help me tidy up and fix the damage?"
+storm_worry = "That's a lot of rain up on the hills, {name}. There'll be a flood down here before long. I've pulled my boats up high. You secure your buildings, and keep the channels open."
+storm_after = "Well, {name}. One of my boats is up a tree. There's litter everywhere, and some things are broken. We'll get to all of it, one at a time."
 spot = Vector2(10320, -144)
 where = "at his boat shed"
 place_offset = Vector2(-56, 8)
@@ -126,8 +126,8 @@ place = ExtResource("4_place")
 topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Gates_1"), SubResource("Gates_0"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_pools"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
-visit_line = "I came to look at the boats on the {island}, {name}. {host} let me help mend one."
-year_line = "One year! I built a little boat just for today, {name}. Just for fun, this time."
+visit_line = "They let me look at the boats here on the {island}, {name}. {host} even let me mend one. I may have mended two."
+year_line = "One year already? I built you a boat, {name}. It's very small. It's for your shelf."
 top = 0
 jacket = 2
 jacket_colour = Color(0.36, 0.4, 0.24, 1)

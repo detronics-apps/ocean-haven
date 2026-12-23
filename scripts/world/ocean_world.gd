@@ -17,6 +17,9 @@ const PHONE_FPS := 30
 @export var start_litter := 50
 
 
+var _story: StoryScreen
+
+
 func _ready() -> void:
 	add_to_group("ocean_world")
 	for person: PersonData in People.all():  # the people of the islands (data/people/)
@@ -37,6 +40,9 @@ func _ready() -> void:
 	tint.timeout.connect(_check_islands)
 	add_child(tint)
 	IslandHealth.tint.call_deferred(get_tree())
+	_story = StoryScreen.new()  # (the story scenes)
+	_story.name = "StoryScreen"
+	add_child(_story)
 	if not SaveGame.attach(self):
 		return
 	Rescues.place_all()  # the rescue companions the ranger released, wherever they are today
@@ -51,8 +57,15 @@ func _ready() -> void:
 	if SaveGame.new_game:
 		$LitterSpawner.fill(start_litter)
 	if not RangerProfile.created:
+		var is_new: bool = SaveGame.new_game
+		if is_new:  # (why they're coming: Maya's letter is for them, so the next thing is who they are)
+			_story.tell(&"opening")
+			await _story.finished
 		$AvatarCreator.open()
 		await $AvatarCreator.closed
+		if is_new:
+			_story.tell(&"arrival")
+			await _story.finished
 	if not _has_home():
 		$BuildMode.start(DataFiles.res(TENT_PATH), true)
 

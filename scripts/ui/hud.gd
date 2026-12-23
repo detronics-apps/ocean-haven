@@ -121,7 +121,7 @@ func _ready() -> void:
 	var rescue_screen := RescueScreen.new()  # the rescue companion (Rescues)
 	rescue_screen.name = "RescueScreen"
 	get_parent().add_child.call_deferred(rescue_screen)
-	Rescues.found.connect(func(r: RescueData) -> void: show_toast("A young %s needs help" % r.species.display_name.to_lower()))
+	Rescues.found.connect(func(r: RescueData) -> void: show_toast("%s needs you: a young %s" % [People.name_of(r.person), r.species.display_name.to_lower()]))
 	Rescues.sighted.connect(func(r: RescueData, animal_name: String, region: RegionData) -> void:
 		show_toast("%s (rescued %s) is here" % [animal_name, r.species.display_name.to_lower()]))
 	Journal.moment_caught.connect(func(animal: AnimalData, moment: PhotoMoment) -> void:
@@ -371,6 +371,22 @@ func voyage(region: RegionData, discovered := false) -> void:
 	tween.tween_property(_fade, "color:a", 1.0, 0.8)
 	tween.tween_callback(func() -> void: VoyageMap.arrive(get_tree(), region))
 	tween.tween_interval(0.6)
+	var chapter := StringName("chapter_%s" % region.id)
+	if discovered and StoryScreen.has(chapter):  # (its page in the story, before they see it for themselves)
+		tween.tween_callback(func() -> void:
+			var story := get_tree().get_first_node_in_group("story_screen") as StoryScreen
+			if story:
+				story.finished.connect(func(_id: StringName) -> void: _come_ashore(region, true), CONNECT_ONE_SHOT)
+				story.tell(chapter)
+			else:
+				_come_ashore(region, true))
+		return
+	tween.tween_callback(_come_ashore.bind(region, discovered))
+
+
+## The black lifts, and the ranger is on `region`'s beach.
+func _come_ashore(region: RegionData, discovered: bool) -> void:
+	var tween := create_tween()
 	tween.tween_property(_fade, "color:a", 0.0, 0.8)
 	tween.tween_callback(func() -> void: show_toast("%s %s" % [
 		"Discovered:" if discovered else "Arrived:", region.display_name]))
