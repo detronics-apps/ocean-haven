@@ -42,6 +42,7 @@ func _initialize() -> void:
 	var screen: Node = world.get_parent().find_child("SonarSweep", true, false)
 	station.actions().filter(func(a: Dictionary) -> bool: return a.label == "Sonar Sweep")[0].do.call()
 	_expect(screen.visible and paused, "the sweep opens and the game waits")
+	seed(2)  # (not a board that the first ping clears in one go)
 	screen.call("_begin")
 	_expect(screen.hidden_cells().size() == 3 and screen.hearts() == 3, "level 1: 3 things hidden off the coast, 3 hearts")
 	screen.tap(Vector2i(2, 2))
@@ -73,6 +74,7 @@ func _initialize() -> void:
 	screen.open_activity(sweep_data)
 	_expect(screen.get("_buttons").get_child_count() >= 1 and screen.get("_buttons").has_node("Level1"), "now it opens the levels")
 	_expect(activities.open_levels(sweep_data) == 2, "level 2 is open after level 1")
+	seed(2)  # (not a board that the first ping clears in one go)
 	screen.call("_show_start", 0, "")
 	screen.tap(Vector2i(0, 0))
 	for cell: Vector2i in screen.hidden_cells():

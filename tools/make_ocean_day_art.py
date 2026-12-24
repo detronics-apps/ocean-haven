@@ -45,7 +45,8 @@ def outline(im, colour=LINE):
 # --- The season clock ---
 # The top is the day the ranger landed: 3 days of winter are left, then spring (GameClock.WINTER_LEFT).
 YEAR, SEASON, WINTER_LEFT = 60, 15, 3
-SEASONS = {'spring': (142, 200, 104), 'summer': (250, 208, 96), 'autumn': (226, 132, 74), 'winter': (178, 212, 238)}
+# (the owner: green spring, red summer, yellow autumn, blue winter)
+SEASONS = {'spring': (142, 200, 104), 'summer': (222, 92, 74), 'autumn': (246, 202, 90), 'winter': (112, 172, 226)}
 
 
 def season_at(turn):
@@ -61,12 +62,12 @@ def icons(d, at, name):
         d.rectangle((x - 1, y - 1, x, y), fill=(250, 226, 110, 255))
     elif name == 'summer':  # the sun
         for a, b in ((0, -4), (0, 3), (-4, 0), (3, 0), (-3, -3), (2, -3), (-3, 2), (2, 2)):
-            d.point((x + a, y + b), fill=(214, 120, 30, 255))
-        d.rectangle((x - 2, y - 2, x + 1, y + 1), fill=(240, 150, 40, 255))
-        d.rectangle((x - 1, y - 1, x, y), fill=(255, 232, 150, 255))
+            d.point((x + a, y + b), fill=(255, 210, 96, 255))
+        d.rectangle((x - 2, y - 2, x + 1, y + 1), fill=(255, 210, 96, 255))
+        d.rectangle((x - 1, y - 1, x, y), fill=(255, 244, 190, 255))
     elif name == 'autumn':  # a leaf
-        d.polygon([(x - 3, y + 2), (x - 2, y - 2), (x + 3, y - 3), (x + 2, y + 1)], fill=(142, 56, 34, 255))
-        d.line((x - 4, y + 3, x + 2, y - 2), fill=(250, 190, 110, 255))
+        d.polygon([(x - 3, y + 2), (x - 2, y - 2), (x + 3, y - 3), (x + 2, y + 1)], fill=(196, 92, 40, 255))
+        d.line((x - 4, y + 3, x + 2, y - 2), fill=(110, 40, 26, 255))
     else:  # a snowflake
         c = (255, 255, 255, 255)
         d.line((x - 3, y, x + 3, y), fill=c)

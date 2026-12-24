@@ -68,3 +68,4 @@ can_tangle = true
 adult_home_radius = 260.0
 moments = Array[ExtResource("pm_script")]([SubResource("Moment_0"), SubResource("Moment_1"), SubResource("Moment_2"), SubResource("Moment_3"), SubResource("Moment_4")])
 grow_days = 6.0
+active_at = "always"

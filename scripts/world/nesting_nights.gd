@@ -4,7 +4,8 @@ extends Node
 ## green turtle). In the nesting season wild mothers come in from the sea at dusk as well
 ## (AnimalData.wild_mothers), lay beside the island's own, and swim off again. A night the ranger
 ## sleeps through still happens: whoever was due has nested, and the nests that were ready hatch at
-## first light, so the ranger wakes to hatchlings racing for the sea.
+## first light, so the ranger wakes to hatchlings racing for the sea, and the seabirds are still on
+## their nests (Animal.night_passed).
 
 ## How far out the wild mothers are when they turn for the beach.
 const COME_FROM := 260.0
@@ -45,7 +46,7 @@ func night_passed() -> void:
 		if nest.progress() >= 1.0 and not nest.is_queued_for_deletion() and Regions.nearest(nest.global_position) == here:
 			racing += nest.hatch()
 	for animal: Animal in get_tree().get_nodes_in_group("animals"):
-		if animal.data.nest_building != &"" and Regions.nearest(animal.global_position) == here:
+		if Regions.nearest(animal.global_position) == here:
 			animal.night_passed()
 	for species in _nesting():  # (they never got the chance to be seen coming)
 		for site in _wild_sites(species):

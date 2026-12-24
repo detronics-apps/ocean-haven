@@ -48,6 +48,20 @@ const BANDAGE := preload("res://assets/effects/injured/bandage.svg")
 ## waits for "met:tom", so it's found after Tom tells the ranger the turtles are gone.
 @export var shows_after := ""
 ## In the water an animal is drawn under decks and jetties (it swims underneath them: the owner).
+## The night (AnimalData.active_at). A day animal turns in from BED_HOUR and is up from UP_HOUR, each
+## within its own hour or so (_own_hour), so they don't all do it at once.
+const BED_HOUR := 18.2
+const UP_HOUR := 5.8
+const HOUR_SPREAD := 1.2
+## Settled: rests this many times longer, moves this much slower, keeps within this of where it is.
+const SETTLED_REST := 3.0
+const SETTLED_SPEED := 0.6
+const SETTLED_RANGE := 64.0
+## Out at night: rests this share of its usual time.
+const LIVELY_REST := 0.5
+## How far a bird looks for land to sit on, or a flamingo for a mound, for the night.
+const ROOST_TILES := 8
+
 const SWIMMING_Z := -2
 var _layer_left := 0.0
 ## In the water (as last looked, a few times a second with its layer): for the sway and the dip.
@@ -71,6 +85,10 @@ var _due_note := ""
 var _due_region: RegionData
 ## Not born yet (Births): hidden until its parent gets to where it belongs.
 var unborn := false
+## Down for the night (a day animal), or out and about after dark (a night one).
+var settled := false
+var lively := false
+var _own_hour := randf()
 ## A hatchling with no room at home: once in the water it swims off into the open ocean.
 @export var leaving := false
 ## Only passing through (dolphin tracking's visitor): not one of the island's own.
@@ -426,8 +444,10 @@ func _breathe(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_layer_left -= delta
-	if _layer_left <= 0.0 and not data.flies:  # (a few times a second)
+	if _layer_left <= 0.0:  # (a few times a second)
 		_layer_left = 0.25
+		_check_hour()
+	if _layer_left == 0.25 and not data.flies:
 		_wet = Terrain.at(get_tree(), global_position) in ["water", ""]
 		# (a clam in a facility's basin lies in front of it, on its bed)
 		var in_basin := is_instance_valid(home_area) and home_area is Building 			and global_position.distance_to(home_area.global_position) < 24.0
@@ -454,6 +474,8 @@ func _physics_process(delta: float) -> void:
 
 	_pose()
 	var speed := data.swim_speed * (0.5 if tangled or injured else 1.0)
+	if settled and not data.flies:
+		speed *= SETTLED_SPEED
 	var on_land := data.land_sprite != null and not Terrain.at(get_tree(), global_position) in ["water", ""]
 	if data.land_sprite and not _own_young_picture():
 		var picture := data.land_sprite if on_land else data.sprite
@@ -464,7 +486,7 @@ func _physics_process(delta: float) -> void:
 			speed *= data.land_speed  # slow, humping along on the ice
 	match _state:
 		State.REST:
-			if data.flies and circling:  # circling over something: round again, never landing
+			if data.flies and circling and not settled:  # circling over something: round again, never landing
 				_swim_to(_pick_target(), State.SWIM)
 				return
 			velocity = Vector2.ZERO
@@ -488,7 +510,7 @@ func _physics_process(delta: float) -> void:
 
 	var to_target := _target - global_position
 	if to_target.length() < 4.0:
-		_rest(randf_range(data.rest_min, data.rest_max))
+		_rest(randf_range(data.rest_min, data.rest_max) * (SETTLED_REST if settled else LIVELY_REST if lively else 1.0))
 		return
 	velocity = to_target.normalized() * speed
 	# Its habitat ends here: never step out of it (then flicker back). Looked at every 3 px it
@@ -542,7 +564,7 @@ func _tree_nesting(delta: float) -> bool:
 		_to_nest = true
 	var to_nest: Vector2 = nest_tree.perch_point() - global_position
 	if to_nest.length() < 3.0:
-		_perch()
+		_perch(nest_tree.perch_point())
 		return true
 	velocity = to_nest.normalized() * data.swim_speed
 	_fly_pose()
@@ -580,14 +602,7 @@ func _ground_nesting(delta: float) -> bool:
 		_to_nest = true
 	var to_nest := _nest_spot - global_position
 	if to_nest.length() < 3.0:
-		perched = true
-		_to_nest = false
-		_perch_left = randf_range(data.perch_seconds.x, data.perch_seconds.y)
-		global_position = _nest_spot
-		velocity = Vector2.ZERO
-		_sprite.rotation = 0.0
-		if data.perched_sprite:
-			_sprite.texture = data.perched_sprite
+		_perch(_nest_spot)
 		return true
 	velocity = to_nest.normalized() * data.swim_speed
 	_fly_pose()
@@ -625,11 +640,12 @@ func set_nest_tree(palm: Node2D) -> void:
 		take_off()
 
 
-func _perch() -> void:
+func _perch(nest: Vector2) -> void:
 	perched = true
 	_to_nest = false
-	_perch_left = randf_range(data.perch_seconds.x, data.perch_seconds.y)
-	global_position = nest_tree.perch_point()
+	var seconds := data.night_perch_seconds if settled else data.perch_seconds
+	_perch_left = randf_range(seconds.x, seconds.y)
+	global_position = nest
 	velocity = Vector2.ZERO
 	_sprite.rotation = 0.0
 	_sprite.flip_h = randf() < 0.5
@@ -640,10 +656,36 @@ func _perch() -> void:
 func take_off() -> void:
 	perched = false
 	_to_nest = false
-	_fly_left = randf_range(data.fly_seconds.x, data.fly_seconds.y)
+	var seconds := data.night_fly_seconds if settled else data.fly_seconds
+	_fly_left = randf_range(seconds.x, seconds.y)
 	_sprite.texture = data.sprite
 	_sprite.flip_h = false
 	_swim_to(_pick_target(), State.SWIM)
+
+
+## A few times a second: is it time for this one to settle down for the night, or get up?
+func _check_hour() -> void:
+	var hour := GameClock.time_of_day * 24.0 - _own_hour * HOUR_SPREAD
+	var night := hour >= BED_HOUR or hour < UP_HOUR
+	lively = night and data.active_at == "night"
+	if settled == (night and data.active_at == "day"):
+		return
+	settled = not settled
+	if settled:  # off home soon, not at the end of a long flight
+		circling = false
+		_fly_left = minf(_fly_left, randf_range(0.0, 5.0))
+	else:
+		_perch_left = minf(_perch_left, randf_range(0.0, 5.0))
+		_rest_left = minf(_rest_left, randf_range(0.0, 5.0))
+
+
+## Where a settled animal spends the night: a flamingo on its mud mound, a bird without a nest on the
+## nearest land to its home (INF = just where it is).
+func _roost() -> Vector2:
+	if data.flies:
+		var land := Terrain.nearest(get_tree(), _home, LAND, ROOST_TILES)
+		return land + Vector2(randf_range(-10.0, 10.0), randf_range(-10.0, 10.0)) if in_habitat(land) else Vector2.INF
+	return _mound(ROOST_TILES * 32.0) if data.perched_sprite else Vector2.INF
 
 
 ## Boat-shy animals swim off from a patrol boat that comes close.
@@ -871,7 +913,7 @@ func _maybe_carry(delta: float) -> void:
 		return
 	if not _carry:
 		_carry_wait -= delta
-		if _carry_wait > 0.0:
+		if _carry_wait > 0.0 or settled:
 			return
 		_carry_wait = 2.0
 		_carry = _litter_to_carry()
@@ -993,7 +1035,7 @@ func _input(event: InputEvent) -> void:
 
 ## Curious and relaxed, and hasn't had enough of the ranger's company yet.
 func _keeping_company() -> bool:
-	return data.curious and is_relaxed() and _company < CURIOUS_SECONDS
+	return data.curious and not settled and is_relaxed() and _company < CURIOUS_SECONDS
 
 
 ## What the ranger can do with it right now, for the action bar: [{label, do}].
@@ -1168,7 +1210,7 @@ func _rest(seconds: float) -> void:
 
 ## A random spot in its habitat (e.g. the sea, or the beach) within home_radius of home.
 func _pick_target() -> Vector2:
-	if data.circles_litter and not tangled:
+	if data.circles_litter and not tangled and not settled:
 		var litter := _nearest_floating_litter_to(_home, data.circle_range)
 		circling = litter != null
 		if litter:  # circling over it shows the ranger where it is
@@ -1180,15 +1222,22 @@ func _pick_target() -> Vector2:
 		var beside := parent.global_position + Vector2.from_angle(randf() * TAU) * randf_range(10.0, 22.0)
 		if in_habitat(beside):
 			return beside
-	if data.roams and not tangled and not injured and not young and randf() < data.roam_share:
+	if settled and not young and randf() < 0.8:
+		var roost := _roost()
+		if roost != Vector2.INF:
+			return roost
+	if data.roams and not settled and not tangled and not injured and not young and randf() < data.roam_share:
 		var wander := _roam_spot()
 		if wander != Vector2.INF:
 			return wander
 	var spot := _home
 	# Boat-shy animals: the spot furthest from busy boats, if none is clear of them.
 	var furthest := Vector2.INF
+	# (settled for the night, a roamer stays where the evening found it)
+	var middle := global_position if settled and data.roams else _home
+	var reach := minf(home_radius, SETTLED_RANGE) if settled else home_radius
 	for attempt in 20:
-		spot = _home + Vector2.from_angle(randf() * TAU) * randf() * home_radius
+		spot = middle + Vector2.from_angle(randf() * TAU) * randf() * reach
 		if not in_habitat(spot):
 			continue
 		if not _near_busy_boat(spot):
@@ -1300,13 +1349,23 @@ func _pose() -> void:
 
 ## A walker resting next to a mud-mound nest (MangroveEcosystem.mound_near) settles onto it.
 func _sit_on_mound() -> bool:
+	if _layer_left == 0.25:  # (looked for a few times a second)
+		_mound_at = _mound(40.0)
+	if _mound_at.distance_to(global_position) > 40.0:
+		return false
+	global_position = _mound_at
+	return true
+
+
+var _mound_at := Vector2.INF
+
+
+## The nearest mud-mound nest no other flamingo is on (INF = none within `radius`).
+func _mound(radius: float) -> Vector2:
 	for eco: Node in get_tree().get_nodes_in_group("ecosystems"):
 		if eco.has_method("mound_near"):
-			var mound: Variant = eco.mound_near(global_position, 40.0)
-			if mound != null:
-				global_position = mound
-				return true
-	return false
+			return eco.mound_near(self, radius)
+	return Vector2.INF
 
 
 ## Water animals that find themselves on land (their channel silted up, or mud was put on
@@ -1415,9 +1474,18 @@ func come_ashore(site: Building) -> void:
 	_crawl_to(shore, false, func() -> void: _crawl_to(_lays_at, true, _lay))
 
 
-## The ranger slept: if she was on her way up the beach, or due, she nested in the night and is back
-## in the sea (a wild mother: gone).
+## The ranger slept. A bird that nests spent the night on its nest, and is only just getting up. If a
+## turtle was on her way up the beach, or due, she nested in the night and is back in the sea (a wild
+## mother: gone).
 func night_passed() -> void:
+	_check_hour()
+	if settled and not (young or tangled or injured or visiting or leaving):
+		if data.nests_in_trees and _has_nest_tree():
+			_perch(nest_tree.perch_point())
+		elif data.nests_on_ground and _nest_spot != Vector2.INF:
+			_perch(_nest_spot)
+	if data.nest_building == &"":
+		return
 	if _lays_at == Vector2.INF and _due_to_nest():
 		_nest_at(_nest_site())
 		_lays_in = home_area

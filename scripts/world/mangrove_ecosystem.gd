@@ -859,12 +859,17 @@ func _seed() -> void:
 	_spawn(CROCODILE, Terrain.nearest(get_tree(), region().center + Vector2(0, region().waters_radius * 0.5), ["water", ""]))
 
 
-## The mud-mound nest within `radius` of `point` (a resting flamingo sits on it), or null.
-func mound_near(point: Vector2, radius: float) -> Variant:
+## The nearest mud-mound nest within `radius` of `bird` that no other flamingo is on (a resting
+## flamingo sits on it), or INF.
+func mound_near(bird: Animal, radius: float) -> Vector2:
+	var best := Vector2.INF
 	for spot: Vector2 in _nests_at:
-		if spot.distance_to(point) <= radius:
-			return spot
-	return null
+		var distance := spot.distance_to(bird.global_position)
+		if distance > radius or distance >= best.distance_to(bird.global_position):
+			continue
+		if living(FLAMINGO).all(func(f: Animal) -> bool: return f == bird or f.global_position.distance_to(spot) > 12.0):
+			best = spot
+	return best
 
 
 ## Nests on the flats (mud mounds, one per flamingo while the water is right) and silt

@@ -74,6 +74,12 @@ extends Resource
 @export var surface_seconds := Vector2(3.0, 5.0)
 @export var dive_seconds := Vector2(4.0, 8.0)
 
+## When it's up and about. "day": it settles down for the night (Animal.settled): birds go to their
+## nest, the rest keep to one place, rest far longer and move slowly, never quite still. "night":
+## out and about more after dark (Animal.lively), by day as usual. "always": no difference (those that
+## feed or hunt round the clock, and those that hardly move).
+@export_enum("day", "night", "always") var active_at := "day"
+
 @export_group("Helping")
 ## Once it trusts the ranger, leads them to floating litter within guide_range (dolphins).
 @export var guides_to_litter := false
@@ -97,14 +103,17 @@ extends Resource
 ## Flies (seabirds): goes over land and sea alike, above everything.
 @export var flies := false
 ## Nests in a full-grown tree (one tree each, shown with a nest) and spends time standing
-## on it (`perched_sprite`): flies for `fly_seconds`, then perches for `perch_seconds`.
+## on it (`perched_sprite`): flies for `fly_seconds`, then perches for `perch_seconds`. By day it's
+## hardly ever on its nest, at night (`settled`) it hardly ever leaves it (the owner).
 @export var nests_in_trees := false
 ## Flies about, then lands on its nest on the ground (its `lives_at` area, or the nearest rock
 ## to its home) and sits on it (`perched_sprite`), like tree nesters do in their tree.
 @export var nests_on_ground := false
 @export var perched_sprite: Texture2D
-@export var fly_seconds := Vector2(12.0, 25.0)
-@export var perch_seconds := Vector2(15.0, 30.0)
+@export var fly_seconds := Vector2(60.0, 120.0)
+@export var perch_seconds := Vector2(5.0, 10.0)
+@export var night_fly_seconds := Vector2(5.0, 10.0)
+@export var night_perch_seconds := Vector2(60.0, 150.0)
 ## Circles over floating litter this close to its home, showing the ranger where it is.
 @export var circles_litter := false
 @export var circle_range := 420.0

@@ -391,6 +391,10 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
 - **Lights only where someone would be:** windows, not whole doorways; a place nobody uses at night (the
   recycling centre, depots) stays dark with its door shut. A new building with windows gets its
   `_lit.png` (tools/make_night_lights.py).
+- **Animals keep the hours they really keep** (AnimalData.active_at). Day animals settle down at night:
+  birds sit on their nests (by day they're hardly ever on them), the rest keep to one place, slow and
+  sleepy but never quite still. Night animals (crabs, crocodiles, sharks, young snappers) are out more
+  after dark. Dolphins, whales and the like carry on round the clock. A new species says which it is.
 - Late at night only the lighthouses shine; before dawn the houses come on again.
 - **The day can be heard:** birds at dawn (only ones that live there), the tune by day, the sea at night.
 
