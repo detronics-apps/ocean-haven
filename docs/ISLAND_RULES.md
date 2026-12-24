@@ -409,7 +409,11 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
 - **The water teaches it**: take too many and they stop biting for a few days; they always come back. Two a day lasts for ever, four a day gives fewer.
 - **Food is a bonus, never a need**: fed is a bit faster, not fed is the usual pace. It shows as a plain
   bar that fills and empties, with a little fish on its corner; never pictures to count, never words.
-- **Full means it goes back by itself**, with a small moment; then it's fishing for old things.
+- **Full means it goes back by itself**, with a small moment.
+- **Every island has its own fish** (common ones people eat, never what its animals live on) and its own
+  waters, so fishing never upsets the balance the island is about.
+- **An old thing now and then is a clue, not a treasure**: it adds a line to a note already on the Clue
+  Board. Extra, never needed for the story.
 - **Rubbish comes up more on a damaged island**, a few pieces a day at most (it's recycling money).
 
 ## 9e. What's always on screen, and new art (the owner)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CatchData" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/catch_data.gd" id="1_c"]
+[ext_resource type="Texture2D" path="res://assets/items/fishing/arctic_char.png" id="2_p"]
+
+[resource]
+script = ExtResource("1_c")
+id = &"arctic_char"
+display_name = "Arctic Char"
+kind = "fish"
+picture = ExtResource("2_p")
+fact = "Arctic char live further north than any other river fish. Many spend the summer in the sea and swim home before the ice comes."
+islands = Array[StringName]([&"arctic_ocean"])

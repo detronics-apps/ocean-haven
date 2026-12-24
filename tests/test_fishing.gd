@@ -1,9 +1,9 @@
 extends SceneTree
-## Fishing on the Starting Island (Fishing): Tom hands over his rod; the ranger walks up to the water
+## Fishing (Fishing), on every island: Tom hands over his rod; the ranger walks up to the water
 ## and taps it, and taps again when the float goes under; too early puts the rod away. More fish the
 ## healthier the island is; eating keeps the ranger a bit faster, and once full a fish goes back by
-## itself; take too many and they stop biting, but they always come back. Old things only come from
-## the little pond.
+## itself; take too many and they stop biting on that island, but they always come back. Now and then
+## an old thing for the Clue Board.
 ## Run: godot --headless --path . --script res://tests/test_fishing.gd --quit-after 300000
 
 var _failed := false
@@ -30,8 +30,8 @@ func _initialize() -> void:
 	var player: Node2D = world.get_node("Player")
 	player.set_physics_process(false)
 	var terrain: GDScript = load("res://scripts/world/terrain.gd")
-	_expect(fishing.POND.all(func(c: Vector2i) -> bool: return terrain.at(self, terrain.centre_of(c)) == "water"), "the little pond is water")
-	# The east beach, at the water's edge (found by walking out from the pond).
+	fishing.clue_chance = 0.0
+	# The east beach, at the water's edge.
 	var shore: Vector2 = terrain.centre_of(Vector2i(10, 0))
 	while terrain.walkable(self, shore + Vector2(8, 0)):
 		shore += Vector2(8, 0)
@@ -124,8 +124,7 @@ func _initialize() -> void:
 	fishing.trash_today = 0
 	var trash := 0
 	for i in 60:
-		var one: Dictionary = fishing.bite(false)
-		_expect(one.kind != "treasure", "nothing old out at sea")
+		var one: Dictionary = fishing.bite()
 		if one.kind == "trash":
 			trash += 1
 			fishing.trash_today += 1
@@ -139,20 +138,38 @@ func _initialize() -> void:
 	_expect(fishing.state == fishing.SHOWING and inventory.total() == litter + 1 and fishing.trash_today == 1, "rubbish goes in the bag")
 	fishing.step(5.0)
 	_expect(fishing.state == fishing.IDLE, "and the rod is put away")
-	_expect(fishing.old_things_left().size() == 4, "the net float waits until the tag has been found")
+	_expect(fishing.clues_left().is_empty(), "the net float waits until the turtle's tag has been found")
 	fleet.mark(&"net_tag_found")
-	_expect(fishing.old_things_left().size() == 5, "the tag found: the float can come up")
-	fishing.old_thing_chance = 1.0
-	player.global_position = terrain.centre_of(Vector2i(9, 3))
-	var pond: Vector2 = terrain.centre_of(Vector2i(10, 3))
-	_catch(fishing, pond)
-	_expect(fishing.caught.kind == "treasure" and fishing.found_today and fleet.has_flag(fishing.caught.data.flag()), "from the pond: something old")
+	fishing.clue_chance = 1.0
+	_catch(fishing, sea)
+	_expect(fishing.caught.kind == "clue" and fleet.has_flag(&"caught_net_float"), "then it comes up")
 	fishing.put_away()
-	_expect(fishing.old_things_left().size() == 4 and fishing.bite(true).kind != "treasure", "found once, one a day")
-	player.global_position = shore
-	fleet.mark(&"caught_net_float")
+	_expect(fishing.clues_left().is_empty() and fishing.bite().kind != "clue", "once")
 	var clue: Resource = load("res://data/clues/o2_net_tag.tres")
-	_expect(clue.evidence_list().any(func(e: Dictionary) -> bool: return e.id == "pond_float" and people.check(e.when[0], null)), "the float is evidence on the net tag's note")
+	_expect(clue.evidence_list().any(func(e: Dictionary) -> bool: return e.id == "pond_float" and people.check(e.when[0], null)), "and it's evidence on the net tag's note")
+
+	# Every island: its own fish, its own waters.
+	fishing.trash_today = 99
+	var own := {}
+	for region: Resource in load("res://scripts/systems/data_files.gd").load_all("res://data/regions"):
+		var at: Vector2 = _shore_of(world, terrain, region)
+		_expect(at != Vector2.INF, "%s: somewhere to stand at the water" % region.id)
+		player.global_position = at
+		var out := Vector2.ZERO
+		for way in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+			if out == Vector2.ZERO and fishing.can_cast(at + way * 48.0):
+				out = way
+		_expect(out != Vector2.ZERO, "%s: a tap on the water there throws the line in" % region.id)
+		var kinds := {}
+		for i in 30:
+			kinds[fishing.bite().data.id] = true
+		own[region.id] = kinds.keys()
+		_expect(not kinds.is_empty() and kinds.keys().all(func(id: StringName) -> bool: return not ResourceLoader.exists("res://data/animals/%s.tres" % id)), "%s: %s, none of the island's own animals" % [region.id, kinds.keys()])
+	_expect(own.size() == 6 and own[&"home_island"] != own[&"arctic_ocean"] and own[&"kelp_forest"] == [&"barred_surfperch"], "each island has its own kinds")
+	fishing.stock = 1.0
+	fishing.resting = true
+	player.global_position = shore
+	_expect(not fishing.resting and fishing.stock > 1.0, "too many on one island: the others still bite")
 
 	# Eating.
 	var mullet := {"kind": "fish", "data": load("res://data/fishing/striped_mullet.tres"), "small": false}
@@ -185,7 +202,8 @@ func _initialize() -> void:
 		fishing.eat()
 	_expect(fishing.stock >= 1.0 and fleet.has_flag(&"fish_resting"), "too many: they stop biting, but never all of them are gone")
 	fishing.trash_today = 99
-	_expect(fishing.bite(false).kind == "weed", "then only weed comes up")
+	fishing.waters = {&"home_island": fishing.waters[&"home_island"]}
+	_expect(fishing.bite().kind == "weed", "then only weed comes up")
 	var days := 0
 	while fishing.resting and days < 30:
 		fishing.new_day()
@@ -218,12 +236,14 @@ func _initialize() -> void:
 	var journal: Node = world.get_node("JournalScreen")
 	journal.tab = &"island"
 	journal.open()
-	_expect(journal.find_child("Caught_net_float", true, false) != null and journal.find_child("Caught_milkfish", true, false) == null or fleet.has_flag(&"caught_milkfish"), "what's been caught is in the Journal, nothing else")
+	_expect(journal.find_child("Caught_striped_mullet", true, false) != null and journal.find_child("Caught_arctic_char", true, false) == null, "the fish caught here are in the Journal, nothing else")
 	journal.close()
 	fishing.stock = 7.0
 	var saved: Dictionary = fishing.to_dict()
 	fishing.restore({})
 	_expect(fishing.let_go == 0, "a save from before fishing starts fresh")
+	fishing.restore({"stock": 3.0, "resting": true, "let_go": 2})
+	_expect(fishing.resting and is_equal_approx(fishing.stock, 3.0) and fishing.let_go == 2, "a save from the first version (one island) carries on")
 	fishing.restore(saved)
 	_expect(fishing.let_go == 3 and is_equal_approx(fishing.stock, 7.0), "saved")
 	_body.food_until = -1.0
@@ -231,6 +251,19 @@ func _initialize() -> void:
 	if not _failed:
 		print("PASS")
 	quit(1 if _failed else 0)
+
+
+## A spot on `region`'s land with water beside it (looking out from its middle).
+func _shore_of(_world: Node, terrain: GDScript, region: Resource) -> Vector2:
+	var regions: GDScript = load("res://scripts/world/regions.gd")
+	for ground: TileMapLayer in get_nodes_in_group("ground"):
+		for cell: Vector2i in ground.get_used_cells():
+			var at: Vector2 = ground.to_global(ground.map_to_local(cell))
+			if regions.nearest(at).id != region.id:
+				break
+			if terrain.walkable(self, at) and not terrain.walkable(self, at + Vector2(32, 0)) and not terrain.walkable(self, at + Vector2(48, 0)):
+				return at + Vector2(8, 0)
+	return Vector2.INF
 
 
 ## Throws the line in at `at` and pulls at the right moment.

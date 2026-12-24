@@ -9,5 +9,5 @@ id = &"milkfish"
 display_name = "Milkfish"
 kind = "fish"
 picture = ExtResource("2_p")
-note = ""
 fact = "Milkfish eat algae and can grow longer than your arm. People have raised them in ponds for hundreds of years."
+islands = Array[StringName]([&"home_island"])

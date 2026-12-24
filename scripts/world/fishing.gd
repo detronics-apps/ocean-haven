@@ -1,22 +1,23 @@
 class_name Fishing
 extends Node2D
-## Fishing on the Starting Island, out in the world (the owner: no window of its own, no button). With
-## Tom's rod (Fleet flag ROD) the ranger walks up to the water and taps it: out comes the rod, the
-## float lands, and when it goes under, tap again and pull something out. Tap too early (or walk off)
-## and the rod is put away. What comes up depends on the island: mostly rubbish at first, more fish
-## the healthier it is, and old things only from the little pond (POND: Tom's grandmother's). Fish are
-## food (ControlledBody.eat_fish): take too many, or the small ones, and they stop biting for a few
-## days; they always come back. A ranger who's full lets them go by themselves.
+## Fishing, out in the world on every island (the owner: no window of its own, no button). With Tom's
+## rod (Fleet flag ROD) the ranger walks up to the water and taps it: out comes the rod, the float
+## lands, and when it goes under, tap again and pull something out. Tap too early (or walk off) and the
+## rod is put away. What comes up depends on the island: mostly rubbish at first, more fish the
+## healthier it is, and now and then an old thing that adds to a note on the Clue Board. Fish are food
+## (ControlledBody.eat_fish): each island has its own kinds (never what its animals live on) and its
+## own waters: take too many, or the small ones, and they stop biting there for a few days; they always
+## come back. A ranger who's full lets them go by themselves.
 
-const POND: Array[Vector2i] = [Vector2i(10, 3), Vector2i(10, 4)]
-const ISLAND := &"home_island"
 const ROD := &"fishing_rod"
+## The Starting Island's fish are resting (Tom talks about it).
 const RESTING := &"fish_resting"
+const TOMS_ISLAND := &"home_island"
 const LET_GO := &"let_fish_go"
 const FLOAT := preload("res://assets/ui/fishing/float.png")
 const WEED := preload("res://assets/items/fishing/pond_weed.png")
 
-## The island's water holds this many fish at 0 % health, and this many more at 100 %.
+## An island's water holds this many fish at 0 % health, and this many more at 100 %.
 @export var room_at_worst := 2.0
 @export var room_more := 8.0
 ## How fast they come back: at most growth x room / 4 a day, when it's half full. On a healthy
@@ -31,8 +32,8 @@ const WEED := preload("res://assets/items/fishing/pond_weed.png")
 ## How often a bite is rubbish at 0 % and at 100 % health (while there's any left today).
 @export var trash_at_worst := 0.75
 @export var trash_at_best := 0.2
-## How often the pond gives up something old (one a day).
-@export var old_thing_chance := 0.3
+## How often it's an old thing for the Clue Board, while the island has one to give.
+@export var clue_chance := 0.12
 ## This many let go: people have noticed (Fleet flag LET_GO).
 @export var let_go_noticed := 3
 
@@ -50,14 +51,21 @@ const BACK_IN := 0.6
 
 enum { IDLE, CASTING, WAITING, BITE, LIFTING, SHOWING, HOLDING, FREEING }
 
-var stock := 0.0
-var resting := false
+## Every island fished so far: region id -> {"stock": fish left, "resting": not biting}.
+var waters := {}
+## The waters of the island the ranger is on.
+var stock: float:
+	get: return _water(_here().id).stock
+	set(value): _water(_here().id).stock = value
+var resting: bool:
+	get: return _water(_here().id).resting
+	set(value): _water(_here().id).resting = value
+## (All islands together: it's recycling money.)
 var trash_today := 0
-var found_today := false
 var let_go := 0
 
 var state := IDLE
-## What's on the hook: {"kind": "fish" / "trash" / "treasure" / "weed", "data", "small"}.
+## What's on the hook: {"kind": "fish" / "trash" / "clue" / "weed", "data", "small"}.
 var caught := {}
 var _left := 0.0
 var _time := 0.0
@@ -72,43 +80,55 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	stock = room() * 0.7
 	GameClock.new_day.connect(func(_day: int) -> void: new_day())
 
 
 # --- The fish ---
 
-## How many fish there's room for: more the healthier the island.
-func room() -> float:
-	return room_at_worst + room_more * _health()
+func _here() -> RegionData:
+	var ranger := ControlledBody.active(get_tree())
+	return Regions.nearest(ranger.global_position if ranger else Vector2.ZERO)
 
 
-func _health() -> float:
-	return clampf(IslandHealth.of(get_tree(), DataFiles.res("res://data/regions/%s.tres" % ISLAND)), 0.0, 1.0)
+func _water(island: StringName) -> Dictionary:
+	if not waters.has(island):
+		waters[island] = {"stock": room(island) * 0.7, "resting": false}
+	return waters[island]
+
+
+## How many fish an island has room for: more the healthier it is.
+func room(island: StringName) -> float:
+	return room_at_worst + room_more * _health(island)
+
+
+func _health(island: StringName) -> float:
+	return clampf(IslandHealth.of(get_tree(), DataFiles.res("res://data/regions/%s.tres" % island)), 0.0, 1.0)
 
 
 ## A morning: rubbish has drifted in again, and the fish that are left have young.
 func new_day() -> void:
 	trash_today = 0
-	found_today = false
-	var most := room()
-	stock = clampf(stock + growth * stock * (1.0 - stock / most), 1.0, most)
-	if resting and stock >= most * 0.5:
-		resting = false
-		Fleet.unmark(RESTING)
+	for island: StringName in waters:
+		var water: Dictionary = waters[island]
+		var most := room(island)
+		water.stock = clampf(water.stock + growth * water.stock * (1.0 - water.stock / most), 1.0, most)
+		if water.resting and water.stock >= most * 0.5:
+			water.resting = false
+			if island == TOMS_ISLAND:
+				Fleet.unmark(RESTING)
 
 
 ## What's on the hook this time.
-func bite(in_pond: bool) -> Dictionary:
-	var old := old_things_left() if in_pond and not found_today else []
-	if not old.is_empty() and randf() < old_thing_chance:
-		return {"kind": "treasure", "data": old.pick_random(), "small": false}
+func bite() -> Dictionary:
+	var clues := clues_left()
+	if not clues.is_empty() and randf() < clue_chance:
+		return {"kind": "clue", "data": clues.pick_random(), "small": false}
 	var trash := trash_kinds() if trash_today < trash_a_day else []
-	if not trash.is_empty() and (resting or randf() < lerpf(trash_at_worst, trash_at_best, _health())):
+	if not trash.is_empty() and (resting or randf() < lerpf(trash_at_worst, trash_at_best, _health(_here().id))):
 		return {"kind": "trash", "data": trash.pick_random(), "small": false}
 	if resting:
 		return {"kind": "weed", "data": null, "small": false}
-	return {"kind": "fish", "data": all("fish").pick_random(), "small": randf() < small_chance}
+	return {"kind": "fish", "data": all("fish").filter(_lives_here).pick_random(), "small": randf() < small_chance}
 
 
 ## The kinds of litter still about (what's stopped at its source doesn't come up here either).
@@ -121,10 +141,14 @@ static func all(kind: String) -> Array:
 	return DataFiles.load_all("res://data/fishing").filter(func(c: CatchData) -> bool: return c.kind == kind)
 
 
-## Old things not found yet that can come up now.
-func old_things_left() -> Array:
-	return all("treasure").filter(func(c: CatchData) -> bool:
-		return not Fleet.has_flag(c.flag()) and Array(c.when).all(func(one: String) -> bool: return People.check(one, null)))
+func _lives_here(one: CatchData) -> bool:
+	return _here().id in one.islands
+
+
+## Old things not found yet that can come up on this island now.
+func clues_left() -> Array:
+	return all("clue").filter(func(c: CatchData) -> bool:
+		return _lives_here(c) and not Fleet.has_flag(c.flag()) and Array(c.when).all(func(one: String) -> bool: return People.check(one, null)))
 
 
 ## Eaten: the ranger is faster for a while, the water has one fewer (a small one costs it more).
@@ -134,7 +158,8 @@ func eat() -> void:
 	stock = maxf(stock - (small_costs if caught.small else 1.0), 1.0)
 	if stock < stops_at:
 		resting = true
-		Fleet.mark(RESTING)
+		if _here().id == TOMS_ISLAND:
+			Fleet.mark(RESTING)
 	Sound.play(&"arrive", -8.0)
 	put_away()
 
@@ -180,7 +205,7 @@ func tap(at: Vector2) -> bool:
 			put_away()
 			return on_water
 		BITE:
-			caught = bite(Terrain.cell_of(_spot) in POND)
+			caught = bite()
 			_go(LIFTING, LIFT)
 			Sound.play(&"splash", -4.0)
 		_:
@@ -191,7 +216,7 @@ func tap(at: Vector2) -> bool:
 ## Whether a tap `at` throws the line in: water close by, with the ranger standing still at its edge.
 func can_cast(at: Vector2) -> bool:
 	var ranger := ControlledBody.active(get_tree()) as Player
-	if not ranger or ranger.walking or not Fleet.has_flag(ROD) or Regions.nearest(ranger.global_position).id != ISLAND:
+	if not ranger or ranger.walking or not Fleet.has_flag(ROD):
 		return false
 	var away := at - ranger.global_position
 	if away.length() > reach or Terrain.walkable(get_tree(), at):
@@ -228,7 +253,7 @@ func _go(next: int, seconds: float) -> void:
 
 
 func _wait_for_bite() -> void:
-	_go(WAITING, randf_range(bite_after.x, bite_after.y) * lerpf(2.0, 1.0, clampf(stock / room(), 0.0, 1.0)))
+	_go(WAITING, randf_range(bite_after.x, bite_after.y) * lerpf(2.0, 1.0, clampf(stock / room(_here().id), 0.0, 1.0)))
 
 
 func _process(delta: float) -> void:
@@ -278,11 +303,10 @@ func _out_of_the_water() -> void:
 			trash_today += 1
 			Inventory.add(caught.data)
 			Sound.play(&"pickup")
-		"treasure":
-			found_today = true
+		"clue":
 			Fleet.mark(caught.data.flag())
 			Sound.play(&"sparkle")
-			_note(caught.data.display_name + "! It's in your Journal")
+			_note(caught.data.display_name + "! One for the Clue Board")
 		"weed":
 			_note("Only weed. The fish need a few days")
 		"fish":
@@ -362,13 +386,16 @@ func _draw_catch(at: Vector2) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"stock": stock, "resting": resting, "trash_today": trash_today, "found_today": found_today, "let_go": let_go}
+	return {"waters": waters.duplicate(true), "trash_today": trash_today, "let_go": let_go}
 
 
 func restore(saved: Dictionary) -> void:
 	put_away()
-	stock = clampf(float(saved.get("stock", room() * 0.7)), 1.0, room_at_worst + room_more)
-	resting = bool(saved.get("resting", false))
+	waters = {}
+	# (the first version only knew the Starting Island)
+	var kept: Dictionary = saved.get("waters", {TOMS_ISLAND: saved} if saved.has("stock") else {})
+	for island: String in kept:
+		waters[StringName(island)] = {"stock": clampf(float(kept[island].get("stock", 1.0)), 1.0, room_at_worst + room_more),
+			"resting": bool(kept[island].get("resting", false))}
 	trash_today = int(saved.get("trash_today", 0))
-	found_today = bool(saved.get("found_today", false))
 	let_go = int(saved.get("let_go", 0))

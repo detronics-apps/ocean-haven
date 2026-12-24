@@ -27,7 +27,7 @@ def save(im, path):
     out.save(path)
 
 
-def fish(name, back, side, belly, fin, length, tall, fork, stripes=False):
+def fish(name, back, side, belly, fin, length, tall, fork, stripes=False, bars=(), eye=2, spots=None):
     w, h = length + 12, tall + 12
     im, d = canvas(w, h)
     mid = h // 2
@@ -46,9 +46,16 @@ def fish(name, back, side, belly, fin, length, tall, fork, stripes=False):
                 if stripes and -.25 < f < .5 and (y - mid) % 3 == 0:
                     c = tuple(round(v * .84) for v in side)
                 px[x, y] = c + (255,)
+    for x0, wide, reach, tone in bars:  # bars down its side
+        for x in range(round(w * x0), round(w * x0) + wide):
+            for y in range(1, h):
+                if px[x, y][3] and tail < x and px[x, y][:3] != fin and (y - mid) < tall * reach:
+                    px[x, y] = tone + (255,)
+    for x0, y0 in spots or ():
+        d.rectangle((w * x0, mid + y0, w * x0 + 1, mid + y0 + 1), fill=(244, 178, 150))
     d.line((w * .55, mid + 2, w * .64, mid + 3), fill=fin)
-    d.rectangle((w - 9, mid - 3, w - 8, mid - 2), fill=LINE)
-    d.point((w - 9, mid - 3), fill=(255, 255, 255))
+    d.rectangle((w - 7 - eye, mid - 1 - eye, w - 8, mid - 2), fill=LINE)
+    d.point((w - 7 - eye, mid - 1 - eye), fill=(255, 255, 255))
     d.arc((w - 18, mid - tall // 2 + 1, w - 11, mid + tall // 2 - 2), 290, 70, fill=tuple(round(v * .72) for v in side))
     save(im, 'items/fishing/%s.png' % name)
 
@@ -60,30 +67,6 @@ def old_things():
     d.arc((9, 9, 15, 16), 0, 200, fill=(84, 50, 34), width=2); d.line((15, 8, 15, 12), fill=(84, 50, 34), width=2)
     d.line((3, 3, 5, 6), fill=(96, 140, 110), width=2)
     save(im, 'items/fishing/net_float.png')
-    im, d = canvas(24, 24)  # a brass whistle
-    d.ellipse((3, 9, 14, 20), fill=(190, 138, 48)); d.ellipse((3, 9, 13, 18), fill=(236, 192, 84))
-    d.rectangle((9, 9, 21, 13), fill=(236, 192, 84)); d.rectangle((9, 12, 21, 13), fill=(190, 138, 48))
-    d.rectangle((13, 9, 15, 10), fill=LINE); d.ellipse((6, 12, 10, 16), fill=(150, 100, 36))
-    d.ellipse((2, 4, 6, 8), outline=(214, 166, 66)); d.line((5, 10, 7, 10), fill=(255, 236, 168))
-    save(im, 'items/fishing/brass_whistle.png')
-    im, d = canvas(24, 24)  # a green glass ball in its bit of net
-    d.ellipse((3, 3, 20, 20), fill=(62, 138, 118)); d.ellipse((3, 3, 18, 18), fill=(98, 182, 152))
-    d.ellipse((6, 5, 11, 9), fill=(206, 244, 226))
-    d.arc((-4, 3, 14, 20), 300, 60, fill=(196, 170, 120)); d.arc((9, 3, 27, 20), 120, 240, fill=(196, 170, 120))
-    d.line((3, 12, 20, 12), fill=(196, 170, 120))
-    save(im, 'items/fishing/glass_float.png')
-    im, d = canvas(24, 24)  # a hook carved from shell
-    d.arc((5, 6, 18, 21), 350, 200, fill=(232, 214, 196), width=4); d.line((16, 3, 16, 14), fill=(246, 234, 220), width=3)
-    d.line((5, 11, 7, 15), fill=(246, 234, 220), width=2); d.line((14, 5, 18, 5), fill=(170, 60, 50)); d.line((14, 7, 18, 7), fill=(170, 60, 50))
-    save(im, 'items/fishing/shell_hook.png')
-    im, d = canvas(28, 24)  # a flat stone with a fish scratched into it
-    d.polygon([(4, 7), (10, 3), (21, 3), (25, 9), (23, 19), (14, 21), (5, 18)], fill=(118, 114, 116))
-    d.polygon([(4, 7), (10, 3), (21, 3), (25, 9), (22, 16), (13, 18), (5, 15)], fill=(156, 150, 146))
-    cut = (84, 78, 84)
-    d.arc((8, 5, 19, 13), 180, 360, fill=cut); d.arc((8, 5, 19, 13), 0, 180, fill=cut)
-    d.line((8, 9, 6, 7), fill=cut); d.line((8, 9, 6, 11), fill=cut); d.point((16, 8), fill=cut)
-    d.line((10, 15, 13, 15), fill=cut); d.line((15, 15, 19, 15), fill=cut)
-    save(im, 'items/fishing/carved_stone.png')
     im, d = canvas(24, 24)  # only weed
     for x, lean in ((8, -3), (12, 1), (16, 3)):
         for y in range(3, 21):
@@ -110,5 +93,11 @@ def small_ones():
 if __name__ == '__main__':
     fish('striped_mullet', (86, 104, 112), (168, 184, 184), (232, 234, 222), (112, 126, 128), 34, 12, 6, True)
     fish('milkfish', (74, 112, 126), (190, 208, 210), (240, 242, 234), (98, 128, 138), 36, 13, 9)
+    bar = lambda c, r, xs, wide=2: [(x, wide, r, c) for x in xs]
+    fish('barred_surfperch', (122, 118, 92), (194, 188, 156), (232, 228, 206), (150, 132, 98), 28, 17, 6, bars=bar((146, 112, 70), .3, (.34, .45, .56, .67)))
+    fish('sheepshead', (118, 122, 126), (188, 192, 190), (226, 228, 222), (92, 94, 102), 30, 18, 6, bars=bar((66, 66, 76), .4, (.3, .4, .5, .6, .7)))
+    fish('bigeye_scad', (72, 116, 138), (182, 206, 212), (238, 242, 238), (206, 186, 112), 32, 12, 7, eye=3)
+    fish('atlantic_mackerel', (46, 112, 112), (176, 200, 200), (240, 242, 236), (96, 124, 128), 36, 11, 7, bars=bar((28, 62, 74), -.18, (.28, .35, .42, .49, .56, .63, .7), 1))
+    fish('arctic_char', (78, 100, 92), (176, 126, 104), (222, 120, 84), (196, 96, 70), 34, 13, 5, spots=((.34, -2), (.44, 0), (.52, -3), (.6, -1), (.68, -3), (.4, 1)))
     old_things()
     small_ones()

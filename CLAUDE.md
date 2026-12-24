@@ -17,7 +17,7 @@ missions that lead to action…) and add to it whenever the user corrects someth
 ## Game rules (non-negotiable)
 
 - **No combat.** No weapons, enemies, killing, boss fights or combat stats.
-- **An animal the ranger cares for never dies.** (The one place an animal is eaten is fishing on the Starting Island: a common fish, caught for supper, never more than needed: "a fish you catch to eat is food". Never a protected kind.) Rescued animals show care meters (health, fed, calm) in the care mini-game. They can go down (things can go bad, and kids should see that), but an animal never dies: health never drops below 20 % (Rescues.HEALTH_FLOOR).
+- **An animal the ranger cares for never dies.** (The one place an animal is eaten is fishing: a common fish, caught for supper, never more than needed: "a fish you catch to eat is food". Never a protected kind.) Rescued animals show care meters (health, fed, calm) in the care mini-game. They can go down (things can go bad, and kids should see that), but an animal never dies: health never drops below 20 % (Rescues.HEALTH_FLOOR).
 - **No levels or XP.** Progress is Ocean Impact (per-area restoration); new regions unlock through restoration progress, not player level.
 - **One currency: conservation funding.** No gems or other premium currency, no in-game purchases or donate buttons (kids' game). Real-world impact is a "Real Impact" page with links for parents. The one exception (the owner's choice): the Observatory's last section, Donations, after the ending: a "buy the creator a coffee" link, asking for parents' permission under 18.
 - **No failure states.** Never "you failed"; say what needs more help ("The beach needs more protection") and let the player retry.
@@ -1093,23 +1093,23 @@ topics), never a name or how many. Art: placeholders, `tools/make_ocean_day_art.
 After a talk people add one thing at most: their island's news, else one tip (funding or wood).
 
 Fishing (the owner; `Fishing`, a world child; `tests/test_fishing.gd`; docs/ISLAND_RULES.md 9d): small, out
-in the world, no window and no button. On the Starting Island only (elsewhere the fish feed the animals).
-With Tom's rod (his aside "rod" once a turtle area is built, Fleet flag "fishing_rod") the ranger walks up
-to the water, stands still and taps it (within 3.5 tiles; further away is walking): out comes the rod, the
-float lands, and when it goes under a tap pulls something out; a tap too early, or walking off, puts the
-rod away. What comes up (Fishing.bite): rubbish 75 % of the time on a damaged island, 20 % on a healthy one
-(4 pieces a day at most: it's recycling money), else a fish, held up with two buttons, "Eat" and "Let go"
-(walking off lets it go). The little pond on the east arm (Fishing.POND, Tom's grandmother's; it looks like
-plain water, no stones) is the only place old things come up (one a day; data/fishing/*.tres, CatchData;
-the net float with the hook mark is evidence on the net tag's note, no new note; Tom's whistle). Room for
-2 + 8 x health fish, growing back by the logistic rule: two a day lasts for ever on a healthy island, four
-a day gives fewer; a small one eaten costs two; the fewer there are the longer a bite takes. Under 1.5 left
-they stop biting until half full (2-3 days; "fish_resting": Tom says so); never empty for good. Food
-(ControlledBody.food_until, saved): each fish makes the ranger 15 % faster for half a day, four and they're
-full; nothing eaten is just the usual pace. When full a caught fish goes back by itself. Food and water are
-two plain bars that fill and empty (SupplyBar), a little fish / water bottle on the left corner, no words
-(the owner: people will notice they're faster); each shows once unlocked. What's been found is in the
-Journal's This island tab. Art: tools/make_fishing_art.py.
+in the world on every island, no window and no button. With Tom's rod (his aside "rod" once a turtle area
+is built, Fleet flag "fishing_rod") the ranger walks up to the water, stands still and taps it (within 3.5
+tiles; further away is walking): out comes the rod, the float lands, and when it goes under a tap pulls
+something out; a tap too early, or walking off, puts the rod away. It's fish for food: held up with two
+buttons, "Eat" and "Let go" (walking off lets it go). Each island has its own kinds (data/fishing/*.tres,
+CatchData.islands): common ones people eat, never what the island's animals live on, so fishing never
+touches an ecosystem. Rubbish comes up 75 % of the time on a damaged island, 20 % on a healthy one (4 pieces
+a day at most, all islands together: it's recycling money). Now and then an old thing (kind "clue": the net
+float with the hook mark, Starting Island) adds a line to an existing note on the Clue Board, never needed
+for the story. Each island's water: room for 2 + 8 x health fish, growing back by the logistic rule: two a
+day lasts for ever on a healthy island, four a day gives fewer; a small one eaten costs two; the fewer there
+are the longer a bite takes. Under 1.5 left they stop biting until half full (2-3 days; "fish_resting" on the
+Starting Island: Tom says so); never empty for good. Food (ControlledBody.food_until, saved): each fish makes
+the ranger 15 % faster for half a day, four and they're full; nothing eaten is just the usual pace. When full
+a caught fish goes back by itself. Food and water are two plain bars that fill and empty (SupplyBar), a little
+fish / water bottle on the left corner, no words (the owner: people will notice they're faster); each shows
+once unlocked. The fish caught are in the Journal's This island tab. Art: tools/make_fishing_art.py.
 
 Evenings and nights (the owner; tests/test_night.gd): each person has a usual spot (where they can be
 found: Person.usual_spot) and by day now and then goes for a little walk round it (Person._stretch_legs:

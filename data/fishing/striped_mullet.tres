@@ -9,5 +9,5 @@ id = &"striped_mullet"
 display_name = "Striped Mullet"
 kind = "fish"
 picture = ExtResource("2_p")
-note = ""
 fact = "Mullet nibble algae off the bottom, and now and then they jump clear out of the water. Nobody is quite sure why."
+islands = Array[StringName]([&"home_island", &"mangrove_coast"])

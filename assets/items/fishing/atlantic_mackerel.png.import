@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dkjywp4odj1u3"
-path="res://.godot/imported/brass_whistle.png-7ae40f792ab775dab9adc77a506d4e6b.ctex"
+uid="uid://c8emkxblrdwer"
+path="res://.godot/imported/atlantic_mackerel.png-249162c04e450a8eda857e722deab3ed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/items/fishing/brass_whistle.png"
-dest_files=["res://.godot/imported/brass_whistle.png-7ae40f792ab775dab9adc77a506d4e6b.ctex"]
+source_file="res://assets/items/fishing/atlantic_mackerel.png"
+dest_files=["res://.godot/imported/atlantic_mackerel.png-249162c04e450a8eda857e722deab3ed.ctex"]
 
 [params]
 

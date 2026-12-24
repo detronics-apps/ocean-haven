@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bf3mxvm45ltyd"
-path="res://.godot/imported/glass_float.png-b35cb94901d793616dff8d9c8f5f2fe1.ctex"
+uid="uid://cf2tx4ybp51eq"
+path="res://.godot/imported/arctic_char.png-b4184ba7927fca4386532c535b2949aa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/items/fishing/glass_float.png"
-dest_files=["res://.godot/imported/glass_float.png-b35cb94901d793616dff8d9c8f5f2fe1.ctex"]
+source_file="res://assets/items/fishing/arctic_char.png"
+dest_files=["res://.godot/imported/arctic_char.png-b4184ba7927fca4386532c535b2949aa.ctex"]
 
 [params]
 

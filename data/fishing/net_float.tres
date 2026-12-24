@@ -7,8 +7,7 @@
 script = ExtResource("1_c")
 id = &"net_float"
 display_name = "Old net float"
-kind = "treasure"
+kind = "clue"
 picture = ExtResource("2_p")
-note = "A cork float with a hook burned into it. You have seen that mark before."
-fact = "Floats hold the top edge of a fishing net up. A lost one can drift for years."
+islands = Array[StringName]([&"home_island"])
 when = PackedStringArray("flag:net_tag_found")

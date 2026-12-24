@@ -37,8 +37,6 @@ The plan the owner chose (version B, "The storybook"). Rules for anyone writing 
   girl with a lantern on his beach, years ago (`tom/lantern`). Then Maya can tell the rest
   (`maya/lantern_back`: "He used to bring us soup").
 - **Bram's net.** The net round the first turtle was his. When he's told, his scene plays.
-- **Tom's grandmother's pond.** The little pond on the east side: she threw all sorts in there. Old things
-  only come up there (`Fishing`): her stone (TAKE TWO), and the whistle Tom lost when he was nine.
 - **Everyone's want** comes true because of something the ranger did (`PersonData.want`).
 
 - **What they're all keeping quiet.** Ocean Day, when the season clock has gone all the way round. Nobody

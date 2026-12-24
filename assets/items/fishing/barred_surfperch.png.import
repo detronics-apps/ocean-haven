@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dourrchgw5i0v"
-path="res://.godot/imported/carved_stone.png-41b4dab20acff6db3bb65350a036d7d0.ctex"
+uid="uid://b4b6f4xri7hmw"
+path="res://.godot/imported/barred_surfperch.png-fcd344f71515a48f1a8f440c44769ca2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/items/fishing/carved_stone.png"
-dest_files=["res://.godot/imported/carved_stone.png-41b4dab20acff6db3bb65350a036d7d0.ctex"]
+source_file="res://assets/items/fishing/barred_surfperch.png"
+dest_files=["res://.godot/imported/barred_surfperch.png-fcd344f71515a48f1a8f440c44769ca2.ctex"]
 
 [params]
 

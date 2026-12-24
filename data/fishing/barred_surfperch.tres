@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CatchData" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/catch_data.gd" id="1_c"]
+[ext_resource type="Texture2D" path="res://assets/items/fishing/barred_surfperch.png" id="2_p"]
+
+[resource]
+script = ExtResource("1_c")
+id = &"barred_surfperch"
+display_name = "Barred Surfperch"
+kind = "fish"
+picture = ExtResource("2_p")
+fact = "Surfperch live where the waves break. They don't lay eggs: their young are born already swimming."
+islands = Array[StringName]([&"kelp_forest"])

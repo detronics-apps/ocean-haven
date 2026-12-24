@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CatchData" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/catch_data.gd" id="1_c"]
+[ext_resource type="Texture2D" path="res://assets/items/fishing/sheepshead.png" id="2_p"]
+
+[resource]
+script = ExtResource("1_c")
+id = &"sheepshead"
+display_name = "Sheepshead"
+kind = "fish"
+picture = ExtResource("2_p")
+fact = "A sheepshead has front teeth that look a lot like yours. It uses them to crunch barnacles off roots and posts."
+islands = Array[StringName]([&"mangrove_coast"])
