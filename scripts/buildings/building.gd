@@ -88,7 +88,7 @@ func _ready() -> void:
 	_show_tier()
 	# (a shadow under real buildings on land; none for decks, markers or things on the water)
 	if not data.deck and data.explains != 2 and not ("water" in data.terrain or "" in data.terrain):
-		Shadow.under(self, _sprite)
+		Shadow.under(self, _sprite).tight = true
 	if data.draw_texture:
 		lights = HouseLights.on(_sprite)
 	_damage_icon = Sprite2D.new()

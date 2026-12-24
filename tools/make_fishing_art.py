@@ -67,12 +67,65 @@ def old_things():
     d.arc((9, 9, 15, 16), 0, 200, fill=(84, 50, 34), width=2); d.line((15, 8, 15, 12), fill=(84, 50, 34), width=2)
     d.line((3, 3, 5, 6), fill=(96, 140, 110), width=2)
     save(im, 'items/fishing/net_float.png')
-    im, d = canvas(24, 24)  # only weed
-    for x, lean in ((8, -3), (12, 1), (16, 3)):
-        for y in range(3, 21):
-            d.rectangle((x + round(math.sin(y * .7 + x) * 1.4) + lean * (20 - y) // 20, y, x + 2 + round(math.sin(y * .7 + x) * 1.4) + lean * (20 - y) // 20, y),
-                        fill=(92, 138, 74) if x != 12 else (118, 164, 88))
-    save(im, 'items/fishing/pond_weed.png')
+    im, d = canvas(30, 26)  # a road sign for boats, off its post
+    d.rectangle((13, 14, 16, 24), fill=(112, 78, 58)); d.line((13, 14, 13, 24), fill=(146, 104, 74))
+    d.rectangle((2, 2, 27, 15), fill=(158, 112, 76)); d.line((2, 2, 27, 2), fill=(190, 144, 100)); d.line((2, 15, 27, 15), fill=(120, 82, 60))
+    d.line((2, 8, 9, 8), fill=(134, 94, 66)); d.line((21, 11, 27, 11), fill=(134, 94, 66))
+    fur, pale, eye = (104, 68, 50), (232, 222, 198), (36, 26, 30)  # an otter's face, painted on
+    d.rectangle((6, 4, 23, 13), fill=(222, 212, 184))
+    d.ellipse((9, 4, 20, 14), fill=fur); d.point([(8, 7), (8, 8), (21, 7), (21, 8)], fill=fur)
+    d.rectangle((11, 9, 18, 12), fill=pale); d.rectangle((12, 13, 17, 13), fill=pale)
+    d.point([(12, 7), (17, 7)], fill=eye); d.rectangle((14, 9, 15, 9), fill=eye); d.point([(14, 10), (15, 10)], fill=eye); d.point([(13, 12), (16, 12)], fill=(150, 116, 96))
+    d.point([(9, 10), (8, 11), (20, 10), (21, 11)], fill=eye)
+    save(im, 'items/fishing/otter_sign.png')
+
+    im, d = canvas(28, 22)  # the handle of a basket, a bit of the weave still on it
+    straw, light, deep = (190, 150, 92), (218, 182, 122), (142, 106, 66)
+    d.arc((4, 2, 23, 30), 180, 360, fill=straw, width=4); d.arc((5, 2, 22, 30), 190, 280, fill=light, width=1)
+    for x, y in ((5, 10), (7, 6), (11, 3), (16, 3), (20, 6), (22, 10)):
+        d.line((x, y, x + 1, y + 1), fill=deep)
+    for y in range(13, 20):
+        for x in list(range(2, 9)) + list(range(18, 26)):
+            if y < 18 or (x * 7 + y) % 3:
+                d.point((x, y), fill=light if (x // 2 + y // 2) % 2 else deep if (x + y) % 4 == 0 else straw)
+    save(im, 'items/fishing/basket_handle.png')
+
+    im, d = canvas(34, 18)  # a bottle on its side, a rolled letter in it
+    glass, shine, deep = (142, 190, 180), (206, 230, 222), (100, 152, 146)
+    d.rounded_rectangle((2, 3, 22, 14), 3, fill=glass); d.polygon([(21, 4), (26, 7), (26, 10), (21, 13)], fill=glass); d.rectangle((25, 7, 28, 10), fill=glass)
+    d.line((4, 13, 21, 13), fill=deep); d.line((5, 4, 19, 4), fill=shine)
+    d.rectangle((6, 6, 18, 11), fill=(236, 224, 190)); d.line((6, 11, 18, 11), fill=(196, 178, 138)); d.rectangle((17, 6, 18, 11), fill=(212, 196, 156))
+    d.line((8, 8, 14, 8), fill=(140, 116, 92)); d.line((8, 9, 11, 9), fill=(168, 144, 116))
+    d.rectangle((29, 7, 31, 10), fill=(178, 126, 82)); d.line((29, 7, 31, 7), fill=(206, 158, 108))
+    save(im, 'items/fishing/bottle_letter.png')
+
+    im, d = canvas(24, 24)  # a brass tag, its letters worn to nothing, a bit of net on it
+    d.line((3, 20, 8, 12), fill=(96, 140, 110), width=2); d.line((8, 12, 4, 6), fill=(96, 140, 110), width=2)
+    d.rounded_rectangle((7, 5, 21, 18), 3, fill=(176, 146, 84)); d.line((9, 5, 19, 5), fill=(216, 190, 122)); d.line((9, 18, 19, 18), fill=(130, 102, 60))
+    d.rectangle((9, 10, 10, 11), fill=LINE); d.line((13, 9, 14, 9), fill=(152, 122, 70)); d.point([(17, 9), (13, 13), (16, 13), (18, 14)], fill=(152, 122, 70))
+    d.rectangle((18, 15, 20, 16), fill=(120, 150, 126))
+    save(im, 'items/fishing/blank_tag.png')
+
+    im, d = canvas(24, 26)  # a red mitten coming apart in threads
+    red, light, deep = (186, 86, 78), (212, 120, 104), (144, 62, 62)
+    d.rounded_rectangle((8, 2, 19, 17), 5, fill=red); d.rounded_rectangle((3, 8, 10, 14), 3, fill=red); d.line((10, 4, 10, 13), fill=light); d.line((18, 6, 18, 16), fill=deep)
+    d.rectangle((8, 16, 19, 19), fill=(226, 218, 200)); d.line((8, 19, 19, 19), fill=(186, 176, 164))
+    for x, y in ((12, 6), (15, 9), (13, 12), (16, 13)):
+        d.point((x, y), fill=light)
+    for x, y, long in ((9, 20, 3), (12, 20, 5), (15, 20, 2), (18, 20, 4)):  # the threads
+        for k in range(long):
+            d.point((x + (k // 2) % 2, y + k), fill=(226, 218, 200) if x % 2 else light)
+    d.point([(5, 15), (4, 16), (4, 17)], fill=red)
+    save(im, 'items/fishing/fleece_mitten.png')
+
+    im, d = canvas(24, 24)  # a little bag of coins
+    cloth, light, deep = (166, 124, 84), (194, 152, 108), (124, 88, 62)
+    d.ellipse((3, 8, 20, 21), fill=cloth); d.ellipse((5, 9, 13, 16), fill=light); d.arc((3, 8, 20, 21), 20, 100, fill=deep, width=2)
+    d.polygon([(8, 9), (6, 3), (11, 5), (16, 3), (15, 9)], fill=cloth); d.line((7, 4, 9, 8), fill=light)
+    d.rectangle((7, 8, 16, 9), fill=(206, 84, 72))
+    for x, y in ((15, 18), (18, 20)):
+        d.ellipse((x - 2, y - 2, x + 2, y + 1), fill=(236, 192, 88)); d.point((x - 1, y - 1), fill=(255, 232, 150))
+    save(im, 'items/fishing/coin_bag.png')
 
 
 def small_ones():

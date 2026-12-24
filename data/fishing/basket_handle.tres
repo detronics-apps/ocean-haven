@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CatchData" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/catch_data.gd" id="1_c"]
+[ext_resource type="Texture2D" path="res://assets/items/fishing/basket_handle.png" id="2_p"]
+
+[resource]
+script = ExtResource("1_c")
+id = &"basket_handle"
+display_name = "Basket handle"
+kind = "clue"
+picture = ExtResource("2_p")
+fact = "Woven by hand. It smells of fish."
+islands = Array[StringName]([&"mangrove_coast"])

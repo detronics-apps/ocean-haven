@@ -79,7 +79,7 @@ func check(quiet := false) -> void:
 func _check_card(one: ClueData, quiet: bool) -> bool:
 	var s: Dictionary = _state.get(one.id, {})
 	if s.has("done"):
-		return false
+		return _add_hints(one, s)
 	var day := GameClock.day
 	var was := s.duplicate(true)
 	if not s.has("found") and not one.discover.is_empty() and _any(one.discover, one):
@@ -105,6 +105,17 @@ func _check_card(one: ClueData, quiet: bool) -> bool:
 		_state[one.id] = s
 		return true
 	return false
+
+
+## An answered card stays as it was answered, but a hint fished up later (Fishing) is still added.
+func _add_hints(one: ClueData, s: Dictionary) -> bool:
+	var seen: Array = s.get("ev", [])
+	var was := seen.size()
+	for piece in one.evidence_list():
+		if not piece.id in seen and String(piece.when[0]).begins_with("flag:caught_") and holds(piece.when[0], one):
+			seen.append(piece.id)
+			s.ev = seen
+	return seen.size() > was
 
 
 func _tell(one: ClueData, what: StringName, quiet: bool) -> void:

@@ -785,6 +785,13 @@ land's physics layer, which only boats use), swimmers too (Animal.in_habitat) an
 litter moves out in front (Debris); the ranger walks over steps freely, with a little hop (4 px, a
 quarter second: Player.hop_*) over any step of 5 px or more (TerrainEdges.height_at); decks lie over a face,
 level with the land.
+The buildings are being redrawn, island by island, in the characters' style (the owner's pick; every
+building, not touched-up old pictures): `tools/draw_buildings.py` draws them pixel by pixel (one even dark line
+round each part, flat tones, light from the top left, mostly from the front with a little of the top showing, no
+brighter than the ground), saves them at twice the size with each foot where it belongs (FEET), and makes their
+lit windows (Pic.glow) and night shutters (Pic.shutter); done: the Starting Island. Their shadow sits at the foot
+of what's drawn (Shadow.drawn / tight), never lower: a gap there makes a building hover. The older ones below are
+still cut from the owner's sheets by tools that skip what's redrawn (draw_buildings.redrawn).
 Building art (the owner's buildings sheet, docs/buildings_sheet.webp, on magenta): cut by
 `tools/cut_building_sheet.py` into a PNG per building, beside each old picture's path, fitted into
 the box the old art filled (tools/building_sheet_targets.json: the owner, their original sizes).
@@ -826,8 +833,7 @@ characters' style, on every island (the sheet leaves them alone: null in plant_s
 go dull with a damaged island like its ground (IslandHealth.tint, group "trees"). The owner's look for
 all new art: like the characters, animals and ground; one even near-black line; mostly from the front
 with a little of the top showing (never a flat front, never 45 degrees); colours no brighter than the
-ground's; the same on every island. The buildings stay as drawn (an automatic flattening made them
-look run down: the owner preferred the originals).
+ground's; the same on every island.
 Ground art (the owner's terrain sheet, docs/terrain_sheet.jpg): drawn by
 `tools/make_terrain_tiles.py` at 64x64 per tile (the sheet's lines are half a game pixel), 8
 versions of each ground with the sheet's colours, marks and contrast (measured against it), but
@@ -1095,21 +1101,22 @@ After a talk people add one thing at most: their island's news, else one tip (fu
 Fishing (the owner; `Fishing`, a world child; `tests/test_fishing.gd`; docs/ISLAND_RULES.md 9d): small, out
 in the world on every island, no window and no button. With Tom's rod (his aside "rod" once a turtle area
 is built, Fleet flag "fishing_rod") the ranger walks up to the water, stands still and taps it (within 3.5
-tiles; further away is walking): out comes the rod, the float lands, and when it goes under a tap pulls
-something out; a tap too early, or walking off, puts the rod away. It's fish for food: held up with two
-buttons, "Eat" and "Let go" (walking off lets it go). Each island has its own kinds (data/fishing/*.tres,
-CatchData.islands): common ones people eat, never what the island's animals live on, so fishing never
-touches an ecosystem. Rubbish comes up 75 % of the time on a damaged island, 20 % on a healthy one (4 pieces
-a day at most, all islands together: it's recycling money). Now and then an old thing (kind "clue": the net
-float with the hook mark, Starting Island) adds a line to an existing note on the Clue Board, never needed
-for the story. Each island's water: room for 2 + 8 x health fish, growing back by the logistic rule: two a
-day lasts for ever on a healthy island, four a day gives fewer; a small one eaten costs two; the fewer there
-are the longer a bite takes. Under 1.5 left they stop biting until half full (2-3 days; "fish_resting" on the
-Starting Island: Tom says so); never empty for good. Food (ControlledBody.food_until, saved): each fish makes
-the ranger 15 % faster for half a day, four and they're full; nothing eaten is just the usual pace. When full
-a caught fish goes back by itself. Food and water are two plain bars that fill and empty (SupplyBar), a little
-fish / water bottle on the left corner, no words (the owner: people will notice they're faster); each shows
-once unlocked. The fish caught are in the Journal's This island tab. Art: tools/make_fishing_art.py.
+tiles; further away is walking): out comes the rod, the float lands; bubbles and a shadow come to it through
+the water, it's pulled under, and a tap then pulls something out; a tap too early, or walking off, puts the rod
+away. A fish is held up with two buttons, "Eat" and "Let go" (walking off lets it go); let go, it drops in at
+the ranger's feet and its shadow swims off and fades. There is no overfishing (the owner: once full, a caught
+fish goes back by itself, so nobody can). What comes up, one roll (Fishing.bite), likeliest first: fish
+(data/fishing/*.tres, CatchData.islands: common ones people eat, never what the island's animals live on, so
+fishing never touches an ecosystem); rubbish (15 % on a healthy island to 35 % on a bad one, 4 pieces a day at
+most, all islands together: it's recycling money); a hint (6 %, kind "clue", one an island, each once: the net
+float with the hook, the "slow down, otters" sign, a woven basket handle, a letter in a bottle, a tag with its name
+worn off, a mitten coming apart in threads): it adds a line to a note already on the Clue Board, answered or not,
+never needed for the story, and says its line above the buttons while it's held up; a little bag of coins (1 %,
+20 funding, not only once). Food (ControlledBody.food_until, saved): each fish makes the ranger 15 % faster for
+half a day, four and they're full; nothing eaten is just the usual pace. Food and water are two plain bars that
+fill and empty (SupplyBar), a little fish / water bottle on the left corner, no words (the owner: people will
+notice they're faster); each shows once unlocked. The fish caught are in the Journal's This island tab. Art:
+tools/make_fishing_art.py.
 
 Evenings and nights (the owner; tests/test_night.gd): each person has a usual spot (where they can be
 found: Person.usual_spot) and by day now and then goes for a little walk round it (Person._stretch_legs:

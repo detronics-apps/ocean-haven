@@ -1,7 +1,7 @@
 """Draws the buildings' lit windows (HouseLights): for each picture below, <picture>_lit.png beside it,
 the same size, with only the light in it (and _shut.png, a door shut for the night): warm panes (window bars and frames stay dark in front of
 them) and a soft glow on the wall round them. Also the hand lantern the ranger and people carry.
-A new or reworked picture: put its windows here (in the picture's own pixels) and re-run
+The buildings drawn by draw_buildings.py get theirs there. Another new picture: put its windows here (in the picture's own pixels) and re-run
     python3 tools/make_night_lights.py      (then godot --headless --path . --import)
 Each window: (left, top, right, bottom, which pixels): "blue" the glass, "dark" an opening or the
 gaps between bars, "pale" light glass, "clear" see-through or anything, "fire" what's already glowing.
@@ -13,12 +13,6 @@ from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent / "assets"
 B = "buildings/"
 WINDOWS = {
-    B + "tent": [(25, 44, 43, 69, "dark")],
-    B + "house": [(23, 61, 36, 74, "blue"), (62, 61, 76, 74, "blue")],
-    B + "house_2": [(24, 61, 37, 74, "blue"), (63, 61, 76, 74, "blue")],
-    B + "house_3": [(21, 60, 34, 73, "pale"), (62, 60, 76, 73, "pale")],
-    B + "marine_rescue_station": [(32, 69, 49, 85, "blue"), (57, 69, 74, 85, "blue"), (110, 69, 127, 85, "blue"),
-                                  (142, 40, 160, 55, "blue")],
     B + "kelp_research_platform/kelp_research_platform": [(38, 54, 55, 72, "blue"), (63, 54, 81, 72, "blue")],
     B + "kelp_discovery_centre/kelp_discovery_centre": [(20, 61, 78, 95, "blue"), (88, 74, 105, 83, "blue")],
     B + "waterworks_station/waterworks_station": [(45, 76, 62, 90, "dark"), (71, 76, 88, 90, "dark")],
@@ -37,18 +31,12 @@ WINDOWS = {
     B + "source/refill_bar": [(24, 43, 43, 63, "pale"), (44, 42, 68, 56, "pale"), (69, 43, 88, 56, "pale")],
     B + "source/weaving_workshop": [(24, 61, 40, 78, "pale")],
     B + "people/hut": [(48, 80, 54, 87, "clear")],
-    B + "people/field_camp": [(34, 52, 56, 86, "dark")],
     B + "people/dive_control": [(24, 66, 77, 78, "blue"), (30, 105, 41, 118, "blue"), (58, 105, 69, 118, "blue")],
-    B + "people/lighthouse": [(23, 21, 36, 33, "clear")],  # (its lamp, on from dusk to dawn)
 }
 # Doors shut for the night (<picture>_shut.png; the owner: a whole doorway lit up looks odd, and
 # nobody's at the recycling centre): (left, top, right, bottom, shutter or planks, only the dark
 # opening and not what stands in it).
 DOORS = {
-    B + "recycling_centre": (56, 84, 77, 118, "shutter", True),
-    B + "recycling_centre_2": (53, 84, 74, 118, "shutter", True),
-    B + "recycling_centre_3": (53, 84, 74, 118, "shutter", True),
-    B + "source/box_return_depot": (24, 50, 79, 91, "shutter", False),
     B + "source/weaving_workshop": (45, 77, 61, 90, "planks", True),
     B + "people/hut": (42, 72, 60, 105, "planks", True),
 }

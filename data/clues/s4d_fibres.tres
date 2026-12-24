@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/systems/clue_data.gd" id="1_clue"]
 [ext_resource type="Texture2D" path="res://assets/buildings/source/filter_workshop.png" id="10_ev"]
 [ext_resource type="Texture2D" path="res://assets/buildings/polar/ice_core_drill.png" id="2_pic"]
+[ext_resource type="Texture2D" path="res://assets/items/fishing/fleece_mitten.png" id="f_fleece_mitten"]
 
 [resource]
 script = ExtResource("1_clue")
@@ -12,7 +13,7 @@ order = 3
 island = &"arctic_ocean"
 question = "How did plastic get into the polar ice?"
 activate = PackedStringArray("flag:fibres_asked")
-evidence = PackedStringArray("report | flag:fibres_traced | Under the microscope, the threads in the ice were plastic, from clothes in the wash.", "filter | stopped:microfibres | Kai's filters went into the washing machines.")
+evidence = PackedStringArray("report | flag:fibres_traced | Under the microscope, the threads in the ice were plastic, from clothes in the wash.", "filter | stopped:microfibres | Kai's filters went into the washing machines.", "fleece_mitten | flag:caught_fleece_mitten | I fished up an old fleece mitten. It was coming apart in tiny threads.")
 answer = PackedStringArray("1: report", "1: filter")
 statements = PackedStringArray("Tiny plastic threads come off clothes in the wash, go down the drain and out to sea, and the freezing sea ice trapped them here. A filter in the washing machine can catch some of them first.")
 guarantee = &"RT"
@@ -21,6 +22,7 @@ links = PackedStringArray("land_water", "better_ways", "people")
 title = "Plastic in the ice?"
 short = "Laundry reaches the ice"
 evidence_pictures = {
+"fleece_mitten": ExtResource("f_fleece_mitten"),
 "report": ExtResource("2_pic"),
 "filter": ExtResource("10_ev")
 }

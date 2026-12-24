@@ -12,10 +12,14 @@ var share := 0.9
 const TALL := 9.0
 const TUCK := 4.0
 var of: Sprite2D
+## Fitted to what's drawn, not to the picture with the empty space round it (buildings: a shadow
+## below a building's foot makes it look like floating: the owner).
+var tight := false
 var _fitted: Texture2D
 var _fitted_scale := Vector2.ZERO
 
 static var _soft: GradientTexture2D
+static var _drawn := {}
 
 
 ## A shadow under `parent`: fitted under its picture `sprite`, or `width` px wide at `at`.
@@ -26,6 +30,13 @@ static func under(parent: Node2D, sprite: Sprite2D = null, width := 16.0, at := 
 	parent.add_child(shadow)
 	parent.move_child(shadow, 0)  # (drawn before the rest)
 	return shadow
+
+
+## The part of a picture that has something on it (worked out once a picture).
+static func drawn(picture: Texture2D) -> Rect2i:
+	if not _drawn.has(picture):
+		_drawn[picture] = picture.get_image().get_used_rect()
+	return _drawn[picture]
 
 
 func _init() -> void:
@@ -41,6 +52,9 @@ func _process(_delta: float) -> void:
 		visible = of.texture != null
 		if of.texture:
 			var r := of.get_rect()
+			if tight:
+				var foot := drawn(of.texture)
+				r = Rect2(r.position + Vector2(foot.position), foot.size)
 			var base := of.position + Vector2(r.position.x + r.size.x / 2.0, r.end.y) * of.scale
 			_size(r.size.x * of.scale.x * share, base - Vector2(0, TUCK))
 

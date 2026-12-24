@@ -38,6 +38,8 @@ import os
 import sys
 from PIL import Image, ImageFilter
 
+from draw_buildings import redrawn
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 TREES = len(sys.argv) > 1 and sys.argv[1] == 'trees'
@@ -404,7 +406,7 @@ if __name__ == '__main__':
     if len(boxes) != len(targets):
         raise SystemExit('the sheet has %d pictures, the targets %d' % (len(boxes), len(targets)))
     for box, target in zip(boxes, targets):
-        if target is None:  # (the ranger, for scale only)
+        if target is None or redrawn(target['texture']):  # (the ranger, for scale only)
             continue
         out = fit(cut(im, box, target.get('see_through', False)), target)
         if TREES and '/vegetation/' in target['texture']:

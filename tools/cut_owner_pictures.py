@@ -22,6 +22,8 @@ import json
 import os
 from PIL import Image
 
+from draw_buildings import redrawn
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 SRC = os.path.join(ROOT, 'docs', 'rework')
@@ -252,9 +254,12 @@ if __name__ == '__main__':
                 size, art = (w, h), (0, 0, w, h)
             size, art = tuple(v * DENSITY for v in size), tuple(v * DENSITY for v in art)
             out = shrink(cut(im, box), size, art)
-            out.save(os.path.join(ROOT, path))
             made[path] = out
+            if redrawn(path):
+                continue
+            out.save(os.path.join(ROOT, path))
             print('%-24s %-40s -> %s %s' % (name, str(box), path, size))
     gate = made['assets/buildings/water_gate/water_gate_open.png']
-    closed_gate(gate).save(os.path.join(ROOT, 'assets/buildings/water_gate/water_gate_closed.png'))
+    if not redrawn('water_gate/water_gate_closed'):
+        closed_gate(gate).save(os.path.join(ROOT, 'assets/buildings/water_gate/water_gate_closed.png'))
     print('and the closed water gate')

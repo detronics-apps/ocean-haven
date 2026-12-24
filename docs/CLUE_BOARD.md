@@ -619,6 +619,10 @@ it proves "it's all connected" was removed: S1.1, S2.P, S2.R, S3.G, S5.A, S6.N, 
 6. The dive → whale left → whales stayed sequence is recorded (Clues._watch_deep).
 
 **Other choices made while building:**
+- Fished-up hints (one an island, `data/fishing/`, flag `caught_<id>`; never needed): the hooked net float →
+  O2, the "slow down, otters" sign → S2.K, the woven basket handle and the letter in a bottle → S4.B, the tag with
+  its name worn off → S4.C, the mitten coming apart → S4.D. They're added to an answered note too (its answer
+  stays as it was: Clues._add_hints); no hint opens or answers a note.
 - S4.B's "area" is the island's rowboat reach. Only litter that drifts in counts (LitterSpawner's
   drift): a storm or a dig can still bring up an old piece of a stopped kind.
 - O1 opens on meeting Maya or Tom, or freeing the first turtle (no "saw it tangled" flag).

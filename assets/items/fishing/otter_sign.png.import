@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqxlh5kcdh5hi"
-path="res://.godot/imported/pond_weed.png-3e658ad0c0515c55dc7ff1f59269a48b.ctex"
+uid="uid://c0p6n36g7cgvv"
+path="res://.godot/imported/otter_sign.png-d1500ac4b867a020346db2e94b951cbf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/items/fishing/pond_weed.png"
-dest_files=["res://.godot/imported/pond_weed.png-3e658ad0c0515c55dc7ff1f59269a48b.ctex"]
+source_file="res://assets/items/fishing/otter_sign.png"
+dest_files=["res://.godot/imported/otter_sign.png-d1500ac4b867a020346db2e94b951cbf.ctex"]
 
 [params]
 

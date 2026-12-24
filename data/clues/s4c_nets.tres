@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/systems/clue_data.gd" id="1_clue"]
 [ext_resource type="Texture2D" path="res://assets/buildings/source/net_return_point.png" id="10_ev"]
 [ext_resource type="Texture2D" path="res://assets/items/ghost_net.svg" id="2_pic"]
+[ext_resource type="Texture2D" path="res://assets/items/fishing/blank_tag.png" id="f_blank_tag"]
 
 [resource]
 script = ExtResource("1_clue")
@@ -12,7 +13,7 @@ order = 2
 island = &"deep_sea"
 question = "Can we tell where a lost net came from?"
 activate = PackedStringArray("clue:o2_net_tag", "heard:gear")
-evidence = PackedStringArray("traced | clue:o2_net_tag | Bram's net could be traced to his boat: it carried a mark.", "unmarked | flag:gear_recovered | The three pieces of lost gear I brought up from the deep had no mark at all.", "netpoint | stopped:ghost_net | The Net Return Point takes old nets, and new ones get their boat's mark.")
+evidence = PackedStringArray("traced | clue:o2_net_tag | Bram's net could be traced to his boat: it carried a mark.", "unmarked | flag:gear_recovered | The three pieces of lost gear I brought up from the deep had no mark at all.", "netpoint | stopped:ghost_net | The Net Return Point takes old nets, and new ones get their boat's mark.", "blank_tag | flag:caught_blank_tag | A net tag came up with its name worn off. Nobody can say whose it was.")
 answer = PackedStringArray("1: traced", "1: unmarked", "1: netpoint")
 statements = PackedStringArray("Bram's net could be traced back to his boat because it carried a mark. The nets I brought up from the deep had none. Now new nets get their boat's mark, and old ones go to the Net Return Point.")
 guarantee = &"L"
@@ -22,5 +23,6 @@ picture = ExtResource("2_pic")
 title = "Whose net?"
 short = "Marked nets come home"
 evidence_pictures = {
+"blank_tag": ExtResource("f_blank_tag"),
 "netpoint": ExtResource("10_ev")
 }

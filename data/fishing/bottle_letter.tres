@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CatchData" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/catch_data.gd" id="1_c"]
+[ext_resource type="Texture2D" path="res://assets/items/fishing/bottle_letter.png" id="2_p"]
+
+[resource]
+script = ExtResource("1_c")
+id = &"bottle_letter"
+display_name = "Letter in a bottle"
+kind = "clue"
+picture = ExtResource("2_p")
+fact = "“Filled forty times so far. Fill it again.”"
+islands = Array[StringName]([&"tropical_reef"])

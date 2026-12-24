@@ -1,76 +1,65 @@
 class_name Fishing
 extends Node2D
 ## Fishing, out in the world on every island (the owner: no window of its own, no button). With Tom's
-## rod (Fleet flag ROD) the ranger walks up to the water and taps it: out comes the rod, the float
-## lands, and when it goes under, tap again and pull something out. Tap too early (or walk off) and the
-## rod is put away. What comes up depends on the island: mostly rubbish at first, more fish the
-## healthier it is, and now and then an old thing that adds to a note on the Clue Board. Fish are food
-## (ControlledBody.eat_fish): each island has its own kinds (never what its animals live on) and its
-## own waters: take too many, or the small ones, and they stop biting there for a few days; they always
-## come back. A ranger who's full lets them go by themselves.
+## rod (Fleet flag ROD) the ranger walks up to the water and taps it: out comes the rod and the float
+## lands. A little trail of bubbles comes through the water to the float, it's pulled under: tap again
+## and pull something out. Tap too early (or walk off) and the rod is put away. Mostly it's a fish
+## (each island has its own kinds, never what its animals live on), then rubbish, then a hint for the
+## Clue Board, and very rarely a little bag of coins. Fish are food (ControlledBody.eat_fish). There's
+## no overfishing: a ranger who's full lets them go by themselves, and sees them swim off.
 
 const ROD := &"fishing_rod"
-## The Starting Island's fish are resting (Tom talks about it).
-const RESTING := &"fish_resting"
-const TOMS_ISLAND := &"home_island"
 const LET_GO := &"let_fish_go"
 const FLOAT := preload("res://assets/ui/fishing/float.png")
-const WEED := preload("res://assets/items/fishing/pond_weed.png")
 
-## An island's water holds this many fish at 0 % health, and this many more at 100 %.
-@export var room_at_worst := 2.0
-@export var room_more := 8.0
-## How fast they come back: at most growth x room / 4 a day, when it's half full. On a healthy
-## island that is just over the two fish a day a ranger can eat.
-@export var growth := 0.9
-## Fewer than this left: they stop biting, until the water is half full again.
-@export var stops_at := 1.5
-## A small one hasn't had young of its own yet: eating it costs this many.
-@export var small_costs := 2.0
-@export var small_chance := 0.3
+## How often it's rubbish at 0 % and at 100 % health (at most `trash_a_day` pieces: it's recycling
+## money), a hint while the island has one left, and a bag of coins. The rest are fish.
+@export var trash_at_worst := 0.35
+@export var trash_at_best := 0.15
 @export var trash_a_day := 4
-## How often a bite is rubbish at 0 % and at 100 % health (while there's any left today).
-@export var trash_at_worst := 0.75
-@export var trash_at_best := 0.2
-## How often it's an old thing for the Clue Board, while the island has one to give.
-@export var clue_chance := 0.12
+@export var clue_chance := 0.06
+@export var coins_chance := 0.01
+@export var coins_worth := 20
 ## This many let go: people have noticed (Fleet flag LET_GO).
 @export var let_go_noticed := 3
 
 ## How far a throw goes, and how close to the water the ranger has to stand.
 @export var reach := 112.0
 @export var edge := 40.0
-## Seconds until something bites (twice as long with hardly any fish left), and how long the float
-## stays under.
+## Seconds until something bites (the bubbles come for the last APPROACH of them), and how long the
+## float stays under.
 @export var bite_after := Vector2(2.0, 4.5)
 @export var under := 1.5
 const CAST := 0.4
 const LIFT := 0.5
 const SHOWN := 1.2
+## A hint is held up longer: there's something to read.
+const READ := 5.0
 const BACK_IN := 0.6
+const APPROACH := 1.4
+const SWIM_OFF := 1.8
+const TRAIL := 60.0
+const SHADOW := Color(0.05, 0.12, 0.18)
 
 enum { IDLE, CASTING, WAITING, BITE, LIFTING, SHOWING, HOLDING, FREEING }
 
-## Every island fished so far: region id -> {"stock": fish left, "resting": not biting}.
-var waters := {}
-## The waters of the island the ranger is on.
-var stock: float:
-	get: return _water(_here().id).stock
-	set(value): _water(_here().id).stock = value
-var resting: bool:
-	get: return _water(_here().id).resting
-	set(value): _water(_here().id).resting = value
-## (All islands together: it's recycling money.)
+## (All islands together.)
 var trash_today := 0
 var let_go := 0
 
 var state := IDLE
-## What's on the hook: {"kind": "fish" / "trash" / "clue" / "weed", "data", "small"}.
+## What's on the hook: {"kind": "fish" / "trash" / "clue" / "coins", "data"}.
 var caught := {}
 var _left := 0.0
 var _time := 0.0
 var _spot := Vector2.ZERO
 var _stood := Vector2.ZERO
+## Where the bubbles come from.
+var _from := Vector2.ZERO
+## A fish let go, swimming off: from, to, and how long it still has.
+var _off_from := Vector2.ZERO
+var _off_to := Vector2.ZERO
+var _off_left := 0.0
 
 
 func _enter_tree() -> void:
@@ -80,7 +69,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	GameClock.new_day.connect(func(_day: int) -> void: new_day())
+	GameClock.new_day.connect(func(_day: int) -> void: trash_today = 0)
 
 
 # --- The fish ---
@@ -90,45 +79,20 @@ func _here() -> RegionData:
 	return Regions.nearest(ranger.global_position if ranger else Vector2.ZERO)
 
 
-func _water(island: StringName) -> Dictionary:
-	if not waters.has(island):
-		waters[island] = {"stock": room(island) * 0.7, "resting": false}
-	return waters[island]
-
-
-## How many fish an island has room for: more the healthier it is.
-func room(island: StringName) -> float:
-	return room_at_worst + room_more * _health(island)
-
-
-func _health(island: StringName) -> float:
-	return clampf(IslandHealth.of(get_tree(), DataFiles.res("res://data/regions/%s.tres" % island)), 0.0, 1.0)
-
-
-## A morning: rubbish has drifted in again, and the fish that are left have young.
-func new_day() -> void:
-	trash_today = 0
-	for island: StringName in waters:
-		var water: Dictionary = waters[island]
-		var most := room(island)
-		water.stock = clampf(water.stock + growth * water.stock * (1.0 - water.stock / most), 1.0, most)
-		if water.resting and water.stock >= most * 0.5:
-			water.resting = false
-			if island == TOMS_ISLAND:
-				Fleet.unmark(RESTING)
-
-
 ## What's on the hook this time.
 func bite() -> Dictionary:
+	var roll := randf()
+	if roll < coins_chance:
+		return {"kind": "coins", "data": all("coins")[0]}
+	roll -= coins_chance
 	var clues := clues_left()
-	if not clues.is_empty() and randf() < clue_chance:
-		return {"kind": "clue", "data": clues.pick_random(), "small": false}
+	if not clues.is_empty() and roll < clue_chance:
+		return {"kind": "clue", "data": clues.pick_random()}
+	roll -= clue_chance
 	var trash := trash_kinds() if trash_today < trash_a_day else []
-	if not trash.is_empty() and (resting or randf() < lerpf(trash_at_worst, trash_at_best, _health(_here().id))):
-		return {"kind": "trash", "data": trash.pick_random(), "small": false}
-	if resting:
-		return {"kind": "weed", "data": null, "small": false}
-	return {"kind": "fish", "data": all("fish").filter(_lives_here).pick_random(), "small": randf() < small_chance}
+	if not trash.is_empty() and roll < lerpf(trash_at_worst, trash_at_best, clampf(IslandHealth.of(get_tree(), _here()), 0.0, 1.0)):
+		return {"kind": "trash", "data": trash.pick_random()}
+	return {"kind": "fish", "data": all("fish").filter(_lives_here).pick_random()}
 
 
 ## The kinds of litter still about (what's stopped at its source doesn't come up here either).
@@ -145,21 +109,16 @@ func _lives_here(one: CatchData) -> bool:
 	return _here().id in one.islands
 
 
-## Old things not found yet that can come up on this island now.
+## Hints not found yet that can come up on this island now.
 func clues_left() -> Array:
 	return all("clue").filter(func(c: CatchData) -> bool:
 		return _lives_here(c) and not Fleet.has_flag(c.flag()) and Array(c.when).all(func(one: String) -> bool: return People.check(one, null)))
 
 
-## Eaten: the ranger is faster for a while, the water has one fewer (a small one costs it more).
+## Eaten: the ranger is faster for a while.
 func eat() -> void:
 	Fleet.mark(caught.data.flag())
 	ControlledBody.eat_fish(get_tree())
-	stock = maxf(stock - (small_costs if caught.small else 1.0), 1.0)
-	if stock < stops_at:
-		resting = true
-		if _here().id == TOMS_ISLAND:
-			Fleet.mark(RESTING)
 	Sound.play(&"arrive", -8.0)
 	put_away()
 
@@ -208,6 +167,9 @@ func tap(at: Vector2) -> bool:
 			caught = bite()
 			_go(LIFTING, LIFT)
 			Sound.play(&"splash", -4.0)
+		SHOWING when caught.kind == "clue":  # read it
+			put_away()
+			return on_water
 		_:
 			return on_water
 	return true
@@ -253,11 +215,28 @@ func _go(next: int, seconds: float) -> void:
 
 
 func _wait_for_bite() -> void:
-	_go(WAITING, randf_range(bite_after.x, bite_after.y) * lerpf(2.0, 1.0, clampf(stock / room(_here().id), 0.0, 1.0)))
+	_go(WAITING, randf_range(bite_after.x, bite_after.y))
+	# The bubbles come over open water, from whichever side has the most of it.
+	var best := 0.0
+	var turn := randf() * TAU
+	for i in 8:
+		var way := Vector2.from_angle(turn + i * TAU / 8.0) * Vector2(1.0, 0.7)
+		var far := _open_water(_spot, way)
+		if far > best:
+			best = far
+			_from = _spot + way * far
+
+
+## How far it is water from `at` along `way`, at most TRAIL.
+func _open_water(at: Vector2, way: Vector2) -> float:
+	var far := 0.0
+	while far < TRAIL and not Terrain.walkable(get_tree(), at + way * (far + 6.0)):
+		far += 6.0
+	return far
 
 
 func _process(delta: float) -> void:
-	if state != IDLE:
+	if state != IDLE or _off_left > 0.0:
 		step(delta)
 		queue_redraw()
 
@@ -266,6 +245,9 @@ func _process(delta: float) -> void:
 func step(delta: float) -> void:
 	_time += delta
 	_left -= delta
+	_off_left -= delta
+	if state == IDLE:
+		return
 	var ranger := ControlledBody.active(get_tree()) as Player
 	if state != FREEING and (not ranger or ranger.global_position.distance_to(_stood) > 4.0):  # walked off
 		if state == HOLDING:
@@ -293,7 +275,20 @@ func step(delta: float) -> void:
 				put_away()
 		FREEING:
 			Sound.play(&"splash", -6.0)
+			var way := (_spot - _stood).normalized()
+			_off_from = _landing()
+			_off_to = _off_from + way * _open_water(_off_from, way)
+			_off_left = SWIM_OFF
 			put_away()
+
+
+## Where a fish let go goes in: the water's edge, just in front of the ranger.
+func _landing() -> Vector2:
+	var way := (_spot - _stood).normalized()
+	var far := 0.0
+	while far < _spot.distance_to(_stood) and Terrain.walkable(get_tree(), _stood + way * far):
+		far += 4.0
+	return _stood + way * (far + 8.0)
 
 
 func _out_of_the_water() -> void:
@@ -304,21 +299,34 @@ func _out_of_the_water() -> void:
 			Inventory.add(caught.data)
 			Sound.play(&"pickup")
 		"clue":
+			_left = READ
 			Fleet.mark(caught.data.flag())
 			Sound.play(&"sparkle")
-			_note(caught.data.display_name + "! One for the Clue Board")
-		"weed":
-			_note("Only weed. The fish need a few days")
+			_note("%s! %s" % [caught.data.display_name, "It's on the Clue Board" if _on_the_board(caught.data) else "Now what's that about?"])
+		"coins":
+			Sound.play(&"sparkle")
+			Funding.earn(coins_worth, "A little bag of coins!")
 		"fish":
 			if ControlledBody.hungry(get_tree()):
 				_go(HOLDING, INF)
-				_note("A small one, still growing" if caught.small else "A fat %s" % caught.data.display_name.to_lower())
+				_note("A fat %s" % caught.data.display_name.to_lower())
 			else:  # (nobody takes more than they can eat)
 				_note("You're full, so back it goes")
 
 
+## Whether the note a hint belongs to is on the Clue Board yet (else it's there once the note is).
+func _on_the_board(one: CatchData) -> bool:
+	return Clues.cards().any(func(card: ClueData) -> bool:
+		return Clues.is_visible(card.id) and card.evidence_list().any(func(e: Dictionary) -> bool: return "flag:" + one.flag() in e.when))
+
+
 func _note(text: String) -> void:
 	get_tree().call_group("hud", "show_toast", text, true)
+
+
+## What a hint says, on the line above the buttons while it's held up.
+func info_line() -> String:
+	return caught.data.fact if state == SHOWING and caught.kind == "clue" else ""
 
 
 func actions() -> Array:
@@ -330,20 +338,75 @@ func actions() -> Array:
 # --- The picture ---
 
 func _draw() -> void:
+	if _off_left > 0.0:
+		_draw_swimming_off(1.0 - _off_left / SWIM_OFF)
 	var ranger := ControlledBody.active(get_tree()) as Player if is_inside_tree() else null
 	if state == IDLE or not ranger:
 		return
-	var feet := ranger.global_position
-	var above := feet + Vector2(0, -46)
+	var above := ranger.global_position + Vector2(0, -46)
 	match state:
 		CASTING, WAITING, BITE:
 			_draw_rod(ranger)
 		LIFTING:
+			_draw_splash(_spot, 1.0 - _left / LIFT)
 			_draw_catch(_arc(_spot, above, 1.0 - _left / LIFT))
 		SHOWING, HOLDING:
 			_draw_catch(above)
 		FREEING:
-			_draw_catch(_arc(above, _spot, 1.0 - _left / BACK_IN))
+			_draw_catch(_arc(above, _landing(), 1.0 - _left / BACK_IN))
+
+
+## Something on its way to the float: bubbles behind it, a dark shape under the water.
+func _draw_coming(t: float) -> void:
+	var way := (_spot - _from).normalized()
+	var side := way.orthogonal()
+	var path := func(k: float) -> Vector2: return _from.lerp(_spot, k) + side * sin(k * 9.0) * 4.0 * (1.0 - k)
+	_draw_swimmer(path.call(t), way, 0.35 * minf(t * 4.0, 1.0))
+	for i in 7:
+		var k := t - 0.05 - i * 0.075
+		if k > 0.0:
+			var at: Vector2 = path.call(k) + side * (2.5 if i % 2 else -2.5)
+			var big := 2.0 if i < 4 else 1.0
+			draw_rect(Rect2(at.round(), Vector2(big, big)), Color(1, 1, 1, 0.85 - i * 0.11))
+
+
+## A fish let go: in with a splash, then off along the bottom, fainter and fainter.
+func _draw_swimming_off(t: float) -> void:
+	_draw_splash(_off_from, minf(t * 3.0, 1.0))
+	if t < 0.12:
+		return
+	var way := (_off_to - _off_from).normalized()
+	var k := ease((t - 0.12) / 0.88, 1.6)
+	var at := _off_from.lerp(_off_to, k) + way.orthogonal() * sin(t * 14.0) * 2.0
+	_draw_swimmer(at, way, 0.5 * (1.0 - t))
+	for i in 4:
+		var back := at - way * (9.0 + i * 5.0) + way.orthogonal() * (2.0 if i % 2 else -2.0)
+		if (back - _off_from).dot(way) > 0.0:
+			draw_rect(Rect2(back.round(), Vector2(2, 2) if i < 2 else Vector2.ONE), Color(1, 1, 1, (0.7 - i * 0.13) * (1.0 - t)))
+
+
+## A fish's dark shape under the water, its tail going.
+func _draw_swimmer(at: Vector2, way: Vector2, alpha: float) -> void:
+	draw_set_transform(at, way.angle())
+	var body := PackedVector2Array()
+	for i in 12:
+		body.append(Vector2.from_angle(i * TAU / 12.0) * Vector2(7.0, 2.8))
+	draw_colored_polygon(body, Color(SHADOW, alpha))
+	var wag := sin(_time * 18.0) * 2.0
+	draw_colored_polygon(PackedVector2Array([Vector2(-6, 0), Vector2(-11, wag - 3.0), Vector2(-11, wag + 3.0)]), Color(SHADOW, alpha))
+	draw_set_transform(Vector2.ZERO)
+
+
+## Drops jumping up and a ring going out, `t` from 0 to 1.
+func _draw_splash(at: Vector2, t: float) -> void:
+	if t >= 1.0:
+		return
+	draw_set_transform(at, 0.0, Vector2(1.0, 0.5))
+	draw_arc(Vector2.ZERO, 3.0 + t * 13.0, 0.0, TAU, 20, Color(1, 1, 1, 0.8 * (1.0 - t)), 1.0)
+	draw_set_transform(Vector2.ZERO)
+	for i in 6:
+		var out := (i - 2.5) * 5.0 * t
+		draw_rect(Rect2((at + Vector2(out, -sin(t * PI) * (12.0 - absf(i - 2.5) * 3.0))).round(), Vector2(2, 2) if i % 2 else Vector2.ONE), Color(1, 1, 1, 0.9 * (1.0 - t)))
 
 
 static func _arc(from: Vector2, to: Vector2, t: float) -> Vector2:
@@ -366,12 +429,21 @@ func _draw_rod(ranger: Player) -> void:
 	if state == CASTING:
 		_draw_float(at)
 		return
+	if state == WAITING and _left < APPROACH:
+		_draw_coming(clampf(1.0 - _left / APPROACH, 0.0, 1.0))
 	var ring := fmod(_time * (1.6 if state == BITE else 0.5), 1.0)
 	draw_set_transform(_spot, 0.0, Vector2(1.0, 0.5))
 	draw_arc(Vector2.ZERO, 3.0 + ring * (14.0 if state == BITE else 6.0), 0.0, TAU, 20, Color(1, 1, 1, 0.8 * (1.0 - ring)), 1.0)
 	draw_set_transform(Vector2.ZERO)
-	if state == WAITING:  # (gone under in a bite)
+	if state == WAITING:
 		_draw_float(at)
+	else:  # pulled under
+		var gone := (under - _left) / 0.2
+		_draw_splash(_spot, gone * 0.5)
+		if gone < 1.0:
+			var size := FLOAT.get_size()
+			var shown := size * Vector2(1.0, 1.0 - gone)
+			draw_texture_rect_region(FLOAT, Rect2((at - Vector2(size.x / 2.0, shown.y - size.y * 0.3)).round(), shown), Rect2(Vector2.ZERO, shown))
 
 
 func _draw_float(at: Vector2) -> void:
@@ -379,23 +451,19 @@ func _draw_float(at: Vector2) -> void:
 
 
 func _draw_catch(at: Vector2) -> void:
-	var picture: Texture2D = WEED if caught.data == null else (caught.data.picture if caught.data is CatchData else caught.data.icon)
-	var wide := (20.0 if caught.small else 32.0) if caught.kind == "fish" else 18.0
+	var ours := caught.data is CatchData
+	var picture: Texture2D = caught.data.picture if ours else caught.data.icon
+	var wide := 32.0 if caught.kind == "fish" else 24.0 if ours else 18.0
 	var size := picture.get_size() * wide / picture.get_width()
 	draw_texture_rect(picture, Rect2(at - size / 2.0, size), false)
 
 
 func to_dict() -> Dictionary:
-	return {"waters": waters.duplicate(true), "trash_today": trash_today, "let_go": let_go}
+	return {"trash_today": trash_today, "let_go": let_go}
 
 
 func restore(saved: Dictionary) -> void:
 	put_away()
-	waters = {}
-	# (the first version only knew the Starting Island)
-	var kept: Dictionary = saved.get("waters", {TOMS_ISLAND: saved} if saved.has("stock") else {})
-	for island: String in kept:
-		waters[StringName(island)] = {"stock": clampf(float(kept[island].get("stock", 1.0)), 1.0, room_at_worst + room_more),
-			"resting": bool(kept[island].get("resting", false))}
+	_off_left = 0.0
 	trash_today = int(saved.get("trash_today", 0))
 	let_go = int(saved.get("let_go", 0))

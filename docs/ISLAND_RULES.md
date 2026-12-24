@@ -402,19 +402,20 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
 ## 9d. Fishing and food (the owner)
 
 - **An animal you care for never dies; a fish you catch to eat is food.** Children shouldn't be oblivious
-  to that, but should see how it's done well: take what you need, put the small ones back, leave some for
-  tomorrow. Only common kinds people have always eaten, never a protected one.
+  to that, but should see how it's done well: eat what you need, put the rest back. Only common kinds people
+  have always eaten, never a protected one.
 - **It stays small and in the world**: no window, no button, no decoration round the pond. Walk up to the
   water and tap it; too early just puts the rod away.
-- **The water teaches it**: take too many and they stop biting for a few days; they always come back. Two a day lasts for ever, four a day gives fewer.
+- **You see it happen**: bubbles come to the float, then it's pulled under; a fish let go drops in from the
+  shore and swims off.
 - **Food is a bonus, never a need**: fed is a bit faster, not fed is the usual pace. It shows as a plain
   bar that fills and empties, with a little fish on its corner; never pictures to count, never words.
-- **Full means it goes back by itself**, with a small moment.
-- **Every island has its own fish** (common ones people eat, never what its animals live on) and its own
-  waters, so fishing never upsets the balance the island is about.
-- **An old thing now and then is a clue, not a treasure**: it adds a line to a note already on the Clue
-  Board. Extra, never needed for the story.
-- **Rubbish comes up more on a damaged island**, a few pieces a day at most (it's recycling money).
+- **Full means it goes back by itself**, so nobody can overfish: no rule, no count and no scolding about it.
+- **Every island has its own fish** (common ones people eat, never what its animals live on), so
+  fishing never upsets the balance the island is about.
+- **Four tiers, likeliest first**: fish; rubbish to recycle (more on a damaged island, a few pieces a day);
+  the island's one hint, which adds a line to a note on the Clue Board (extra, never needed for the story, in
+  words a child knows: a road sign, not a diver's slate); and very rarely a little bag of coins, not only once.
 
 ## 9e. What's always on screen, and new art (the owner)
 

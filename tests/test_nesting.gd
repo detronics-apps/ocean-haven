@@ -88,6 +88,7 @@ func _initialize() -> void:
 	clock.time_of_day = 0.85
 	await physics_frame
 	await process_frame
+	await process_frame  # the frame signal fires before nodes update
 	var hatched := get_nodes_in_group("animals").filter(func(a: Node) -> bool: return a.young)
 	_expect(hatched.size() == 3 and journal.hatched_count(&"green_turtle") == hatched.size(), "3 hatchlings (%d)" % hatched.size())
 	var young := hatched.filter(func(a: Node) -> bool: return not a.leaving)

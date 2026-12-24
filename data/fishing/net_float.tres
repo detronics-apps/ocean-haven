@@ -9,5 +9,6 @@ id = &"net_float"
 display_name = "Old net float"
 kind = "clue"
 picture = ExtResource("2_p")
+fact = "There's a hook burned into the cork."
 islands = Array[StringName]([&"home_island"])
 when = PackedStringArray("flag:net_tag_found")
