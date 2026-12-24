@@ -735,6 +735,8 @@ func _told(person: PersonData, topic: TalkTopic) -> void:
 		_scene = topic.scene
 	if topic.aside:
 		_heard[_key(person, topic)] = true
+		if topic.marks != &"":
+			Fleet.mark(topic.marks)  # (Tom's rod)
 		return  # (their usual advice isn't "said again" because of it)
 	_last[person.id] = topic.id
 	if topic.once:

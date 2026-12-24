@@ -27,7 +27,9 @@ owner already said. Fill the plan as answers come in.
 ## 3. Rules that never bend
 Write the non-negotiables now; they decide hundreds of later choices. BlueHaven's, as a menu:
 - No combat, no enemies, no killing.
-- No death: things can go bad (with a floor), never die.
+- No death for anything the player cares for: things can go bad (with a floor), never die. Food
+  is a separate question: ask the owner (BlueHaven: a common fish caught to eat is food, shown
+  responsibly).
 - No failure states: say what needs more help, let the player retry.
 - No levels or XP for the player; progress is the world getting better.
 - One currency, earned from the world being healthy, never from a single kind act; no in-game

@@ -12,6 +12,28 @@ const BOTTLE_DAYS := 0.5
 ## The water bar is full at this many bottles.
 const FULL_BOTTLES := 10.0
 const WATER_SPEED := 1.3
+## Fish eaten (Fishing): each keeps the ranger a bit faster for half a day, four and they're full.
+## Never a need: with nothing eaten the ranger just walks at their usual pace.
+static var food_until := -1.0
+const FISH_DAYS := 0.5
+const FULL_FISH := 4.0
+const FOOD_SPEED := 1.15
+
+
+static func food_level(tree: SceneTree) -> float:
+	var clock := tree.root.get_node_or_null("GameClock")
+	return clampf((food_until - clock.now()) / (FISH_DAYS * FULL_FISH), 0.0, 1.0) if clock else 0.0
+
+
+## Room for one more fish.
+static func hungry(tree: SceneTree) -> bool:
+	return food_level(tree) <= 1.0 - 1.0 / FULL_FISH + 0.001
+
+
+static func eat_fish(tree: SceneTree) -> void:
+	var clock := tree.root.get_node_or_null("GameClock")
+	if clock:
+		food_until = maxf(food_until, clock.now()) + FISH_DAYS
 
 
 ## Bottles of clean water left at home (part of one counts as one). (The clock is looked up at
@@ -100,7 +122,7 @@ func _physics_process(delta: float) -> void:
 	if _holding and dir == Vector2.ZERO:
 		_target = get_global_mouse_position()
 		_has_target = true
-	var pace := speed * (WATER_SPEED if water_level(get_tree()) > 0.0 else 1.0)
+	var pace := speed * (WATER_SPEED if water_level(get_tree()) > 0.0 else 1.0) * (FOOD_SPEED if food_level(get_tree()) > 0.0 else 1.0)
 	if dir != Vector2.ZERO:
 		_has_target = false
 	elif _has_target:

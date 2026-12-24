@@ -45,6 +45,35 @@ id = &"caught"
 when = PackedStringArray("tangled>=1")
 lines = PackedStringArray("There's something caught out there. I saw it from the top of the light. Go gently, and you can free it.")
 
+[sub_resource type="Resource" id="Topic_fish_rest"]
+script = ExtResource("2_t")
+id = &"fish_rest"
+when = PackedStringArray("flag:fish_resting")
+lines = PackedStringArray("Nothing biting? You've had a good few suppers out of that water.", "Leave it a couple of days. They come back, if you let them.")
+
+[sub_resource type="Resource" id="Aside_rod"]
+script = ExtResource("2_t")
+id = &"rod"
+when = PackedStringArray("built:turtle_protection_area")
+lines = PackedStringArray("Take my old rod, {name}. My knees don't like that rock any more.", "> Thank you! What do I do? | What will I catch?", "< Not much. That's the best part. | Rubbish, mostly. Fish, once the water's cleaner.", "Stand at the edge and throw it in. When the float goes under, pull.", "That little pond on the east side was my grandmother's. She threw all sorts in there.", "Eat what you need, and put the small ones back. That was her rule.")
+once = true
+aside = true
+marks = &"fishing_rod"
+
+[sub_resource type="Resource" id="Aside_whistle"]
+script = ExtResource("2_t")
+id = &"whistle"
+when = PackedStringArray("flag:caught_brass_whistle")
+lines = PackedStringArray("Where did you get that whistle?", "> In the pond. | T.P. Is that you?", "< In the pond. Of course it was. | That's me. I was nine.", "I told everyone my brother took it. Fifty-odd years. I'd better write to him.")
+once = true
+aside = true
+
+[sub_resource type="Resource" id="Obs_let_go"]
+script = ExtResource("2_t")
+id = &"let_go"
+when = PackedStringArray("flag:let_fish_go")
+lines = PackedStringArray("I saw you put a fish back. My grandmother used to wish them good evening when she did that. I won't tell anyone if you do.")
+
 [sub_resource type="Resource" id="Topic_6"]
 script = ExtResource("2_t")
 id = &"wood"
@@ -260,8 +289,8 @@ trousers = Color(0.23, 0.25, 0.28, 1)
 hat = 3
 hat_colour = Color(0.17, 0.24, 0.4, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_lantern"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16"), SubResource("Topic_17"), SubResource("Aside_party_oil"), SubResource("Aside_party_star"), SubResource("Aside_spring_mothers"), SubResource("Aside_far_kelp"), SubResource("Aside_far_mud"), SubResource("Aside_party_shed"), SubResource("Aside_party_rope"), SubResource("Aside_party_soon")])
-observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2"), SubResource("Obs_3"), SubResource("Obs_4")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_lantern"), SubResource("Aside_rod"), SubResource("Aside_whistle"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_fish_rest"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16"), SubResource("Topic_17"), SubResource("Aside_party_oil"), SubResource("Aside_party_star"), SubResource("Aside_spring_mothers"), SubResource("Aside_far_kelp"), SubResource("Aside_far_mud"), SubResource("Aside_party_shed"), SubResource("Aside_party_rope"), SubResource("Aside_party_soon")])
+observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2"), SubResource("Obs_3"), SubResource("Obs_4"), SubResource("Obs_let_go")])
 want = SubResource("Want")
 visit_line = "All that time pointing a light at the sea, {name}, and I'd never once been across it. So this is the {island}. {host}'s been showing me round."
 year_line = "One year since I saw your boat, {name}. I've had fifty of them up here, and this was the best."

@@ -56,7 +56,7 @@ for review. It describes:
 ## 2. Non-negotiable rules
 
 - **No combat.** No weapons, enemies, killing, bosses or combat stats.
-- **Animals never die**, and no species ever disappears from an island. Each species keeps at
+- **Animals in the ranger's care never die** (a common fish caught to eat is food), and no species ever disappears from an island. Each species keeps at
   least 1. A declining species "moves away".
   - Injuries are never bad and never get worse.
   - Care meters can go down (hunger, then health and calm), but never to nothing: no death.

@@ -2,7 +2,7 @@
 
 The end goal to build towards. Each step below is a playable milestone; the detailed
 build order for the current step lives in `CLAUDE.md` (Milestones). Game rules in
-`CLAUDE.md` always win (no combat, animals never die, no failure states, one currency…).
+`CLAUDE.md` always win (no combat, animals in your care never die, no failure states, one currency…).
 
 > **The more we understand and care for one part of the ocean, the better equipped we
 > become to understand the whole system.**
@@ -118,7 +118,7 @@ ship with what every ship can now do. Not charges, fuel or tokens.
 ## Island by island
 
 Animal rule (CLAUDE.md): every animal needs the ranger's help, helps other animals, or both —
-and **animals never die**. Declines are shown as animals leaving, fewer arriving, colonies moving
+and **animals never die** (a fish caught for supper is food). Declines are shown as animals leaving, fewer arriving, colonies moving
 away or fewer young — and always recoverable. Interventions are never lethal.
 
 **Ecosystem principle (from the Kelp Forest on): population growth is an outcome of successful

@@ -44,7 +44,7 @@ Everything below broke at least once on BlueHaven.
 
 ## Home page
 - A short, warm page: title, one line of what it is, one big picture, a big Play button,
-  4 cards of what you do, small "promise" chips for parents (no fighting, nothing dies, no
+  4 cards of what you do, small "promise" chips for parents (no fighting, animals in your care never die, no
   purchases), and how to add it to the home screen (iPhone / Android, collapsible).
 - The picture is rendered from the game by a tool (`tools/make_home_picture.gd`), not a
   screenshot of someone's save, and it shows the game **as it really is when you start**

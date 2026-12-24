@@ -85,6 +85,16 @@ func _animate_walk(moved: Vector2, delta: float) -> void:
 			_avatar.set_view(Avatar.View.SIDE)
 
 
+## Turned towards something `away` from them, standing still (fishing).
+func face(away: Vector2) -> void:
+	if absf(away.x) >= absf(away.y):
+		facing = Vector2i.RIGHT if away.x > 0.0 else Vector2i.LEFT
+		_look.scale.x = float(facing.x)
+	else:
+		facing = Vector2i.DOWN if away.y > 0.0 else Vector2i.UP
+	_turn()
+
+
 func set_aboard(aboard: bool) -> void:
 	stop()
 	_ground_level = -1  # (no hop for stepping ashore)

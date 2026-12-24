@@ -185,10 +185,10 @@ func _ready() -> void:
 	gauge.name = "HealthGauge"
 	gauge.size_flags_horizontal = Control.SIZE_SHRINK_END
 	column.add_child(gauge)
-	var water := WaterGauge.new()
-	water.name = "WaterGauge"
-	water.size_flags_horizontal = Control.SIZE_SHRINK_END
-	column.add_child(water)
+	column.add_child(SupplyBar.make("FoodGauge", preload("res://assets/ui/fishing/food.png"), Color("f4a45c"),
+		ControlledBody.food_level, Fishing.ROD))
+	column.add_child(SupplyBar.make("WaterGauge", preload("res://assets/ui/fishing/water.png"), Color("4fb3ff"),
+		ControlledBody.water_level, &"clean_water_made"))
 	_objective = Label.new()
 	_objective.name = "Objective"
 	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

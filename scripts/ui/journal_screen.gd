@@ -169,6 +169,8 @@ func _fill() -> void:
 	var rescues := _rescues()
 	if rescues:
 		_content.add_child(rescues)
+	for thing in _from_fishing(region):
+		_content.add_child(thing)
 	_content.add_child(_story_card())
 	_content.add_child(_funding_card())
 	_content.add_child(_backup_card())
@@ -280,6 +282,19 @@ func _rescues() -> Control:
 		return null
 	var picture: Texture2D = caring.species.picture() if caring else null
 	return card(picture, lines)
+
+
+## What has come up on Tom's rod (Fishing), with a fact each: the fish, then the old things.
+func _from_fishing(region: RegionData) -> Array[Control]:
+	var list: Array[Control] = []
+	if region.id != Fishing.ISLAND:
+		return list
+	for one: CatchData in Fishing.all("fish") + Fishing.all("treasure"):
+		if Fleet.has_flag(one.flag()):
+			var found := card(one.picture, [one.display_name, "\n".join(PackedStringArray([one.note, one.fact])).strip_edges()], false, true)
+			found.name = "Caught_%s" % one.id
+			list.append(found)
+	return list
 
 
 ## Backing up progress as a save code (see SaveGame.export_code).

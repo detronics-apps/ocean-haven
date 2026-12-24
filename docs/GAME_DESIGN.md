@@ -327,7 +327,7 @@ Potentially partner with real organizations ("This month's Ocean Project"), and 
 - **No player levels / XP.** Regions unlock through Ocean Impact.
 - **No gems or premium currency.** One currency: conservation funding.
 - **No in-game donate button.** A "Real Impact" page with links for parents instead.
-- **Rescue & care:** care meters (health, hunger, injury, happiness) are fine, but animals only get better — they never die or decline.
+- **Rescue & care:** care meters (health, hunger, injury, happiness) are fine: they can go down, but an animal in your care never dies (health never below 20 %).
 - **Avatar creator:** skin tone, face, hair style & colour, eye colour, outfit, gear, accessories.
 
 ## Home base, automation & caring for animals (owner's direction, Sep 2026)

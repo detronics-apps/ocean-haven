@@ -17,7 +17,7 @@ missions that lead to action…) and add to it whenever the user corrects someth
 ## Game rules (non-negotiable)
 
 - **No combat.** No weapons, enemies, killing, boss fights or combat stats.
-- **Animals never die.** Rescued animals show care meters (health, fed, calm) in the care mini-game. They can go down (things can go bad, and kids should see that), but an animal never dies: health never drops below 20 % (Rescues.HEALTH_FLOOR).
+- **An animal the ranger cares for never dies.** (The one place an animal is eaten is fishing on the Starting Island: a common fish, caught for supper, never more than needed: "a fish you catch to eat is food". Never a protected kind.) Rescued animals show care meters (health, fed, calm) in the care mini-game. They can go down (things can go bad, and kids should see that), but an animal never dies: health never drops below 20 % (Rescues.HEALTH_FLOOR).
 - **No levels or XP.** Progress is Ocean Impact (per-area restoration); new regions unlock through restoration progress, not player level.
 - **One currency: conservation funding.** No gems or other premium currency, no in-game purchases or donate buttons (kids' game). Real-world impact is a "Real Impact" page with links for parents. The one exception (the owner's choice): the Observatory's last section, Donations, after the ending: a "buy the creator a coffee" link, asking for parents' permission under 18.
 - **No failure states.** Never "you failed"; say what needs more help ("The beach needs more protection") and let the player retry.
@@ -418,7 +418,7 @@ The Glassworks is a capability, not an item: 3 sand once (BuildingData.makes_fro
 (`Fleet.reusable_bottles()`): no new plastic bottles drift in on any island. Clean Water is stored at the tent or
 house ("Store N clean water"; `ControlledBody.water_until`, saved, shared by every island): while
 any bottles are left the ranger and boat move 30 % faster; each lasts half a day (2 a day); a
-blue WaterGauge under the health bar shows the bottles once clean water can be made. Coral Restoration Laboratory with 8 missions; Reef Diving Centre;
+blue bar (SupplyBar) under the health bar shows how much is left once clean water can be made. Coral Restoration Laboratory with 8 missions; Reef Diving Centre;
 Shark Protection Zones; Hurricane; objective: 70 % → 5 dead coral rubble → Reef Limestone
 (Underwater Habitat Mapping System). A patch at full coral can be split (ReefPatch.split: it drops to 35 % and a
 new 35 % patch starts on free shallow water beside it; less coral in all), any patch can be
@@ -821,9 +821,12 @@ are recoloured to the mud's hue (cut_building_sheet.mud_roots). Young flamingos 
 level too (the wading rows scaled to their size); they sit only on land, mud or the nest, never in
 the water; the chick has its own chubby sitting picture (make_young_birds.OWN_BABY_SITTING) and
 no flying one (it can't fly yet: it walks, in its standing picture).
-The trees (`cut_building_sheet.py trees`, every picture in assets/environment/vegetation) are made
-flat like the characters (flat_tones: 2 flat tones per colour family, hard edges, one near-black
-outline: the owner liked them); the buildings stay as drawn (an automatic flattening made them
+The trees (every picture in assets/environment/vegetation) are drawn by `tools/draw_trees.py` in the
+characters' style, on every island (the sheet leaves them alone: null in plant_sheet_targets.json), and
+go dull with a damaged island like its ground (IslandHealth.tint, group "trees"). The owner's look for
+all new art: like the characters, animals and ground; one even near-black line; mostly from the front
+with a little of the top showing (never a flat front, never 45 degrees); colours no brighter than the
+ground's; the same on every island. The buildings stay as drawn (an automatic flattening made them
 look run down: the owner preferred the originals).
 Ground art (the owner's terrain sheet, docs/terrain_sheet.jpg): drawn by
 `tools/make_terrain_tiles.py` at 64x64 per tile (the sheet's lines are half a game pixel), 8
@@ -1088,6 +1091,25 @@ sail, lit after dark (Boat, Fleet flag "boat_lantern" = it's been). No storm hea
 Island while it's due. People also let slip what they've heard of islands not found yet (`far_...`
 topics), never a name or how many. Art: placeholders, `tools/make_ocean_day_art.py`.
 After a talk people add one thing at most: their island's news, else one tip (funding or wood).
+
+Fishing (the owner; `Fishing`, a world child; `tests/test_fishing.gd`; docs/ISLAND_RULES.md 9d): small, out
+in the world, no window and no button. On the Starting Island only (elsewhere the fish feed the animals).
+With Tom's rod (his aside "rod" once a turtle area is built, Fleet flag "fishing_rod") the ranger walks up
+to the water, stands still and taps it (within 3.5 tiles; further away is walking): out comes the rod, the
+float lands, and when it goes under a tap pulls something out; a tap too early, or walking off, puts the
+rod away. What comes up (Fishing.bite): rubbish 75 % of the time on a damaged island, 20 % on a healthy one
+(4 pieces a day at most: it's recycling money), else a fish, held up with two buttons, "Eat" and "Let go"
+(walking off lets it go). The little pond on the east arm (Fishing.POND, Tom's grandmother's; it looks like
+plain water, no stones) is the only place old things come up (one a day; data/fishing/*.tres, CatchData;
+the net float with the hook mark is evidence on the net tag's note, no new note; Tom's whistle). Room for
+2 + 8 x health fish, growing back by the logistic rule: two a day lasts for ever on a healthy island, four
+a day gives fewer; a small one eaten costs two; the fewer there are the longer a bite takes. Under 1.5 left
+they stop biting until half full (2-3 days; "fish_resting": Tom says so); never empty for good. Food
+(ControlledBody.food_until, saved): each fish makes the ranger 15 % faster for half a day, four and they're
+full; nothing eaten is just the usual pace. When full a caught fish goes back by itself. Food and water are
+two plain bars that fill and empty (SupplyBar), a little fish / water bottle on the left corner, no words
+(the owner: people will notice they're faster); each shows once unlocked. What's been found is in the
+Journal's This island tab. Art: tools/make_fishing_art.py.
 
 Evenings and nights (the owner; tests/test_night.gd): each person has a usual spot (where they can be
 found: Person.usual_spot) and by day now and then goes for a little walk round it (Person._stretch_legs:

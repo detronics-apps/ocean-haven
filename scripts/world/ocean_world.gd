@@ -31,6 +31,7 @@ func _ready() -> void:
 			var spot := ActivitySpot.new()
 			spot.activity = activity
 			add_child(spot)
+	add_child(Fishing.new())
 	var sleep := IslandSleep.new()  # (islands the ranger isn't on stop their per-frame work)
 	sleep.name = "IslandSleep"
 	add_child(sleep)

@@ -87,7 +87,8 @@ foundations the mechanics sit on, not the mechanics themselves.
   it unlocks later buildings. Keep new items to what the player really handles.
 - **Every animal has a role** that changes a decision (needs help, helps others, or drives the
   island's mechanic). No background animals.
-- **Animals never die, and no species ever disappears** from an island. Each keeps at least
+- **An animal the ranger cares for never dies, and no species ever disappears** from an island
+  (a common fish caught to eat is food: 9d). Each keeps at least
   1; a declining species "moves away", except the last one. Injuries (storms, boats) are
   never bad and never get worse; a Rescue helps them.
 - **When the player first arrives, every species is present but struggling**, at minimum
@@ -397,6 +398,28 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
   after dark. Dolphins, whales and the like carry on round the clock. A new species says which it is.
 - Late at night only the lighthouses shine; before dawn the houses come on again.
 - **The day can be heard:** birds at dawn (only ones that live there), the tune by day, the sea at night.
+
+## 9d. Fishing and food (the owner)
+
+- **An animal you care for never dies; a fish you catch to eat is food.** Children shouldn't be oblivious
+  to that, but should see how it's done well: take what you need, put the small ones back, leave some for
+  tomorrow. Only common kinds people have always eaten, never a protected one.
+- **It stays small and in the world**: no window, no button, no decoration round the pond. Walk up to the
+  water and tap it; too early just puts the rod away.
+- **The water teaches it**: take too many and they stop biting for a few days; they always come back. Two a day lasts for ever, four a day gives fewer.
+- **Food is a bonus, never a need**: fed is a bit faster, not fed is the usual pace. It shows as a plain
+  bar that fills and empties, with a little fish on its corner; never pictures to count, never words.
+- **Full means it goes back by itself**, with a small moment; then it's fishing for old things.
+- **Rubbish comes up more on a damaged island**, a few pieces a day at most (it's recycling money).
+
+## 9e. What's always on screen, and new art (the owner)
+
+- **Pictures instead of words only for what's always on screen** (the clock, the coin, the four buttons).
+  An amount that goes up and down is a plain bar with one small picture on its left corner: no words
+  under it, no extra animation. People notice what it does for them. Menus and people keep their words; no icons or coins there.
+- **New art looks like the characters, the animals and the ground**: one even near-black line, mostly from
+  the front with a little of the top showing (not flat, not 45 degrees), no brighter than the ground, the
+  same on every island. One batch, a preview, then wait for the owner.
 
 ## 10. Code habits that avoided bugs
 

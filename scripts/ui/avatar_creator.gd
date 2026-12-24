@@ -29,6 +29,7 @@ const CONTROLS := {
 	"Phone or tablet": [
 		"Tap a spot to walk there; keep your finger down and the ranger follows it.",
 		"Tap the boat to get in, and tap it again to go ashore.",
+		"With a fishing rod: stand at the water's edge and tap the water.",
 		"The buttons at the bottom right do what's nearby: board, take a photo, free an animal, sleep...",
 		"+ and - on the left zoom in and out.",
 	],

@@ -238,6 +238,8 @@ func save_to(world: Node, path: String) -> bool:
 		"buildings": buildings,
 		"player": [player.global_position.x, player.global_position.y],
 		"water_until": ControlledBody.water_until,
+		"food_until": ControlledBody.food_until,
+		"fishing": _fishing(world).to_dict() if _fishing(world) else {},
 		"boat": [boat.global_position.x, boat.global_position.y],
 		"aboard": boat.controlled,
 		"island_boats": _island_boats(world),
@@ -557,6 +559,9 @@ func load_from(world: Node, path: String) -> bool:
 	if "TurtleSanctuarySite" in state.get("built", []):  # saves from before free placement
 		build_mode.add_building(DataFiles.res("res://data/buildings/turtle_protection_area.tres"), Vector2i(8, -1))
 	ControlledBody.water_until = float(state.get("water_until", -1.0))
+	ControlledBody.food_until = float(state.get("food_until", -1.0))
+	if _fishing(world):
+		_fishing(world).restore(state.get("fishing", {}))
 	var p: Array = state.get("player", [])
 	if p.size() == 2:
 		(world.get_node("Player") as Node2D).global_position = Vector2(p[0], p[1])
@@ -616,6 +621,10 @@ func load_from(world: Node, path: String) -> bool:
 
 
 ## Each island's ecosystem (e.g. the Kelp Forest's beds), by its path in the world.
+func _fishing(world: Node) -> Fishing:
+	return world.get_node_or_null("Fishing") as Fishing
+
+
 func _ecosystems(world: Node) -> Dictionary:
 	var saved := {}
 	for ecosystem: Node in get_tree().get_nodes_in_group("ecosystems"):
