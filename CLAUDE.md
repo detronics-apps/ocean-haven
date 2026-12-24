@@ -494,7 +494,10 @@ ring of four coloured seasons, green / red / yellow / blue, and a white arrow th
 year; in the last week the arrow itself turns into a twinkling star, big and flashing on Ocean Day,
 and is an arrow again after it; no star otherwise (the owner), and nobody ever explains it; in its
 middle the sun, then the moon, come up on the left and go down on the right), the funding as a coin
-and a big number, waking up says "A summer morning" (GameClock.morning_text), the Journal and Observatory "in your
+and a big number, and four buttons with a picture and a small word (Make a toolbox, Journal an open
+book, Map, Look the ranger's own face as they look now; tools/make_menu_icons.py). Pictures instead of
+words are only for what is always on screen: menus and people keep their words ("funding"), no icons
+or coins there (the owner). Waking up says "A summer morning" (GameClock.morning_text), the Journal and Observatory "in your
 first spring" (when_text); only an animal in care counts days ("Day 2 of 6"). Never add a day number
 back. Green turtles nest all year, most in spring: while there's room for young every night in spring
 and every 3 nights otherwise (AnimalData.room_interval_days / off_season_room_interval_days), once full

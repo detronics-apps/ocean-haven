@@ -90,13 +90,16 @@ func _ready() -> void:
 	GameClock.new_day.connect(_on_new_day)
 	%BuildButton.pressed.connect(get_tree().call_group.bind("build_menu", "open"))
 	%JournalButton.pressed.connect(get_tree().call_group.bind("journal_screen", "open"))
+	_give_picture(%BuildButton, preload("res://assets/ui/menu/make.png"))
+	_give_picture(%JournalButton, preload("res://assets/ui/menu/journal.png"))
+	_give_picture(%LookButton, preload("res://assets/ui/menu/look.png"), true)
 	ClueMap.notice_dot(%JournalButton)  # (new cards on the Clue Board not seen yet)
 	%LookButton.pressed.connect(get_tree().call_group.bind("avatar_creator", "open"))
 	var map_button := Button.new()  # the voyage map, next to Journal
 	map_button.name = "MapButton"
 	map_button.text = "Map"
 	map_button.focus_mode = Control.FOCUS_NONE
-	map_button.custom_minimum_size = Vector2(80, 44)
+	_give_picture(map_button, preload("res://assets/ui/menu/map.png"))
 	map_button.visible = false  # shown by _check_unlocks once there's a ship
 	map_button.pressed.connect(get_tree().call_group.bind("voyage_map", "open"))
 	var explore := ExploreMenu.new()  # opened only from the Exploration Ship, never from here
@@ -174,7 +177,7 @@ func _ready() -> void:
 	column.anchor_right = 1.0
 	column.offset_left = -12.0 - 320.0
 	column.offset_right = -12.0
-	column.offset_top = 110.0
+	column.offset_top = 114.0
 	column.add_theme_constant_override("separation", 8)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(column)
@@ -503,6 +506,37 @@ func _process(delta: float) -> void:
 		_objective.visible = _objective.text != ""
 	_funding.text = str(Funding.balance)  # (beside a coin, the one that waits over the buildings: no word needed)
 	_place_clock()
+
+
+## The buttons that are always on screen: a picture with a small word under it (the owner).
+## `own_face`: the ranger's face as they look now (an Avatar follows RangerProfile) on the picture.
+static func _give_picture(button: Button, picture: Texture2D, own_face := false) -> void:
+	button.custom_minimum_size = Vector2(72, 52)
+	button.add_theme_font_size_override("font_size", 13)
+	for state in ["normal", "hover", "pressed", "disabled", "hover_pressed"]:  # (the word goes to the bottom)
+		var style := button.get_theme_stylebox(state).duplicate() as StyleBox
+		style.content_margin_top = 31.0
+		style.content_margin_bottom = 2.0
+		button.add_theme_stylebox_override(state, style)
+	var tile := TextureRect.new()
+	tile.name = "Picture"
+	tile.texture = picture
+	tile.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.clip_contents = true
+	var size := picture.get_size() * 1.25
+	tile.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	tile.offset_left = -size.x / 2.0
+	tile.offset_right = size.x / 2.0
+	tile.offset_top = 4.0
+	tile.offset_bottom = 4.0 + size.y
+	button.add_child(tile)
+	if own_face:
+		var face := Avatar.new()
+		face.scale = Vector2.ONE * 1.25
+		face.position = Vector2(size.x / 2.0, 46.5)
+		tile.add_child(face)
 
 
 ## The clock hangs top middle; where the buttons reach that far (a phone held upright), just left of

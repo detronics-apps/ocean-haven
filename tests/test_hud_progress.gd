@@ -56,6 +56,16 @@ func _initialize() -> void:
 	await process_frame
 	_expect(water.visible, "clean water can be made: the water bar appears")
 
+	# The buttons that are always there: a picture and a small word; Look is the ranger's own face.
+	for button in ["BuildButton", "JournalButton", "MapButton", "LookButton"]:
+		var one: Button = hud.find_child(button, true, false)
+		_expect(one.text != "" and (one.get_node("Picture") as TextureRect).texture != null and one.size.y < 60.0, "%s: a picture and a word" % button)
+	var face: Node = (hud.find_child("LookButton", true, false) as Node).get_node("Picture").get_child(0)
+	var ranger_look := root.get_node("RangerProfile")
+	ranger_look.set_choice("skin", ranger_look.look.skin + 2)
+	_expect((face.get_node("Skin") as Sprite2D).self_modulate == ranger_look.pick("skin") or (face.get_node("Skin") as Sprite2D).modulate == ranger_look.pick("skin"),
+		"change the ranger, and the face on the Look button changes too")
+
 	if not _failed:
 		print("PASS")
 	quit(1 if _failed else 0)
