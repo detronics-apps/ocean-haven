@@ -9,6 +9,8 @@
 [ext_resource type="AudioStream" path="res://audio/ambient/sperm_whale.wav" id="amb_sperm_whale"]
 [ext_resource type="AudioStream" path="res://audio/ambient/whale.wav" id="amb_whale"]
 [ext_resource type="AudioStream" path="res://audio/ambient/dolphin.wav" id="amb_dolphin"]
+[ext_resource type="AudioStream" path="res://audio/ambient/junco.wav" id="bird_junco"]
+[ext_resource type="AudioStream" path="res://audio/ambient/thrush.wav" id="bird_thrush"]
 
 [resource]
 script = ExtResource("1")
@@ -25,3 +27,4 @@ ambient = ExtResource("amb_deep")
 ambient_volume_db = -7.0
 calls = Array[AudioStream]([ExtResource("amb_sperm_whale"), ExtResource("amb_whale"), ExtResource("amb_dolphin")])
 calls_per_minute = 2.5
+dawn_birds = Array[AudioStream]([ExtResource("bird_junco"), ExtResource("bird_thrush")])

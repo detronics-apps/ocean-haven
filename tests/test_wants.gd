@@ -72,7 +72,7 @@ func _initialize() -> void:
 	_expect(world.get_node_or_null("Person_finn") == null or world.get_node("Person_finn") != visitor, "Finn's own place is untouched")
 	people.visit()
 	await process_frame
-	_expect(not is_instance_valid(visitor) or visitor.is_queued_for_deletion(), "gone the next morning")
+	_expect(not is_instance_valid(visitor) or not visitor.is_in_group("visitors"), "gone the next morning")
 
 	# --- A reunion: everyone out, only where they belong ---
 	var rescues := root.get_node("Rescues")

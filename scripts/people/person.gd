@@ -1,19 +1,51 @@
 class_name Person
 extends Node2D
-## Someone on an island (PersonData), standing at their place (a camp, a lighthouse) or beside
-## the building their work moved to. The ranger talks to them with the action button; a "!"
+## Someone on an island (PersonData). They've a usual spot, at their place (a camp, a lighthouse) or
+## beside the building their work moved to, where the ranger can count on finding them; by day they
+## now and then go for a little walk round it and come back. At dusk they walk home with a lantern
+## and go in (then their windows light up: HouseLights), so at night there's nobody about to talk to;
+## in the morning they come out again. The ranger talks to them with the action button; a "!"
 ## above them means they've something new to say (People.has_news).
 
 ## How close the ranger (on foot or in a boat) must be to talk.
 const TALK_RANGE := 60.0
 ## How far to look for a free spot if something has been built where they stand.
 const FREE_RINGS := 4
+## Hours: when the first of them goes home (each up to BED_SPREAD later, always the same), and when
+## they come out again (the ranger wakes at 6: they see it).
+const BED := 18.7
+const BED_SPREAD := 0.6
+const UP := 6.05
+const UP_SPREAD := 0.35
+## Walking: pixels a second; how long they stand between walks and at each stop (seconds), how far a
+## walk goes (tiles), and how near the ranger can come before they stop and wait for them.
+const PACE := 24.0
+const STAND := Vector2(30, 80)
+const STOP := Vector2(2, 6)
+const STROLL_TILES := 4
+const WAIT_FOR_RANGER := 56.0
+## A jump in the clock longer than this (parts of a day: a night's sleep, a voyage, a loaded save):
+## they're simply where they should be by now, without the walk.
+const JUMP := 0.01
 
 @export var data: PersonData
 
 var _place: Sprite2D
 var _news: Label
 var _check := 0.0
+## In for the night.
+var indoors := false
+## Someone visiting goes in with the person they came to see.
+var host: Person
+var _look: Avatar
+var _shadow: Shadow
+var _home: Building
+var _usual := Vector2.INF
+var _way := PackedVector2Array()
+var _going_in := false
+var _stand := 0.0
+var _stops := 0
+var _seen_at := -1.0
 
 
 func _enter_tree() -> void:
@@ -43,8 +75,14 @@ func _ready() -> void:
 			lamp.top_level = true
 			lamp.global_position = _place.global_position + data.lamp * data.place_scale
 			add_child(lamp)
-	add_child(look_of(data))
-	Shadow.under(self, null, 22.0, Vector2(0, -2))  # (round the boots: lower, they seemed to float)
+		var lights := HouseLights.on(_place)
+		if lights:
+			lights.lamp = data.lamp != Vector2.ZERO
+			lights.waits_for = self
+	_look = look_of(data)
+	add_child(_look)
+	_shadow = Shadow.under(self, null, 22.0, Vector2(0, -2))  # (round the boots: lower, they seemed to float)
+	HandLantern.give(self, _look)
 	_news = Label.new()
 	_news.text = "!"
 	_news.add_theme_font_size_override("font_size", 28)
@@ -60,27 +98,248 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_check -= delta
-	if _check > 0.0:
+	if _check <= 0.0:
+		_check = 1.0
+		_settle()
+		_news.visible = not indoors and People.has_news(data)
+		_news.add_theme_color_override("font_color", Color("ff6a4d") if People.nervous(data) else Color("f6d36b"))  # (red: scared)
+	_walk(delta)
+
+
+# --- Their day ---
+
+## Whether `person` is in for the night now (never on Ocean Day's evening).
+static func in_bed(person: PersonData) -> bool:
+	if People.is_ocean_day() and person.region == People.OCEAN_DAY_ISLAND:
+		return false
+	var late := float(hash(String(person.id)) % 100) / 100.0
+	var hour := GameClock.time_of_day * 24.0
+	return hour >= BED + late * BED_SPREAD or hour < UP + late * UP_SPREAD
+
+
+## Where the ranger can count on finding them by day.
+func usual_spot() -> Vector2:
+	return _usual
+
+
+## Once a second: whether it's time to go in, come out, or stretch their legs.
+func _settle() -> void:
+	var moved := _find_usual()
+	var jumped := absf(GameClock.now() - _seen_at) > JUMP
+	_seen_at = GameClock.now()
+	if in_bed(data):
+		if jumped:
+			_go_in(true)
+		elif not indoors and not _going_in:
+			_head_home()
 		return
-	_check = 1.0
-	_settle()
-	_news.visible = People.has_news(data)
-	_news.add_theme_color_override("font_color", Color("ff6a4d") if People.nervous(data) else Color("f6d36b"))  # (red: scared)
+	if indoors:
+		if jumped and not moved and GameClock.time_of_day * 24.0 > UP + 2.0:
+			_be_there()
+		else:
+			_come_out()
+	elif moved or jumped:
+		_be_there()
+	elif _way.is_empty():
+		_stand -= 1.0
+		if _stand <= 0.0:
+			_stretch_legs()
+
+
+## At their usual spot, just standing.
+func _be_there() -> void:
+	_show(true)
+	_way.clear()
+	_going_in = false
+	_stops = 0
+	_stand = randf_range(STAND.x, STAND.y)
+	global_position = _usual
+
+
+func _head_home() -> void:
+	_going_in = true
+	_way = _path_to(_usual) if global_position.distance_to(_usual) > 4.0 else PackedVector2Array([_usual])
+	if _way.is_empty():  # (too far, or no way there on foot)
+		_go_in()
+		return
+	_way.append(_door())
+
+
+func _go_in(at_once := false) -> void:
+	_way.clear()
+	_going_in = false
+	if indoors:
+		return
+	if at_once:
+		_show(false)
+		global_position = _door()
+		return
+	indoors = true
+	_news.visible = false
+	var fade := create_tween()
+	fade.tween_property(_look, "modulate:a", 0.0, 0.4)
+	fade.parallel().tween_property(_shadow, "modulate:a", 0.0, 0.4)
+	fade.tween_callback(func() -> void:
+		if indoors:
+			_show(false)
+			global_position = _door())
+
+
+func _come_out() -> void:
+	global_position = _door()
+	_show(true)
+	_look.set_view(Avatar.View.FRONT)
+	_look.modulate.a = 0.0
+	create_tween().tween_property(_look, "modulate:a", 1.0, 0.4)
+	_way = PackedVector2Array([_usual])
+
+
+func _show(out: bool) -> void:
+	indoors = not out
+	_look.visible = out
+	_shadow.visible = out
+	_look.modulate.a = 1.0
+	_shadow.modulate.a = 1.0
+
+
+## A little walk: a stop or two near their usual spot, and back. Not while they're scared, have
+## company at the party, or haven't met the ranger yet (who's been told where to find them).
+func _stretch_legs() -> void:
+	_stand = randf_range(STAND.x, STAND.y)
+	if not People.has_met(data) or People.nervous(data) or People.party_place(data) != Vector2.INF or data.role == People.VISITOR:
+		return
+	if _stops <= 0 and global_position.distance_to(_usual) > 4.0:
+		_way = _path_to(_usual)
+		if _way.is_empty():
+			_be_there()
+		return
+	_stops = randi_range(1, 2) if _stops <= 0 else _stops
+	var from := Terrain.cell_of(_usual)
+	for tries in 6:
+		var cell := from + Vector2i(randi_range(-STROLL_TILES, STROLL_TILES), randi_range(-STROLL_TILES, STROLL_TILES))
+		var way := _path_to(Terrain.centre_of(cell) + Vector2(0, 8))
+		if way.size() >= 2 and way.size() <= STROLL_TILES * 2:
+			_way = way
+			break
+	if _way.is_empty() and global_position.distance_to(_usual) < 4.0:  # (nowhere to go, like Bram's little islet: to the door and back)
+		_way = PackedVector2Array([_door()])
+	_stops -= 1
+	_stand = randf_range(STOP.x, STOP.y)
+
+
+func _walk(delta: float) -> void:
+	if indoors or _way.is_empty():
+		if _look.position.y != 0.0:
+			_look.stroll(Vector2.ZERO, delta)
+		return
+	if not _going_in and _ranger_near():
+		_look.stroll(Vector2.ZERO, delta)
+		_look.set_view(Avatar.View.FRONT)
+		return
+	var before := global_position
+	global_position = global_position.move_toward(_way[0], PACE * delta)
+	_look.stroll(global_position - before, delta)
+	if global_position.distance_to(_way[0]) > 0.5:
+		return
+	_way.remove_at(0)
+	if not _way.is_empty():
+		return
+	_look.stroll(Vector2.ZERO, delta)
+	if _going_in:
+		_go_in()
+	elif global_position.distance_to(_usual) < 4.0:  # (home from the walk)
+		_look.set_view(Avatar.View.FRONT)
+		_stops = 0
+		_stand = randf_range(STAND.x, STAND.y)
+
+
+func _ranger_near() -> bool:
+	var ranger := ControlledBody.active(get_tree())
+	return ranger and ranger.global_position.distance_to(global_position) < WAIT_FOR_RANGER
+
+
+## The way there on foot, round water, buildings, trees and people's places (empty: none nearby).
+func _path_to(to: Vector2) -> PackedVector2Array:
+	var from := Terrain.cell_of(global_position)
+	var goal := Terrain.cell_of(to)
+	var area := Rect2i(from, Vector2i.ONE).merge(Rect2i(goal, Vector2i.ONE)).grow(3)
+	if area.size.x > 24 or area.size.y > 24:
+		return PackedVector2Array()
+	var grid := AStarGrid2D.new()
+	grid.region = area
+	grid.cell_size = Vector2(Terrain.TILE, Terrain.TILE)
+	grid.offset = Vector2(Terrain.TILE / 2.0, Terrain.TILE / 2.0 + 8.0)
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	for x in range(area.position.x, area.end.x):
+		for y in range(area.position.y, area.end.y):
+			if not Terrain.walkable(get_tree(), Terrain.centre_of(Vector2i(x, y))):
+				grid.set_point_solid(Vector2i(x, y))
+	for building: Building in get_tree().get_nodes_in_group("buildings"):
+		_block(grid, area, building.rect())
+	for plant: Node2D in get_tree().get_nodes_in_group("plants"):
+		_block(grid, area, Rect2i(Terrain.cell_of(plant.global_position), Vector2i.ONE))
+	for someone: Person in get_tree().get_nodes_in_group("people"):
+		if someone._place and someone._place.visible:  # (all of it: nobody walks over a tent's roof; but not a tile it only just reaches)
+			var size := someone._place.texture.get_size() * someone._place.scale
+			var top := Terrain.cell_of(someone._place.global_position + Vector2(14, 6))
+			_block(grid, area, Rect2i(top, Terrain.cell_of(someone._place.global_position + size - Vector2(14, 6)) - top + Vector2i.ONE))
+	if goal != Terrain.cell_of(_usual) and grid.is_point_solid(goal):
+		return PackedVector2Array()
+	grid.set_point_solid(from, false)
+	grid.set_point_solid(goal, false)
+	var way := grid.get_point_path(from, goal)
+	if not way.is_empty():
+		way[-1] = to
+	return way
+
+
+func _block(grid: AStarGrid2D, area: Rect2i, cells_taken: Rect2i) -> void:
+	var here := area.intersection(cells_taken)
+	if here.has_area():
+		grid.fill_solid_region(here)
+
+
+## Where they go in: the door of the building they work in now, of their place, or of the person
+## they're visiting.
+func _door() -> Vector2:
+	if is_instance_valid(_home):
+		var rect := _home.rect()
+		var wide := _home.data.texture.get_width() * _home.data.picture_scale
+		var from_middle := 0.0 if _home.data.door < 0.0 else _home.data.door * _home.data.picture_scale - wide / 2.0
+		return Vector2((rect.position.x + rect.size.x / 2.0) * Terrain.TILE + from_middle, rect.end.y * Terrain.TILE - 2.0)
+	if _place:
+		var size := _place.texture.get_size() * _place.scale
+		return _place.global_position + Vector2(size.x / 2.0 if data.door < 0.0 else data.door * _place.scale.x, size.y - 1.0)
+	return host._door() if is_instance_valid(host) else _usual
+
+
+## Gone (a visitor whose day is over): fades if the ranger could see them.
+func leave() -> void:
+	remove_from_group("visitors")
+	remove_from_group("interactables")
+	if indoors or not can_process():
+		queue_free()
+		return
+	var fade := create_tween()
+	fade.tween_property(self, "modulate:a", 0.0, 0.6)
+	fade.tween_callback(queue_free)
 
 
 ## Their layered look, from the avatar parts (no ranger profile: their own colours). Also
 ## the Observatory's "Who you have met".
-static func look_of(data: PersonData) -> Node2D:
+static func look_of(data: PersonData) -> Avatar:
 	var look := Avatar.new()
 	look.name = "Look"
 	look.person = data
 	return look
 
 
-## Where they stand: beside their building once it's built, else their own spot; the nearest
-## free spot if something's been built there.
-func _settle() -> void:
+## Works out their usual spot: beside their building once it's built, else their own; the nearest
+## free spot if something's been built there. True if it isn't where it was.
+func _find_usual() -> bool:
 	var at := data.spot
+	_home = null
 	if data.moves_to != &"":
 		for building: Building in get_tree().get_nodes_in_group("buildings"):
 			if building.data.id == data.moves_to and not building.is_queued_for_deletion() \
@@ -89,12 +348,18 @@ func _settle() -> void:
 				var beside := Terrain.centre_of(Vector2i(rect.position.x - 1, rect.end.y - 1))
 				if Terrain.walkable(get_tree(), _free_spot(beside)):
 					at = beside  # (never out on the water: then they stay at their own place)
+					_home = building
+					if building.lights:
+						building.lights.waits_for = self
 				break
 	if _place:
 		_place.visible = at == data.spot
 	if data.role != People.VISITOR and People.party_place(data) != Vector2.INF:
 		at = People.party_place(data)
-	global_position = _free_spot(at)
+	at = _free_spot(at)
+	var moved := at.distance_to(_usual) > 1.0
+	_usual = at
+	return moved
 
 
 func _free_spot(at: Vector2) -> Vector2:
@@ -126,7 +391,9 @@ func blocker_name() -> String:
 
 ## The tiles they and their place take up (nothing can be built there).
 func cells() -> Array[Vector2i]:
-	var list: Array[Vector2i] = [Terrain.cell_of(global_position)]
+	var list: Array[Vector2i] = [Terrain.cell_of(_usual)]
+	if not indoors and Terrain.cell_of(global_position) not in list:  # (out for a walk)
+		list.append(Terrain.cell_of(global_position))
 	if _place and _place.visible:  # the tiles along the bottom of their place
 		var size := _place.texture.get_size() * _place.scale
 		for x in range(int(_place.global_position.x + 4.0), int(_place.global_position.x + size.x - 3.0), Terrain.TILE / 2):
@@ -138,9 +405,17 @@ func cells() -> Array[Vector2i]:
 
 func actions() -> Array:
 	var ranger := ControlledBody.active(get_tree())
-	if not ranger or ranger.global_position.distance_to(global_position) > TALK_RANGE:
+	if indoors or not ranger or ranger.global_position.distance_to(global_position) > TALK_RANGE:
 		return []
 	return [{"label": "Talk to %s" % data.short_name, "do": talk, "helps": People.has_news(data)}]
+
+
+## At their door at night: the line above the buttons.
+func info_line() -> String:
+	var ranger := ControlledBody.active(get_tree())
+	if not indoors or not ranger or ranger.global_position.distance_to(global_position) > TALK_RANGE:
+		return ""
+	return "%s is in for the night" % data.short_name
 
 
 func talk() -> void:

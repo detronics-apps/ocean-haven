@@ -69,6 +69,9 @@ extends Resource
 ## Island building kind: "funding" (a funding facility: earns funding each morning from
 ## visitors), "signature" (the island's one special facility) or "" (shared infrastructure).
 @export var facility: StringName
+## Where the door is, in the picture's own pixels from its left (-1: the middle). Someone whose work
+## is here goes in for the night there (PersonData.moves_to).
+@export var door := -1.0
 ## Funding visitors donate each morning (0 = attracts no visitors) ...
 @export var visitors := 0
 ## ... plus this much for each animal that nests here (or is in view: `watches`) ...

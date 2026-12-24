@@ -33,6 +33,9 @@ extends Resource
 ## Where the lamp is in the place's picture, in its own pixels (a lighthouse: LighthouseLamp shines
 ## there at night). Zero = no lamp.
 @export var lamp := Vector2.ZERO
+## Where its door is, in the picture's own pixels from its left (-1: the middle): they go in there
+## for the night.
+@export var door := -1.0
 
 @export_group("Look")
 @export var skin := Color("c68a5e")

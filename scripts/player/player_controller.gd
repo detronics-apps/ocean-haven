@@ -32,6 +32,7 @@ var _bob := 0.0
 
 func _ready() -> void:
 	Shadow.under(self, null, 22.0, Vector2(0, -2))  # (round the boots: lower, they seemed to float)
+	HandLantern.give(self, _avatar)
 
 ## Only ever on land or a deck: can't step off the end of a jetty into the sea.
 func _physics_process(delta: float) -> void:

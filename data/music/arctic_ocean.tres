@@ -11,6 +11,7 @@
 [ext_resource type="AudioStream" path="res://audio/ambient/tern.wav" id="amb_tern"]
 [ext_resource type="AudioStream" path="res://audio/ambient/skua.wav" id="amb_skua"]
 [ext_resource type="AudioStream" path="res://audio/ambient/creak.wav" id="amb_creak"]
+[ext_resource type="AudioStream" path="res://audio/ambient/snow_bunting.wav" id="bird_snow_bunting"]
 
 [resource]
 script = ExtResource("1")
@@ -27,3 +28,4 @@ ambient = ExtResource("amb_polar_wind")
 ambient_volume_db = -5.0
 calls = Array[AudioStream]([ExtResource("amb_polar_bear"), ExtResource("amb_seal"), ExtResource("amb_tern"), ExtResource("amb_skua"), ExtResource("amb_creak")])
 calls_per_minute = 3.5
+dawn_birds = Array[AudioStream]([ExtResource("bird_snow_bunting"), ExtResource("amb_tern")])

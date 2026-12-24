@@ -170,6 +170,7 @@ spot = Vector2(4752, -304)
 where = "on the beach by his dive gear"
 moves_to = &"kelp_research_platform"
 moved_where = "by the research platform"
+door = 45.0
 place_offset = Vector2(-68, 6)
 skin = Color(0.93, 0.76, 0.62, 1)
 hair = 1

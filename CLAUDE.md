@@ -1084,6 +1084,24 @@ Island while it's due. People also let slip what they've heard of islands not fo
 topics), never a name or how many. Art: placeholders, `tools/make_ocean_day_art.py`.
 After a talk people add one thing at most: their island's news, else one tip (funding or wood).
 
+Evenings and nights (the owner; tests/test_night.gd): each person has a usual spot (where they can be
+found: Person.usual_spot) and by day now and then goes for a little walk round it (Person._stretch_legs:
+a path on foot within 4 tiles; they stop while the ranger is near; not before they've been met, not
+while scared, not on Ocean Day). From about 18:42 they walk home with a lantern and go in at the door
+(PersonData.door / BuildingData.door, px from the picture's left), and only then do their windows light
+up (HouseLights.waits_for). Nobody's about at night: no Talk button, the line at the door says "Maya is
+in for the night", the goal line "Sleep first, then talk to Maya"; they come out just after 6
+(Person.in_bed; a jump in the clock puts them where they should be, without the walk). HouseLights: the
+buildings' windows (`<picture>_lit.png`, painted by `tools/make_night_lights.py`, unshaded: never real
+lights) come on one by one from 18:30, go out from 23:00 (then only the lighthouses), on again from 4:48,
+out from 6:30; damaged buildings stay dark. Recycling centres, the Box Return Depot and the Net Return
+Point have no lights (the owner: no windows, nobody there at night), and doors that stood open are shut
+at night (`<picture>_shut.png`). Everyone on foot carries a HandLantern after dark, the ranger too (the
+boat's stays the Ocean Day gift). The night is darkest from about 23:30 to 4:00 (the DayNight gradient).
+Sound through the day (Sound.daytime / birdsong / sea_db): the tune thins out from late afternoon and is
+gone by midnight (a low hum, the sea 5 dB up), each island's own birds (MusicData.dawn_birds, heard, not
+seen; more on a healthy island) start before 5, sing at their fullest from 6 to 8 and fall quiet by midday.
+
 **The storybook (the owner's pick, version B)**: voice guide, threads, scene list and the placeholder
 art's sizes in `docs/STORY.md`: read it before writing any line or scene. In short:
 - People talk in two short sentences a bubble, one real detail, each with their own habit of speech;

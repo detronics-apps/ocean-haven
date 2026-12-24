@@ -128,8 +128,8 @@ func ocean_day() -> bool:
 	var party := get_tree().get_first_node_in_group("ocean_day_party") as OceanDayParty
 	if party:
 		party.put_up()
-	for old in get_tree().get_nodes_in_group("visitors"):
-		old.queue_free()
+	for old: Person in get_tree().get_nodes_in_group("visitors"):
+		old.leave()
 	var guests := all().filter(func(p: PersonData) -> bool: return p.region != OCEAN_DAY_ISLAND and has_met(p))
 	for i in guests.size():
 		visit_by(guests[i], hosts[i % hosts.size()], guests[i].year_line, i,
@@ -266,8 +266,8 @@ func wish_came_true(person: PersonData) -> bool:
 ## sometimes comes over for the day (VISIT_CHANCE each morning): they stand beside one of the
 ## ranger's island's people and say their PersonData.visit_line. Gone the next morning.
 func visit() -> Node:
-	for old in get_tree().get_nodes_in_group("visitors"):
-		old.queue_free()
+	for old: Person in get_tree().get_nodes_in_group("visitors"):
+		old.leave()
 	var ranger := ControlledBody.active(get_tree())
 	if not Fleet.has_flag(&"observatory_opened") or not ranger or randf() >= VISIT_CHANCE:
 		return null
@@ -295,9 +295,11 @@ func visit_by(guest: PersonData, host: PersonData, said := "", place := 0, at :=
 	data.storm_after = ""
 	data.observations = []
 	data.spot = host.spot
-	for node: Node2D in get_tree().get_nodes_in_group("people"):
-		if node.get("data") == host:
-			data.spot = node.global_position
+	var by: Person = null
+	for node: Person in get_tree().get_nodes_in_group("people"):
+		if node.data == host:
+			by = node
+			data.spot = node.usual_spot()
 	data.spot += Vector2(Terrain.TILE * (1 + place / 2), Terrain.TILE * (place % 2))  # (side by side on a busy day)
 	if at != Vector2.INF:
 		data.spot = at
@@ -310,6 +312,7 @@ func visit_by(guest: PersonData, host: PersonData, said := "", place := 0, at :=
 	_visit_heard = false
 	var someone := Person.new()
 	someone.data = data
+	someone.host = by
 	someone.add_to_group("visitors")
 	world.add_child(someone)
 	return someone
@@ -857,14 +860,14 @@ func _goal_on(region_id: StringName) -> String:
 		if person.role != &"objective":
 			continue
 		if not has_met(person):
-			return "Talk to %s (%s) %s" % [person.display_name, person.job, where(person)]
+			return _in_the_morning(person) if Person.in_bed(person) else "Talk to %s (%s) %s" % [person.display_name, person.job, where(person)]
 		if to_thank(person):
-			return "Done! Go back to %s %s" % [person.short_name, where(person)]
+			return "Done! " + _in_the_morning(person) if Person.in_bed(person) else "Done! Go back to %s %s" % [person.short_name, where(person)]
 		var question := current_question(person)
 		if not question:
 			continue
 		if not is_given(person, question):
-			return "%s has a question for you %s" % [person.short_name, where(person)]
+			return _in_the_morning(person) if Person.in_bed(person) else "%s has a question for you %s" % [person.short_name, where(person)]
 		if Time.get_ticks_msec() < int(_reveal.get(_key(person, question), 0)):
 			continue
 		var goal := question.objective
@@ -878,6 +881,13 @@ func _goal_on(region_id: StringName) -> String:
 			return "Goal: %s: %d / %d" % [goal.text, mini(Fleet.progress(goal), goal.amount), goal.amount]
 		return "Goal: " + goal.text
 	return ""
+
+
+## The goal line at night, when `person` is in: sleep, if there's a bed here.
+func _in_the_morning(person: PersonData) -> String:
+	var bed := get_tree().get_nodes_in_group("buildings").any(func(b: Building) -> bool:
+		return b.data.action == &"sleep" and Regions.nearest(b.global_position).id == person.region)
+	return ("Sleep first, then talk to %s" if bed else "Talk to %s in the morning") % person.short_name
 
 
 ## The objectives the ranger has from people and hasn't done ("Notebook"), as text lines.

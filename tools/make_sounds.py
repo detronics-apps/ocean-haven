@@ -334,8 +334,52 @@ def island_sounds() -> None:
     write("ambient", "skua", mix(*[(k * 0.12, tone(1600, 0.07, ((1.0, 1.0), (2.0, 0.6)), decay=15, attack=0.003)) for k in range(4)]), peak=0.3)
 
 
+# ------------------------------------------------------------------ the dawn chorus
+
+def birds() -> None:
+    """Birds that really live on each island, singing as it gets light (MusicData.dawn_birds)."""
+    def note(low: float, high: float, seconds: float, loud: float = 1.0) -> list[float]:
+        """One slurred whistle from `low` to `high`, softly edged."""
+        out, phase, length = [], 0.0, n(seconds)
+        for i in range(length):
+            t = i / length
+            phase += TAU * (low + (high - low) * t) / RATE
+            out.append(loud * (math.sin(phase) + 0.12 * math.sin(2 * phase)) * math.sin(math.pi * t) ** 0.7)
+        return out
+
+    def song(notes: list[tuple[float, float, float, float, float]]) -> list[float]:
+        """(start, low, high, seconds, loudness) notes, with a little of the woods round them."""
+        dry = mix(*[(at, note(low, high, seconds, loud)) for at, low, high, seconds, loud in notes])
+        return mix((0, dry), (0.09, [v * 0.22 for v in dry]), (0.19, [v * 0.1 for v in dry]))
+
+    # White-eyes (small green birds of warm islands): quick, sweet, up and down.
+    write("ambient", "white_eye", song([(k * 0.13, a, b, 0.09, 0.7 + 0.3 * (k % 2)) for k, (a, b) in enumerate(
+        ((3900, 4500), (4700, 4100), (3700, 4300), (4900, 4400), (4000, 3600), (4300, 5000), (4600, 3900)))]), peak=0.3)
+    # A dove: two short coos and a long one, breathy, each rising a little and falling away.
+    def coo(seconds: float) -> list[float]:
+        breath = bandpass(noise(seconds), lambda t: 350, lambda t: 900)
+        up, down = note(520, 610, seconds * 0.45), note(610, 540, seconds * 0.75)
+        return mix((0, up), (seconds * 0.25, down), (0, [v * 0.25 * math.sin(math.pi * k / len(breath)) for k, v in enumerate(breath)]))
+    write("ambient", "dove", mix((0, coo(0.26)), (0.42, coo(0.26)), (0.84, coo(0.7))), peak=0.3)
+    # A Pacific wren: a long fast tumble of notes.
+    write("ambient", "wren", song([(k * 0.062, 5600 - 90 * k + (500 if k % 3 == 0 else 0), 4700 - 80 * k, 0.05, 0.6 + 0.4 * math.sin(k * 0.9) ** 2)
+        for k in range(24)]), peak=0.26)
+    # The mangrove (yellow) warbler: "sweet sweet sweet, I'm so sweet".
+    write("ambient", "warbler", song([(0, 5200, 4100, 0.13, 0.8), (0.2, 5200, 4100, 0.13, 0.9), (0.4, 5200, 4100, 0.13, 1.0),
+        (0.58, 3900, 4400, 0.08, 0.8), (0.68, 4500, 4000, 0.08, 0.8), (0.8, 4200, 5800, 0.2, 1.0)]), peak=0.28)
+    # A hermit thrush: one long clear note, then a quick flutey spiral up out of it.
+    write("ambient", "thrush", song([(0, 2300, 2310, 0.5, 0.8), (0.46, 3400, 4300, 0.09, 0.8), (0.55, 3000, 3900, 0.09, 0.9), (0.64, 4100, 3300, 0.09, 1.0),
+        (0.73, 3500, 4600, 0.1, 0.8), (0.83, 4300, 3600, 0.1, 0.6), (0.93, 3800, 4500, 0.12, 0.4)]), peak=0.26)
+    # A junco: an even, ringing trill.
+    write("ambient", "junco", song([(k * 0.085, 4700, 4100, 0.06, 0.7 + 0.3 * math.sin(math.pi * k / 14)) for k in range(15)]), peak=0.25)
+    # A snow bunting (the Arctic's only songbird this far north): a short clear warble.
+    write("ambient", "snow_bunting", song([(k * 0.12, a, b, 0.1, 0.8) for k, (a, b) in enumerate(
+        ((3400, 3900), (4300, 3700), (3300, 3600), (4600, 4100), (3500, 4200), (3900, 3300), (4500, 4900), (3600, 3200)))]), peak=0.28)
+
+
 if __name__ == "__main__":
     music()
     sfx()
     ambient()
     print("Sounds written to", os.path.normpath(ROOT))
+    birds()  # (last: the ones before stay just as they were)

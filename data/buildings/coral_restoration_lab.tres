@@ -11,6 +11,7 @@ accepts_for = "the reef restoration team"
 explains = 1
 id = &"coral_restoration_lab"
 texture = ExtResource("2_t")
+door = 124.0
 picture_scale = 0.5
 only_on = &"tropical_reef"
 display_name = "Coral Restoration Laboratory"

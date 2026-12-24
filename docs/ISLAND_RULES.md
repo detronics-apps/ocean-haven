@@ -382,6 +382,18 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
 - **A night slept through still happens.** What should happen at night (nests, hatchings) is caught
   up on waking and left to be seen in the morning, or players who sleep at dusk never see it.
 
+## 9c. Evenings and nights (the owner)
+
+- **Everyone has one usual spot** where the ranger can count on finding them; little walks round it, and
+  always back. A new island's person needs a door they can walk to (PersonData.door).
+- **People go to bed.** At dusk they walk home with a lantern, go in, and *then* their light comes on; at
+  night it's just the ranger. Anyone who wants to talk sleeps first. The goal line says so.
+- **Lights only where someone would be:** windows, not whole doorways; a place nobody uses at night (the
+  recycling centre, depots) stays dark with its door shut. A new building with windows gets its
+  `_lit.png` (tools/make_night_lights.py).
+- Late at night only the lighthouses shine; before dawn the houses come on again.
+- **The day can be heard:** birds at dawn (only ones that live there), the tune by day, the sea at night.
+
 ## 10. Code habits that avoided bugs
 
 - New `class_name` scripts need `godot --headless --path . --import` before tests find them.

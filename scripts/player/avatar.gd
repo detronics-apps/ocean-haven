@@ -28,6 +28,7 @@ var person: PersonData
 ## Set before it enters the tree to wear these parts (as RangerProfile.outfit) instead.
 var outfit: Dictionary = {}
 var view := View.FRONT
+var _stride := 0.0
 
 
 func _ready() -> void:
@@ -91,6 +92,25 @@ func set_view(new_view: View) -> void:
 		sprite.visible = sprite.texture != null and at < sprite.hframes
 		if sprite.visible:
 			sprite.frame = at
+
+
+## Walking `moved` this frame (people; the ranger's own walk is Player's): turned the way they go,
+## with a stride and a little bob. Standing still, they settle.
+func stroll(moved: Vector2, delta: float) -> void:
+	if moved.length() < 0.01:
+		_stride = 0.0
+		position.y = 0.0
+		if view == View.STEP:
+			set_view(View.SIDE)
+		return
+	_stride += delta * 9.0
+	position.y = -absf(sin(_stride)) * 1.5
+	var next := View.BACK if moved.y < 0.0 else View.FRONT
+	if absf(moved.x) >= absf(moved.y):
+		scale.x = -1.0 if moved.x < 0.0 else 1.0
+		next = View.STEP if sin(_stride) > 0.0 else View.SIDE
+	if next != view:
+		set_view(next)
 
 
 ## Sitting (in a boat): only down to the waist, the waist at the node's position.

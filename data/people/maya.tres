@@ -261,6 +261,7 @@ spot = Vector2(304, 16)
 where = "at her field camp"
 moves_to = &"marine_rescue_station"
 moved_where = "by the rescue station"
+door = 45.0
 place_offset = Vector2(-68, 6)
 skin = Color(0.55, 0.33, 0.14, 1)
 hair = 4

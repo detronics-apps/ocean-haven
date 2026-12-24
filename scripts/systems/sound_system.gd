@@ -2,7 +2,9 @@ extends Node
 ## Autoload "Sound": every sound in the game. Short effects (`play`, audio/sfx/), the island's
 ## surroundings and its animals' calls (MusicData.ambient / calls) and gentle music that is
 ## made up as it plays from the island's instruments (data/music/): a damaged island only hums
-## low and sparse; as it recovers the tune, bass, bells and calls join in. Three buses (Music,
+## low and sparse; as it recovers the tune, bass, bells and calls join in. It changes with the time of
+## day too: birds sing as it gets light and fall quiet by midday (`birdsong`), the tune thins out in the
+## evening until late at night there's only a low hum, and the sea comes up (`daytime`, `sea_db`). Three buses (Music,
 ## Ambient, Sounds) under Master; the player sets the music and sound volume or mutes it all
 ## (the HUD's speaker button; saved with the game: save_state / load_state).
 ## The sounds are placeholders made by tools/make_sounds.py.
@@ -14,6 +16,13 @@ const SFX_DIR := "res://audio/sfx/"
 const REPEAT_GAP := 0.07
 ## How often the island's health is looked at again for the music (seconds).
 const HEALTH_CHECK := 2.0
+## How much louder the sea is in the dead of night, and how much it gives way to the birds at dawn.
+const SEA_AT_NIGHT := 5.0
+const SEA_AT_DAWN := -3.0
+## Birds a minute at the height of the dawn chorus, on a damaged island and on a healthy one.
+const BIRDS := Vector2(3.0, 34.0)
+## The surroundings fade in, out and up and down this fast (dB a second).
+const FADE_DB := 24.0
 
 ## 0..1 each; muted silences everything.
 var music_volume := 0.6
@@ -39,6 +48,8 @@ var _step := 0
 ## Where the tune is in the scale (0..9: two octaves).
 var _melody_at := 5
 var _call_wait := 6.0
+var _bird_players: Array[AudioStreamPlayer] = []
+var _bird_wait := 1.0
 
 
 func _ready() -> void:
@@ -59,6 +70,8 @@ func _ready() -> void:
 	for i in 2:
 		_ambient.append(_player("Ambient"))
 		_call_players.append(_player("Ambient"))
+	for i in 4:
+		_bird_players.append(_player("Ambient"))
 	for file: Resource in DataFiles.load_all("res://data/music"):
 		var track := file as MusicData
 		_tracks[track.region] = track
@@ -77,7 +90,7 @@ func _exit_tree() -> void:
 	_music = null
 	_tracks.clear()
 	_sfx.clear()
-	for player: AudioStreamPlayer in _sfx_players + _note_players + _ambient + _call_players:
+	for player: AudioStreamPlayer in _sfx_players + _note_players + _ambient + _call_players + _bird_players:
 		player.stop()
 		player.stream = null
 
@@ -180,11 +193,53 @@ func _process(delta: float) -> void:
 		return
 	_beat_wait -= delta
 	if _beat_wait <= 0.0:
-		_beat_wait += 30.0 / _music.tempo * (1.15 if GameClock.is_night() else 1.0)  # eighth notes
+		_beat_wait += 30.0 / _music.tempo * lerpf(1.35, 1.0, daytime())  # eighth notes (slower at night)
 		_beat()
 	_call_wait -= delta
 	if _call_wait <= 0.0:
 		_call()
+	_bird_wait -= delta
+	if _bird_wait <= 0.0:
+		_sing()
+	var sea := _ambient[_ambient_now]
+	if sea.playing:
+		sea.volume_db = move_toward(sea.volume_db, _music.ambient_volume_db + sea_db(), FADE_DB * delta)
+
+
+# --- Through the day ---
+
+## How much of the day's tune there is: 1 by day, thinner from late afternoon, 0 from about midnight
+## until it starts to get light.
+func daytime() -> float:
+	var hour := GameClock.time_of_day * 24.0
+	return smoothstep(5.0, 8.0, hour) if hour < 12.0 else 1.0 - 0.65 * smoothstep(17.5, 20.0, hour) - 0.35 * smoothstep(22.5, 24.0, hour)
+
+
+## The dawn chorus: the first bird a while before sunrise, all of them as it gets light, fewer and
+## fewer through the morning, none by midday.
+func birdsong() -> float:
+	var hour := GameClock.time_of_day * 24.0
+	return smoothstep(4.6, 6.0, hour) * (1.0 - smoothstep(8.0, 12.0, hour))
+
+
+## How much louder (or softer) the sea is than by day.
+func sea_db() -> float:
+	return SEA_AT_NIGHT * (1.0 - daytime()) * (1.0 - birdsong()) + SEA_AT_DAWN * birdsong()
+
+
+func _sing() -> void:
+	var rate := birdsong() * lerpf(BIRDS.x, BIRDS.y, clampf(_health, 0.0, 1.0))
+	if rate < 0.5 or _music.dawn_birds.is_empty():
+		_bird_wait = 2.0
+		return
+	_bird_wait = 60.0 / rate * randf_range(0.4, 1.6)
+	for player in _bird_players:
+		if not player.playing:
+			player.stream = _music.dawn_birds.pick_random()
+			player.volume_db = randf_range(-20.0, -9.0)  # (some near, some far off)
+			player.pitch_scale = randf_range(0.92, 1.12)
+			player.play()
+			return
 
 
 func _change_track(track: MusicData) -> void:
@@ -202,9 +257,8 @@ func _change_track(track: MusicData) -> void:
 		fade.tween_callback(old.stop)
 	if track.ambient:
 		new.stream = track.ambient
-		new.volume_db = -50.0
+		new.volume_db = -50.0  # (comes up in _process)
 		new.play()
-		create_tween().tween_property(new, "volume_db", track.ambient_volume_db, 2.0)
 
 
 ## One eighth note of the tune. Health 0..1 sets how much plays: the pad always (low and
@@ -215,25 +269,27 @@ func _beat() -> void:
 	var in_bar := _step % 8
 	var chord: int = m.chords[(_step / 8) % m.chords.size()] if not m.chords.is_empty() else 0
 	var low := _health < 0.3
+	var day := daytime()
 	if in_bar == 0:
 		if m.pad:
 			var pad_db := lerpf(-20.0, -13.0, _health)
 			note(m.pad, m.root + chord - (12 if low else 0), pad_db)
 			note(m.pad, m.root + chord + 7 - (12 if low else 0), pad_db - 4.0)
-		if m.bass and _health >= 0.15:
+		if m.bass and _health >= 0.15 and day > 0.2:
 			note(m.bass, m.root + chord, -9.0)
 	var chance := 0.0
 	if _health >= 0.2:
 		chance = lerpf(0.25, 0.6, _health) if in_bar % 2 == 0 else (lerpf(0.0, 0.25, _health) if _health > 0.5 else 0.0)
 	elif in_bar == 4:
 		chance = 0.15  # a lone note now and then
+	chance *= day
 	if m.melody and randf() < chance:
 		_melody_at = clampi(_melody_at + [-2, -1, -1, 1, 1, 2].pick_random(), 0, m.scale.size() * 2 - 1)
 		if in_bar == 0:  # land on the chord at the start of a bar
 			_melody_at = _nearest_chord_tone(_melody_at, chord)
 		var semitone := m.scale[_melody_at % m.scale.size()] + 12 * (_melody_at / m.scale.size()) - (12 if low else 0)
 		note(m.melody, m.root + semitone - 5, randf_range(-14.0, -9.0))
-	if m.bells and _health >= 0.7 and in_bar % 4 == 2 and randf() < 0.2:
+	if m.bells and _health >= 0.7 and day > 0.5 and in_bar % 4 == 2 and randf() < 0.2:
 		note(m.bells, m.root + 12 + m.scale[randi() % m.scale.size()], -17.0)
 	_step += 1
 
@@ -261,7 +317,7 @@ func note(stream: AudioStream, semitones: int, volume_db: float) -> void:
 ## An animal call now and then: more of them on a healthy island, fewer at night, none on a
 ## badly damaged one.
 func _call() -> void:
-	var rate := _music.calls_per_minute * clampf((_health - 0.15) / 0.85, 0.0, 1.0) * (0.4 if GameClock.is_night() else 1.0)
+	var rate := _music.calls_per_minute * clampf((_health - 0.15) / 0.85, 0.0, 1.0) * lerpf(0.2, 1.0, daytime())
 	_call_wait = 60.0 / maxf(rate, 0.5) * randf_range(0.6, 1.4)
 	if rate <= 0.0 or _music.calls.is_empty():
 		return

@@ -63,6 +63,9 @@ var stock := 0
 var loaded := 0
 var batch_done_at := -1.0
 
+## Its windows after dark (null: it has none).
+var lights: HouseLights
+
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _hint: Label = $Hint
 @onready var _coin: Sprite2D = $Coin
@@ -86,6 +89,8 @@ func _ready() -> void:
 	# (a shadow under real buildings on land; none for decks, markers or things on the water)
 	if not data.deck and data.explains != 2 and not ("water" in data.terrain or "" in data.terrain):
 		Shadow.under(self, _sprite)
+	if data.draw_texture:
+		lights = HouseLights.on(_sprite)
 	_damage_icon = Sprite2D.new()
 	_damage_icon.name = "DamageIcon"
 	_damage_icon.texture = DAMAGE_ICON

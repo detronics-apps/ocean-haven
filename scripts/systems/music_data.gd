@@ -30,3 +30,6 @@ extends Resource
 @export var calls: Array[AudioStream] = []
 ## Calls a minute at full health (fewer at night).
 @export var calls_per_minute := 4.0
+## The birds that sing as it gets light and fall quiet by midday (Sound.birdsong): heard, not seen,
+## and only ones that really live on such an island. More of them the healthier it is.
+@export var dawn_birds: Array[AudioStream] = []
