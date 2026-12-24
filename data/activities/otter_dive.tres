@@ -19,6 +19,6 @@ reward_mission = ExtResource("2_m")
 spot = Vector2(4560, -40)
 region = &"kelp_forest"
 place = ExtResource("3_j")
-place_offset = Vector2(-72, -12)
+place_offset = Vector2(-72, -13)
 place_name = "old jetty"
 closed_note = "An old jetty, its planks worn smooth by years of divers. Finn might know what it's for."

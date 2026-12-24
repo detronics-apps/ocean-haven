@@ -1,5 +1,5 @@
 """Draws the buildings' lit windows (HouseLights): for each picture below, <picture>_lit.png beside it,
-the same size, with only the light in it (and _shut.png, a door shut for the night): warm panes (window bars and frames stay dark in front of
+the same size, with only the light in it: warm panes (window bars and frames stay dark in front of
 them) and a soft glow on the wall round them. Also the hand lantern the ranger and people carry.
 The buildings drawn by draw_buildings.py get theirs there. Another new picture: put its windows here (in the picture's own pixels) and re-run
     python3 tools/make_night_lights.py      (then godot --headless --path . --import)
@@ -13,10 +13,6 @@ from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent / "assets"
 B = "buildings/"
 WINDOWS = {
-    B + "kelp_research_platform/kelp_research_platform": [(38, 54, 55, 72, "blue"), (63, 54, 81, 72, "blue")],
-    B + "kelp_discovery_centre/kelp_discovery_centre": [(20, 61, 78, 95, "blue"), (88, 74, 105, 83, "blue")],
-    B + "waterworks_station/waterworks_station": [(45, 76, 62, 90, "dark"), (71, 76, 88, 90, "dark")],
-    B + "eco_lodge/eco_lodge": [(28, 49, 46, 61, "dark"), (82, 49, 100, 61, "dark")],
     B + "reef/coral_restoration_lab": [(30, 62, 58, 83, "blue"), (71, 62, 100, 83, "blue"), (146, 62, 170, 83, "blue"),
                                        (116, 81, 134, 94, "blue")],
     B + "reef/reef_diving_centre": [(16, 46, 33, 61, "blue"), (61, 48, 79, 61, "blue")],
@@ -28,21 +24,8 @@ WINDOWS = {
     B + "polar/polar_research_centre": [(32, 27, 46, 35, "clear"), (32, 61, 50, 70, "clear"), (85, 43, 92, 75, "blue"),
                                         (95, 43, 103, 75, "blue")],
     B + "source/filter_workshop": [(26, 59, 46, 80, "blue")],
-    B + "source/refill_bar": [(24, 43, 43, 63, "pale"), (44, 42, 68, 56, "pale"), (69, 43, 88, 56, "pale")],
-    B + "source/weaving_workshop": [(24, 61, 40, 78, "pale")],
-    B + "people/hut": [(48, 80, 54, 87, "clear")],
     B + "people/dive_control": [(24, 66, 77, 78, "blue"), (30, 105, 41, 118, "blue"), (58, 105, 69, 118, "blue")],
 }
-# Doors shut for the night (<picture>_shut.png; the owner: a whole doorway lit up looks odd, and
-# nobody's at the recycling centre): (left, top, right, bottom, shutter or planks, only the dark
-# opening and not what stands in it).
-DOORS = {
-    B + "source/weaving_workshop": (45, 77, 61, 90, "planks", True),
-    B + "people/hut": (42, 72, 60, 105, "planks", True),
-}
-SHUTTER = [(142, 150, 158), (118, 126, 136), (104, 112, 122), (62, 68, 78)]
-PLANKS = [(150, 104, 60), (128, 86, 48), (112, 74, 42), (58, 36, 24)]
-LINE = (30, 22, 26)
 # Darkest to brightest, a few flat tones as everywhere else.
 TONES = [(206, 116, 44), (240, 160, 66), (255, 203, 105), (255, 236, 168)]
 GLOW = (255, 170, 84)
@@ -86,35 +69,9 @@ def light(name):
         for x in range(picture.size[0]):
             if not m[x, y] and px[x, y][3] > 128:
                 a = min(120, int(glow[x, y] * 1.1)) // 20 * 20  # (in steps: pixel art)
-                if a and not (name in DOORS and DOORS[name][0] <= x < DOORS[name][2]):
+                if a:
                     o[x, y] = GLOW + (a,)
     out.save(ROOT / (name + "_lit.png"))
-
-
-def shut(name):
-    picture = Image.open(ROOT / (name + ".png")).convert("RGBA")
-    px = picture.load()
-    left, top, right, bottom, kind, dark_only = DOORS[name]
-    out = Image.new("RGBA", picture.size, (0, 0, 0, 0))
-    spots = {(x, y) for y in range(top, bottom) for x in range(left, right)
-             if px[x, y][3] > 128 and (not dark_only or lum(px[x, y]) < 45)}
-    for x, y in spots:
-        edge = any((x + dx, y + dy) not in spots for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-        colour = SHUTTER[(y - top) % 4] if kind == "shutter" else PLANKS[3 if (x - left) % 5 == 4 else (x - left) % 5 // 2]
-        if kind == "planks" and y - top in (5, 6, bottom - top - 7, bottom - top - 8) and not edge:
-            colour = PLANKS[0]
-        out.putpixel((x, y), (LINE if edge else colour) + (255,))
-    if kind == "shutter":  # its handle
-        middle = (left + right) // 2
-        for x in range(middle - 3, middle + 4):
-            for y in (bottom - 7, bottom - 6):
-                out.putpixel((x, y), LINE + (255,))
-    for l, t, rr, b, _ in WINDOWS.get(name, []):  # a small window in the door: its frame and glass
-        if left <= l and rr <= right:
-            for x in range(l - 1, rr + 1):
-                for y in range(t - 1, b + 1):
-                    out.putpixel((x, y), (LINE if x < l or x >= rr or y < t or y >= b else (70, 84, 104)) + (255,))
-    out.save(ROOT / (name + "_shut.png"))
 
 
 def lantern():
@@ -134,7 +91,5 @@ def lantern():
 if __name__ == "__main__":
     for each in WINDOWS:
         light(each)
-    for each in DOORS:
-        shut(each)
     lantern()
     print(len(WINDOWS), "lit pictures")

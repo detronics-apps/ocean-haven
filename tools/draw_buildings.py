@@ -1087,14 +1087,14 @@ def refill_stall():
 def old_jetty():
     """Nobody's mended it for years: boards gone, one hanging, posts at all angles."""
     p = Pic(78, 32)
-    for x, top in ((8, 14), (30, 14), (52, 14), (70, 6)):
+    for x, top in ((4, 6), (22, 14), (44, 14), (66, 14)):
         def leg(d, px):
             d.rectangle((x, top, x + 3, 27), fill=WOOD[2])
             d.line((x, top, x, 27), fill=WOOD[1])
         p.part(leg)
     old = [(146, 116, 90), (120, 94, 76), (92, 72, 62)]
-    for n, x in enumerate(range(3, 70, 6)):
-        if n in (6, 10):  # gone
+    for n, x in enumerate(range(5, 74, 6)):
+        if n in (0, 1, 5):  # gone
             continue
         a, b = (6, 17) if n not in (3, 8) else (8, 17)
 
@@ -1108,17 +1108,17 @@ def old_jetty():
         p.part(board)
 
     def hanging(d, px):  # one end still nailed on
-        d.polygon([(38, 14), (42, 13), (45, 24), (41, 25)], fill=old[1])
-        d.line((38, 14, 41, 25), fill=old[0])
+        d.polygon([(36, 13), (40, 14), (37, 25), (33, 24)], fill=old[1])
+        d.line((36, 13, 33, 24), fill=old[0])
     p.part(hanging)
 
     def rope(d, px):
-        d.rectangle((69, 9, 74, 11), fill=(196, 176, 134))
-        d.line((69, 11, 74, 11), fill=(150, 130, 98))
+        d.rectangle((3, 9, 8, 11), fill=(196, 176, 134))
+        d.line((3, 11, 8, 11), fill=(150, 130, 98))
     p.part(rope)
 
     def moss(d, px):
-        for x, y in ((9, 25), (11, 26), (31, 25), (53, 26), (71, 25), (72, 26), (4, 8), (5, 7), (22, 7), (47, 15), (46, 16)):
+        for x, y in ((5, 25), (6, 26), (23, 25), (45, 26), (67, 25), (68, 26), (18, 8), (19, 7), (30, 8), (54, 15), (53, 16)):
             over(p.im.load(), KELP[1], [(x, y)])
     p.part(moss, False)
     return p
@@ -1504,6 +1504,8 @@ def redrawn(path):
 
 LIGHTS = [(206, 116, 44), (240, 160, 66), (255, 203, 105), (255, 236, 168)]
 GLOW = (255, 170, 84)
+TANK = [(50, 106, 136), (76, 146, 168), (122, 190, 198), (184, 228, 222)]  # (a big fish tank glows blue)
+TANK_GLOW = (110, 190, 200)
 
 
 def lum(c):
@@ -1522,7 +1524,7 @@ def lit(pic):
                         tone = 3 if far < .22 else 2 if far < .5 else 1 if far < .85 else 0
                     else:
                         tone = 3 - sorted(colours, key=lum, reverse=True).index(px[x, y][:3])
-                    on[x, y] = LIGHTS[tone] + (255,)
+                    on[x, y] = (TANK if colours[0] == WATER[0] else LIGHTS)[tone] + (255,)
     for y in range(out.height):
         for x in range(out.width):
             if (x, y) in on:
@@ -1530,7 +1532,7 @@ def lit(pic):
             elif px[x, y][3]:
                 near = min((abs(x - a) + abs(y - b) for a in range(x - 3, x + 4) for b in range(y - 3, y + 4) if (a, b) in on), default=9)
                 if near <= 3:
-                    out.putpixel((x, y), GLOW + ({1: 100, 2: 60, 3: 30}[near],))
+                    out.putpixel((x, y), (TANK_GLOW if all(c[:3] in TANK for c in on.values()) else GLOW) + ({1: 100, 2: 60, 3: 30}[near],))
     return out
 
 

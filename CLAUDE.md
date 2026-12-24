@@ -789,7 +789,8 @@ The buildings are being redrawn, island by island, in the characters' style (the
 building, not touched-up old pictures): `tools/draw_buildings.py` draws them pixel by pixel (one even dark line
 round each part, flat tones, light from the top left, mostly from the front with a little of the top showing, no
 brighter than the ground), saves them at twice the size with each foot where it belongs (FEET), and makes their
-lit windows (Pic.glow) and night shutters (Pic.shutter); done: the Starting Island. Their shadow sits at the foot
+lit windows (Pic.glow) and night shutters (Pic.shutter); done: the Starting Island, the Kelp Forest and
+the Mangrove Coast (the hut is Leilani's and Erik's too). Their shadow sits at the foot
 of what's drawn (Shadow.drawn / tight), never lower: a gap there makes a building hover. The older ones below are
 still cut from the owner's sheets by tools that skip what's redrawn (draw_buildings.redrawn).
 Building art (the owner's buildings sheet, docs/buildings_sheet.webp, on magenta): cut by
