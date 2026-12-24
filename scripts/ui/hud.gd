@@ -28,6 +28,7 @@ var _note_free_at := 0.0
 @onready var _toast: PanelContainer = %Toast
 @onready var _toast_label: Label = %ToastLabel
 @onready var _clock: Label = %Clock
+var _season_clock: SeasonClock
 @onready var _fade: ColorRect = %Fade
 ## Buttons for what the ranger can do nearby (bottom right, stacked).
 var _action_bar: VBoxContainer
@@ -79,7 +80,16 @@ func _ready() -> void:
 	Fleet.objective_completed.connect(_on_objective_completed)
 	SaveGame.saved.connect(_flash_saved)
 	Funding.donations_waiting.connect(_on_donations_waiting)
-	GameClock.slept.connect(func() -> void: show_toast("Day %d" % GameClock.day))
+	GameClock.slept.connect(func() -> void:
+		if GameClock.day_of_season() != 1:  # (a season's first morning has its own note)
+			show_toast(GameClock.morning_text()))
+	_season_clock = SeasonClock.new()  # the year as a dial, beside the time and the funding
+	_season_clock.name = "SeasonClock"
+	add_child(_season_clock)
+	_season_clock.set_anchors_preset(Control.PRESET_TOP_RIGHT, true)
+	var clock_panel: Control = _clock.get_parent()
+	clock_panel.resized.connect(func() -> void:
+		_season_clock.position = clock_panel.position + Vector2(-_season_clock.size.x - 6.0, -9.0))
 	GameClock.new_day.connect(_on_new_day)
 	%BuildButton.pressed.connect(get_tree().call_group.bind("build_menu", "open"))
 	%JournalButton.pressed.connect(get_tree().call_group.bind("journal_screen", "open"))
@@ -493,7 +503,7 @@ func _process(delta: float) -> void:
 		_check_unlocks()
 		_objective.text = objective_text()
 		_objective.visible = _objective.text != ""
-	_clock.text = "%s · %s    Funding: %d" % [GameClock.calendar(), GameClock.period(), Funding.balance]
+	_clock.text = "%s    Funding: %d" % [GameClock.period(), Funding.balance]
 
 
 ## The HUD grows with the game: the minimap comes with the Salvaged Sonar Core (the end of the
@@ -570,10 +580,10 @@ func objective_text() -> String:
 
 ## A new season: what it means for the island's animals (data: SEASON_NOTES).
 const SEASON_NOTES := {
-	&"spring": "Spring has come: nesting season for the sea turtles.",
-	&"summer": "Summer has begun. The turtles nested in spring; now their young grow up.",
-	&"autumn": "Autumn has begun.",
-	&"winter": "Winter has begun. Next spring the turtles come back to nest.",
+	&"spring": "Spring. The turtles come ashore every night now",
+	&"summer": "Summer. Warm evenings, and small turtles everywhere",
+	&"autumn": "Autumn. The light's going gold",
+	&"winter": "Winter. The nights are long now",
 }
 
 

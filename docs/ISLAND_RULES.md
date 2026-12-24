@@ -350,7 +350,7 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
 - **A limit is never filled at once.** What an island can hold says where it's heading (the
   gauge's estimate), not how fast: each parent breeds again only once its last young are a
   step on (eggs hatched, or out of the baby stage), several parents at once; a turtle nest
-  hatches 2-4; drifters come at most 3 a day per species.
+  hatches 4-6 in spring, 1-2 otherwise; drifters come at most 3 a day per species.
 - **Tree-nesting birds need many trees**: 8 full-grown trees a bird to come, 4 a bird to stay.
 - **Care can go bad, never to death.** Rescue care bars drop (hunger, then health and calm
   while it's hungry), so players see neglect matters, but health never goes below 20 %. Calm
@@ -373,6 +373,14 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
 - **Animals of a kind spread out.** Newcomers get their own spot round their home (clams on the
   facility's beds then round it, crabs on the mud round their habitat), never all on the one
   tile nearest it; older saves' piled-up ones are spread on the next settle.
+
+- **A year is a clock, not a number (the owner).** No day or year counts on screen: the season
+  clock's hand coming back to its star is the year. Something special waits there; characters let it
+  slip, never explain it, and it happens once, at the full year (no mid-year party).
+- **Keep people curious about what's next.** Someone on each island has noticed something from an
+  island not found yet, without naming it.
+- **A night slept through still happens.** What should happen at night (nests, hatchings) is caught
+  up on waking and left to be seen in the morning, or players who sleep at dusk never see it.
 
 ## 10. Code habits that avoided bugs
 

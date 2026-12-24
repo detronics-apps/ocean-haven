@@ -15,9 +15,9 @@ lines = PackedStringArray("So you're {name}. Tom. Fifty years on this light. I'v
 script = ExtResource("2_t")
 id = &"hello"
 when = PackedStringArray("first")
-lines = PackedStringArray("You'll be {name}. Tom. Fifty years on this light. I saw your boat before you saw the island.", "I used to step over turtle tracks on my way to school. This spring I haven't had to step over anything.", "They want a quiet bit of sand, that's all. You might find them some.")
+lines = PackedStringArray("You'll be {name}. Tom. Fifty years on this light. I saw your boat before you saw the island.", "I used to step over turtle tracks on my way to school. Last spring I didn't have to step over anything.", "They want a quiet bit of sand, that's all. You might find them some.")
 instead_when = PackedStringArray("built:turtle_protection_area")
-instead = PackedStringArray("You'll be {name}. Tom. Fifty years on this light. I saw your boat before you saw the island.", "I used to step over turtle tracks on my way to school. This spring I haven't had to step over anything.", "And you've already kept a bit of sand quiet for them. Hm. Good. Now we wait.")
+instead = PackedStringArray("You'll be {name}. Tom. Fifty years on this light. I saw your boat before you saw the island.", "I used to step over turtle tracks on my way to school. Last spring I didn't have to step over anything.", "And you've already kept a bit of sand quiet for them. Hm. Good. Now we wait.")
 
 [sub_resource type="Resource" id="Topic_2"]
 script = ExtResource("2_t")
@@ -67,7 +67,7 @@ lines = PackedStringArray("You've built too close to your turtles. Would you lay
 script = ExtResource("2_t")
 id = &"off_season"
 when = PackedStringArray("!season:spring", "built:turtle_protection_area", "animals:green_turtle<10")
-lines = PackedStringArray("Wrong season. Turtles nest in spring, and you can't hurry one. Keep the beach quiet and the water clean till then.", "Most of the little ones swim off and don't look back. A few stay. A few's enough.")
+lines = PackedStringArray("Slow time of year for turtles. A nest here, a nest there. Keep the beach quiet, and then you wait for spring.", "Most of the little ones swim off and don't look back. A few stay. A few's enough.")
 
 [sub_resource type="Resource" id="Topic_10"]
 script = ExtResource("2_t")
@@ -170,6 +170,74 @@ lines = PackedStringArray("{count:green_turtle} turtles last night. Last time I 
 once = true
 aside = true
 
+[sub_resource type="Resource" id="Aside_party_oil"]
+script = ExtResource("2_t")
+id = &"party_oil"
+when = PackedStringArray("to_party<=54", "to_party>=8", "built:turtle_protection_area")
+lines = PackedStringArray("I've been working out how much lamp oil I need this year. Twice the usual.", "Forget I said that.")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_party_star"]
+script = ExtResource("2_t")
+id = &"party_star"
+when = PackedStringArray("to_party<=40", "to_party>=8")
+lines = PackedStringArray("> What's the star for, at the top of your season clock? | What happens when the hand comes all the way round?", "< Star? What star? | Happens? Nothing happens. Who's been talking?", "Hm. Is that the kettle?")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_spring_mothers"]
+script = ExtResource("2_t")
+id = &"spring_mothers"
+when = PackedStringArray("season:spring", "nests>=2")
+lines = PackedStringArray("They come up every night now. Half of them I've never seen before.", "Get up early one morning and stand still. The little ones all go at once.")
+once = true
+aside = true
+
+[sub_resource type="Resource" id="Aside_far_kelp"]
+script = ExtResource("2_t")
+id = &"far_kelp"
+when = PackedStringArray("!found:kelp_forest", "installed:salvaged_sonar_core")
+lines = PackedStringArray("Over on the cold side there used to be brown weed so thick it stopped propellers. My father swore at it all his life.", "It doesn't stop anybody now. I've never liked that.")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_far_mud"]
+script = ExtResource("2_t")
+id = &"far_mud"
+when = PackedStringArray("!found:mangrove_coast", "found:kelp_forest")
+lines = PackedStringArray("When the wind's from the warm side it smells of mud. Good mud. The sort things grow in.", "Not so strong as it was.")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_party_shed"]
+script = ExtResource("2_t")
+id = &"party_shed"
+when = PackedStringArray("to_party<=12", "to_party>=6")
+lines = PackedStringArray("Don't go round the back of the lighthouse this week. There's nothing there.", "That's why.")
+once = true
+aside = true
+
+[sub_resource type="Resource" id="Aside_party_rope"]
+script = ExtResource("2_t")
+id = &"party_rope"
+when = PackedStringArray("to_party<=5", "to_party>=1")
+lines = PackedStringArray("Those? Washing lines. A man's allowed washing.")
+once = true
+aside = true
+
+[sub_resource type="Resource" id="Aside_party_soon"]
+script = ExtResource("2_t")
+id = &"party_soon"
+when = PackedStringArray("to_party<=1", "to_party>=1")
+lines = PackedStringArray("Early night, I should think, {name}. No reason.")
+once = true
+aside = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"tom"
@@ -192,7 +260,7 @@ trousers = Color(0.23, 0.25, 0.28, 1)
 hat = 3
 hat_colour = Color(0.17, 0.24, 0.4, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_lantern"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16"), SubResource("Topic_17")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_lantern"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16"), SubResource("Topic_17"), SubResource("Aside_party_oil"), SubResource("Aside_party_star"), SubResource("Aside_spring_mothers"), SubResource("Aside_far_kelp"), SubResource("Aside_far_mud"), SubResource("Aside_party_shed"), SubResource("Aside_party_rope"), SubResource("Aside_party_soon")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2"), SubResource("Obs_3"), SubResource("Obs_4")])
 want = SubResource("Want")
 visit_line = "All that time pointing a light at the sea, {name}, and I'd never once been across it. So this is the {island}. {host}'s been showing me round."

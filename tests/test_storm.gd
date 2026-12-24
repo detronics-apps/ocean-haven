@@ -126,6 +126,14 @@ func _initialize() -> void:
 	area.damaged = false
 	_expect(turtle.call("_nest_site") == area, "repaired: they will again")
 
+	# --- None heads for the Starting Island while Ocean Day is due there ---
+	events.restore({"last_day": {"coastal_storm": -100}, "first_on": {"home_island": 1}})
+	clock.day = 58
+	for i in 20:
+		clock.day += 1
+		events.call("_on_new_day", clock.day)
+	_expect(not events.is_coming_to(&"home_island"), "no storm is warned here while Ocean Day is due")
+	root.get_node("Fleet").mark(&"boat_lantern")  # (it's been)
 	# --- Not again for 30 days ---
 	# --- The next one: at a random time 30-60 days after the last, warned 3-4 days ahead ---
 	var strikes := []

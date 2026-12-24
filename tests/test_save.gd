@@ -302,6 +302,24 @@ func _initialize() -> void:
 	_expect(FileAccess.file_exists(PATH + ".bad") and not FileAccess.file_exists(PATH), "damaged save kept as .bad")
 	world.free()
 
+	# --- An older save past its first year: Ocean Day is the next time the hand comes round ---
+	world = _new_world()
+	root.get_node("GameClock").day = 103
+	root.get_node("Fleet").restore({})
+	_save.save_to(world, PATH)
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	(old["people"] as Dictionary).erase("party_day")  # (saved before there was one)
+	var rewrite := FileAccess.open(PATH, FileAccess.WRITE)
+	rewrite.store_string(JSON.stringify(old))
+	rewrite.close()
+	world.free()
+	world = _new_world()
+	root.get_node("GameClock").day = 1
+	root.get_node("People").party_day()
+	_expect(_save.load_from(world, PATH) and root.get_node("People").party_day() == 121,
+		"day 103 in an older save: Ocean Day is day 121 (%d)" % root.get_node("People").party_day())
+	world.free()
+
 	# --- "Start a new game" (the website's button): the save is thrown away ---
 	world = _new_world()
 	_expect(_save.save_to(world, PATH) and FileAccess.file_exists(PATH), "(a save to start over from)")

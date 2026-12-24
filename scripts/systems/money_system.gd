@@ -20,7 +20,13 @@ const LEVEL_OFF := 0.75
 ## One-off grant when a species' first hatchlings reach the sea.
 const FIRST_HATCH_GRANT := 100
 
+## The mail boat brings this share of what visitors leave on the islands the ranger isn't on; the
+## rest waits at the buildings for them.
+const MAIL_SHARE := 0.25
+
 var balance := 0
+## Funding on its way with the mail boat (MailBoat).
+var mail := 0
 ## Species id -> day its photo was last paid for.
 var _photo_paid_day: Dictionary[StringName, int] = {}
 ## One-off grants already given.
@@ -64,13 +70,28 @@ func _on_new_day(_day: int) -> void:
 			if not by_island.has(island):
 				by_island[island] = []
 			by_island[island].append([amount, building])
+	var ranger := ControlledBody.active(get_tree())
+	var here := Regions.nearest(ranger.global_position) if ranger else null
 	for island in by_island:
 		var list: Array = by_island[island]
 		list.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 		for i in list.size():
 			var amount := maxi(1, roundi(list[i][0] * pow(LEVEL_OFF, i)))
+			if here and island != here:
+				var by_mail := roundi(amount * MAIL_SHARE)
+				mail += by_mail
+				amount -= by_mail
 			list[i][1].add_funds(amount)
 			donations_waiting.emit(list[i][1], amount)
+
+
+## The mail boat is in: what it brought is the ranger's.
+func deliver_mail() -> void:
+	var brought := mail
+	mail = 0
+	earn(brought, "The mail boat brought it from your other islands.")
+	if brought > 0:
+		get_tree().call_group("hud", "show_toast", "Mail boat: +%d from your other islands" % brought, true)
 
 
 ## Each morning, buildings with upkeep are looked after if there's funding for them (an
@@ -115,11 +136,12 @@ func _on_hatched(animal: AnimalData, count: int) -> void:
 
 ## For the save file.
 func to_dict() -> Dictionary:
-	return {"balance": balance, "photo_paid_day": _photo_paid_day.duplicate(), "grants": _grants.keys()}
+	return {"balance": balance, "mail": mail, "photo_paid_day": _photo_paid_day.duplicate(), "grants": _grants.keys()}
 
 
 func restore(saved: Dictionary) -> void:
 	balance = int(saved.get("balance", 0))
+	mail = int(saved.get("mail", 0))
 	_photo_paid_day.clear()
 	var paid: Dictionary = saved.get("photo_paid_day", {})
 	for id in paid:

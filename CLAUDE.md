@@ -306,7 +306,7 @@ Step 2. Build in this order:
    the boat. The Starting Island's objective is now these three flags (ObjectiveGoal "flag",
    Fleet.mark) → Salvaged Sonar Core
 8. ✅ Coastal Storm, the first rare event (data/events/, EventData; `RareEvents` autoload, saved):
-   never within 30 days of the last (2 % a morning after that: ~1–2 per 120-day year); warned a day
+   never within 30 days of the last (2 % a morning after that); warned a day
    ahead (HUD banner); "Secure for the storm" on buildings (not storm_proof ones); unsecured ones
    may be damaged (no visitors / nesting / missions / recycling) until repaired with 1 wood; litter
    washes up; unprotected nests are washed over (1 egg hatches) and up to 3 turtles / seabirds
@@ -487,12 +487,20 @@ new animals arrive gradually (see Births: breeding pace), and seabirds need tree
 for each bird to come (the 2nd at 16, 3rd 24, 4th 32: Arrivals.TREES_TO_COME) and 4 each to
 stay (TREES_TO_STAY; Arrivals.birds_for_trees); the Starting Island starts with 14 palms, at
 most 4 boobies.
-Phase 2: a 120-day year of four 30-day seasons (GameClock.season / year / calendar: the HUD
-reads "Day 42 · Summer, year 1"; a note when each season starts). Green turtles nest in spring
-every 4 days (AnimalData.nest_season / off_season_interval_days 40), one hatchling per nest
-stays (stay_per_nest; the rest swim off into the open ocean, a storm-hit nest's one too),
-hatchlings take 8 days to grow up and nest from the next spring (nests_from_next_season):
-about 8 turtles by day 30, 10 late in year 1 or early year 2 (simulated).
+Phase 2: a 60-day year of four 15-day seasons (GameClock.season; the owner: about a 10-hour game),
+starting in late winter (WINTER_LEFT: days 1-3), so spring is days 4-18, summer 19-33, autumn 34-48,
+winter 49-60. Players never see a day or year number: the HUD has a season clock (SeasonClock: four
+coloured quarters, a hand that goes round once a year, a small gold star at the top = the day they
+landed; it twinkles in the last week, and nobody ever explains it), "Morning    Funding: N" beside
+it, waking up says "A summer morning" (GameClock.morning_text), the Journal and Observatory "in your
+first spring" (when_text); only an animal in care counts days ("Day 2 of 6"). Never add a day number
+back. Green turtles nest all year, most in spring: while there's room for young every night in spring
+and every 3 nights otherwise (AnimalData.room_interval_days / off_season_room_interval_days), once full
+every 3 / 12; a spring nest hatches 4-6, any other 1-2 (off_season_hatchlings). On spring nights 3
+wild mothers come ashore too (AnimalData.wild_mothers, NestingNights): about 20 hatchlings a night, most
+racing for the sea (at most Nest.MAX_RACING 24 drawn at once, all counted). A night slept through
+still happens: whoever was due has nested, and ready nests hatch at first light, so the ranger wakes
+to the race.
 Phase 3: ranger activities (data/activities/, ActivityData; `Activities` autoload: story done +
 personal bests per level, saved; ActivityScreen base: start page, timer, levels, finish).
 Sonar Sweep (Grid; SonarSweep): opens at the Marine Search & Rescue Station once Maya asks about
@@ -674,7 +682,8 @@ wood than before, recycling pays 2 a piece (+1 per centre level), photo research
 day (Funding.PHOTO_RESEARCH), and the first replay of each ranger activity each day pays its
 research grant (ActivityData.daily_grant 30, never more for a better score; Activities.research_grant,
 saved "granted"). A day-by-day model of a full playthrough (all six islands, real costs) found
-funding held every island up: about 68 game days (~11 h) with these numbers.
+funding held every island up. The mail boat (MailBoat, Funding.MAIL_SHARE; the owner) brings a quarter
+of what visitors left on the islands the ranger isn't on each morning; the rest waits there.
 Funding balance (the owner: 5 days to the rescue station lost players; too much with nothing to
 buy at the end): Maya hands over a 200 founding grant with her camera, from the fundraiser that
 sent the ranger to the island (Funding.FOUNDING_GRANT, on Fleet.marked "camera"); the first photo
@@ -920,7 +929,7 @@ places have a soft shadow. Clean water: the first time it's carried a note says 
 home (it makes you faster; Fleet flag "water_hint"), and Kai says it too. Trees show sapling and young pictures
 (PalmTree.stage_textures). Turtles: while their protection areas have room any grown turtle
 nests again once her own last nest has hatched (Nest.mother), several at once; a nest hatches
-2-4 (AnimalData.hatchlings / hatchlings_max), those with room stay, the rest swim off. Breeding
+4-6 in spring, 1-2 otherwise, those with room stay, the rest swim off. Breeding
 pace (Births.can_have / busy): an island's limit is never filled at once; each parent has young
 again only once its last ones are a step on (hatched: AnimalData.lays_eggs, incubation_days;
 born live: out of the baby stage), and drifters come one per species every third of a day;
@@ -1059,13 +1068,20 @@ The Clue Board never opens by itself over a talk or another page (it waits), and
 is only as tall as its words (sized a frame after it's added: wrapped text) with a "Got it" button;
 a tap anywhere on the board puts it away too.
 
-Ocean Day (People.ocean_day; the owner's pick for the one-year mark): from the first day of year
-two, the first time the ranger is on the Starting Island (it waits for them), one person they've
-met from each other island comes over for the day (People.visit_by, side by side), everyone says
-their PersonData.year_line once that day, every released rescue is out at once
-(Rescues.check_visits(true)), a gold card (HUD.show_card) says "One year as a ranger!", and the
-ranger wears the Ocean Day badge (RangerProfile "badge", shown in the creator only once earned:
-RangerProfile.EARNED). Fleet flag "ocean_day"; People "festival_day" saved.
+Ocean Day (People.ocean_day; the owner: one party only, at the full year, never mid-year; the badge is
+for people who played a whole one): when the season clock's hand is back at the star (day 61;
+People.party_day: a save already past its first year has it the next time round), the first morning
+the ranger is on the Starting Island (it waits for them). Before it, anticipation that follows the
+hand and never explains: from spring on people let things slip (TalkTopic.aside + slip, condition
+"to_party": Tom's lamp oil, Ines's fish cakes, Bram's ironed shirt...), in the last week one new thing
+a day goes up near Maya's camp (OceanDayParty: rope, flags, table, benches, bottle lanterns, something
+under a sheet; pictures only, it moves over if something's built there), and hint-givers elsewhere say
+go home. On the day everyone they've met comes (and Maya and Tom come to the table), the story scene
+`ocean_day` plays, a gold card, everyone says their PersonData.year_line once, every released rescue is
+out, and the ranger gets the Ocean Day badge (RangerProfile.EARNED) and a lantern on the rowboat they
+sail, lit after dark (Boat, Fleet flag "boat_lantern" = it's been). No storm heads for the Starting
+Island while it's due. People also let slip what they've heard of islands not found yet (`far_...`
+topics), never a name or how many. Art: placeholders, `tools/make_ocean_day_art.py`.
 After a talk people add one thing at most: their island's news, else one tip (funding or wood).
 
 **The storybook (the owner's pick, version B)**: voice guide, threads, scene list and the placeholder

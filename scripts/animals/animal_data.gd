@@ -132,6 +132,11 @@ extends Resource
 ## every `off_season_interval_days` (0 = not at all).
 @export var nest_season: StringName
 @export var off_season_interval_days := 0
+## The same while its island's nesting areas still have room for young: then it nests more often.
+@export var room_interval_days := 1
+@export var off_season_room_interval_days := 1
+## Wild ones that also come ashore to nest each night of its nesting season (NestingNights).
+@export var wild_mothers := 0
 ## Young that hatched here only nest from the next nesting season after they hatched
 ## (real turtles take many years to start nesting).
 @export var nests_from_next_season := false
@@ -144,6 +149,9 @@ extends Resource
 ## `hatchlings` to `hatchlings_max` (0 = always `hatchlings`).
 @export var hatchlings := 3
 @export var hatchlings_max := 0
+## The same for a nest laid outside its nesting season (0 = no different).
+@export var off_season_hatchlings := 0
+@export var off_season_hatchlings_max := 0
 ## Lays eggs (turtles, crocodiles, birds, crabs): a parent can have young again once its last
 ## eggs have hatched (`incubation_days` after the last young). Otherwise born live: once its
 ## last baby has grown into the young (teen) stage (half of grow_days). See Births.

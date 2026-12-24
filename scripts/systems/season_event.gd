@@ -10,7 +10,7 @@ extends Resource
 ## Island id where it happens.
 @export var region: StringName
 @export var season: StringName
-## Days of that season (1-30), first and last.
+## Days of that season (1-15), first and last.
 @export var from_day := 1
 @export var to_day := 3
 ## Only at night (the coral spawns after dark).
@@ -42,9 +42,11 @@ func days_until() -> int:
 	return GameClock.YEAR_DAYS
 
 
-## "Summer, days 8–10, at night"
+## "Midsummer, at night", "early spring", "late autumn" (words: players never see day numbers)
 func when_text() -> String:
-	return "%s, days %d–%d%s" % [String(season).capitalize(), from_day, to_day, ", at night" if night else ""]
+	var middle := (from_day + to_day) / 2.0 / GameClock.SEASON_DAYS
+	var part := "Early " if middle < 0.34 else ("Mid" if middle < 0.67 else "Late ")
+	return "%s%s%s" % [part, season, ", at night" if night else ""]
 
 
 static func all() -> Array[SeasonEvent]:

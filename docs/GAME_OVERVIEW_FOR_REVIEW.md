@@ -48,7 +48,7 @@ for review. It describes:
   - Healthy areas look vibrant (turquoise, coral pink, tropical green).
 - **Time:**
   - one game day is 10 real minutes;
-  - a game year is 120 days;
+  - a game year is 60 days (late winter first, then spring);
   - players sleep at night (tent or house) to skip to morning.
 - **Save:** an automatic save (browser storage plus a localStorage copy) and a copyable save
   code.
@@ -476,7 +476,7 @@ hunger or sickness that gets worse, no timers, no "feed me", no streaks.
   - You must be there for the release itself.
 - **The next one comes when the previous one has been released** and you're on an island that
   hasn't had one yet. So six rescues take about 180 game days, about a year and a half (four
-  30-day seasons in a 120-day year).
+  15-day seasons in a 60-day year).
 - **Recovery is a journey of stages you can see**, never bars that drop. For example:
   1. critical care;
   2. eating on its own;
@@ -576,7 +576,8 @@ hunger or sickness that gets worse, no timers, no "feed me", no streaks.
 
 ## 12. Seasons, turtles and other agreed layers
 
-- **Calendar:** the HUD shows "Year 1 · Spring, day 12 · Evening": four 30-day seasons.
+- **Calendar:** the HUD shows a season clock (four colours, a hand, a star at the top): four 15-day
+  seasons, never a day or year number.
 - **Turtles (proposed, to be simulated):**
   - hatchlings take 8 days to grow up (now 2);
   - nesting season is Spring, with a nest every 3 days; little nesting the rest of the year;

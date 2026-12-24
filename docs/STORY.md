@@ -39,6 +39,13 @@ The plan the owner chose (version B, "The storybook"). Rules for anyone writing 
 - **Bram's net.** The net round the first turtle was his. When he's told, his scene plays.
 - **Everyone's want** comes true because of something the ranger did (`PersonData.want`).
 
+- **What they're all keeping quiet.** Ocean Day, when the season clock is back at its star. Nobody
+  explains it. From spring they let things slip (`party_...` topics, `aside` + `slip`: after any news or
+  tip, one a day each), in winter it gets harder to hide, and things go up on the beach. Never say
+  "Ocean Day", "party" or "badge" before the day (`tests/test_ocean_day.gd` checks).
+- **Somewhere further on.** Each hint-giver has noticed something from an island not found yet (Ines:
+  a light on the cold side; later, Bram's lighthouse). Never its name, never how many there are.
+
 A secret that can't wait is a topic with `aside` + `once`: said after whatever else they had to say,
 as soon as its `when` holds.
 
@@ -53,6 +60,7 @@ a minute each, one or two sentences a page, always skippable, all of them in the
 | `opening` | A new game, before the ranger is made | The beach by lantern · the notebook · the beach now · the letter |
 | `arrival` | After the ranger is made | Rowing in · Chapter One, The empty page |
 | `chapter_<island>` | The first time an island is found | One page: chapter number (the order found), title, a line from someone there |
+| `ocean_day` | The full year, on the Starting Island | Friends coming ashore · the lanterns · Tom's speech · the lantern for the boat |
 | `bram_net` | After Bram hears about the tag (`TalkTopic.scene`) | The storm · the net in the dark · its way across the chart · the turtle freed |
 
 A new page: a picture is a function `_name()` in `scripts/ui/story_stage.gd` (480 x 300, the game's own

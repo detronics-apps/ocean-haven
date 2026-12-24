@@ -17,6 +17,13 @@ extends ControlledBody
 ## The boat this one is towing (null = none).
 var towing: Boat
 
+## The lantern the ranger was given on Ocean Day (Fleet flag "boat_lantern"): it hangs on the
+## rowboat they last sailed, and is lit after dark.
+const LANTERN := preload("res://assets/environment/ocean_day/boat_lantern.png")
+static var _lantern_on: Boat
+var _lantern: Sprite2D
+var _lantern_light: PointLight2D
+
 var _player: Player
 var _driver: Node2D
 var _warned_far := false
@@ -52,6 +59,25 @@ func retire() -> void:
 	for child in get_children():
 		if child is CollisionShape2D or child is CollisionPolygon2D:
 			child.set_deferred("disabled", true)
+
+
+func _process(_delta: float) -> void:
+	var here := is_instance_valid(_lantern_on) and _lantern_on == self and Fleet.has_flag(People.PARTY_DONE)
+	if here and not _lantern:
+		_lantern = Sprite2D.new()
+		_lantern.name = "Lantern"
+		_lantern.texture = LANTERN
+		_lantern.scale = Vector2(0.5, 0.5)
+		_lantern.position = Vector2(12, -8)  # (on its hook at the bow)
+		$Look.add_child(_lantern)
+		_lantern_light = LighthouseLamp.glow(90.0)
+		_lantern.add_child(_lantern_light)
+		_lantern_light.scale = Vector2(2, 2)
+	if _lantern:
+		_lantern.visible = here
+		var lit := LighthouseLamp.brightness(GameClock.time_of_day)
+		_lantern_light.enabled = here and lit > 0.0
+		_lantern_light.energy = lit * 1.1
 
 
 func _apply_colour() -> void:
@@ -159,6 +185,7 @@ func _board(check_range := true) -> bool:
 	_look.add_child(_driver)
 	_look.move_child(_driver, $Look/Hull.get_index() + 1)
 	controlled = true
+	_lantern_on = self
 	_layer()
 	ControlledBody.switch_camera(_camera)
 	if check_range:

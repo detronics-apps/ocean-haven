@@ -111,6 +111,32 @@ lines = PackedStringArray("That tag you've got there. Show me.", "That's the Hoo
 once = true
 scene = &"bram_net"
 
+[sub_resource type="Resource" id="Aside_party_shirt"]
+script = ExtResource("2_t")
+id = &"party_shirt"
+when = PackedStringArray("to_party<=44", "to_party>=8")
+lines = PackedStringArray("I don't go to parties.", "I've ironed my shirt.")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_far_ice"]
+script = ExtResource("2_t")
+id = &"far_ice"
+when = PackedStringArray("!found:arctic_ocean")
+lines = PackedStringArray("Ice on my window this morning. Wind brought it.", "There must be a lot more of it, wherever that wind's been.")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_party_home"]
+script = ExtResource("2_t")
+id = &"party_home"
+when = PackedStringArray("to_party<=4")
+lines = PackedStringArray("Go home for a few days. Don't ask.")
+once = true
+aside = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"bram"
@@ -133,7 +159,7 @@ trousers = Color(0.25, 0.25, 0.28, 1)
 hat = 2
 hat_colour = Color(0.15, 0.18, 0.3, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_tag"), SubResource("Topic_2"), SubResource("Quiet_0"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_nets"), SubResource("Topic_squid"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_tag"), SubResource("Topic_2"), SubResource("Quiet_0"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_nets"), SubResource("Topic_squid"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Aside_party_shirt"), SubResource("Aside_far_ice"), SubResource("Aside_party_home")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
 visit_line = "An old captain still likes a voyage, {name}. {host} and I have been swapping sea stories on the {island}. Some of mine are true."

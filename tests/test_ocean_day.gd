@@ -1,8 +1,10 @@
 extends SceneTree
-## Ocean Day (People.ocean_day): a year after the ranger came, the first time they're on the
-## Starting Island, one person they've met from each other island comes over for the day,
-## everyone has a one-year line (said once), every released rescue is out at once, and the
-## ranger wears the Ocean Day badge (shown in the creator only once earned).
+## Ocean Day (People.ocean_day): when the season clock's hand is back at the star (day 61), the first
+## morning the ranger is on the Starting Island. Nobody says what's coming, but people let things
+## slip from spring on ("to_party" asides), and one new thing goes up a day in the last week
+## (OceanDayParty). On the day everyone the ranger has met comes, a story scene plays, everyone has a
+## one-year line (said once), every rescue is out, and the ranger gets a badge and a lantern for their
+## rowboat. A save already past its first year has it the next time the hand comes round.
 ## Run: godot --headless --path . --script res://tests/test_ocean_day.gd --quit-after 300000
 
 var _failed := false
@@ -17,7 +19,8 @@ func _initialize() -> void:
 	var rescues := root.get_node("Rescues")
 	fleet.restore({})
 	people.restore({})
-	clock.day = 100
+	clock.day = 1
+	clock.time_of_day = 0.4
 	var world: Node = load("res://scenes/world/ocean_world.tscn").instantiate()
 	root.add_child(world)
 	for i in 3:
@@ -29,21 +32,55 @@ func _initialize() -> void:
 	rescues.restore({"done": {"home_turtle": {"name": "Milo", "day": 50, "met": true, "where": "", "seen": []},
 		"kelp_otter": {"name": "Pip", "day": 70, "met": true, "where": "", "seen": []}}})
 
-	_expect(not people.ocean_day(), "not before a year has gone by")
-	clock.day = 121
+	_expect(people.party_day() == 61, "a new game: when the hand is back at the star, day 61 (%d)" % people.party_day())
+	var tom: Resource = load("res://data/people/tom.tres")
+	var party: Node = world.get_node("OceanDayParty")
+	var slips := {}
+	for day in [1, 10, 25, 50, 57, 60]:
+		clock.day = day
+		party.put_up()
+		var next := func() -> Resource:
+			var said: Resource = people._aside(tom)
+			return said if said else people._aside(tom, true)
+		var hint: Resource = next.call()
+		while hint and not String(hint.id).begins_with("party"):
+			people._told(tom, hint)
+			hint = next.call()
+		if hint:
+			people._told(tom, hint)
+		slips[day] = [String(hint.id) if hint else "", party.step]
+	_expect(slips[1] == ["", 0], "at the start nobody says a word, and nothing's up")
+	_expect(slips[10][0] == "" or slips[10][0] == "party_oil", "spring: at most Tom's lamp oil (%s)" % slips[10][0])
+	_expect(slips[25][0] == "party_star" and slips[25][1] == 0, "summer: ask Tom about the star and he changes the subject (%s)" % [slips[25]])
+	_expect(slips[50][0] == "party_shed" and slips[50][1] == 0, "winter: nothing behind the lighthouse (%s)" % [slips[50]])
+	_expect(slips[57] == ["party_rope", 4] and slips[60][1] == 7, "the last week: something new up every day (%s, %s)" % [slips[57], slips[60]])
+	var all_text := ""
+	for person: Resource in people.all():
+		for topic: Resource in person.topics:
+			if String(topic.id).begins_with("party") or String(topic.id).begins_with("far_"):
+				all_text += " ".join(topic.lines) + " "
+	for giveaway in ["Ocean Day", "Kelp Forest", "Mangrove", "Reef", "Deep Sea", "Polar", "six islands", "badge"]:
+		_expect(not all_text.contains(giveaway), "nobody gives it away: '%s'" % giveaway)
+	_expect(not people.ocean_day(), "not before the hand is at the star")
+	clock.day = 63
 	player.global_position = load("res://data/regions/kelp_forest.tres").center
 	await process_frame
 	_expect(not people.ocean_day(), "on another island: Ocean Day waits for the ranger")
 	player.global_position = Vector2(0, 40)
 	await process_frame
-	_expect(people.ocean_day() and fleet.has_flag(&"ocean_day"), "a year on, back on the Starting Island: Ocean Day")
+	_expect(people.ocean_day() and fleet.has_flag(&"ocean_day"), "back on the Starting Island: Ocean Day")
+	_expect(party.step == 8, "everything is up")
+	var story: Node = world.get_node("StoryScreen")
+	_expect(story.is_open() and story.scene.id == &"ocean_day", "its story scene plays")
+	story.skip()
 	await process_frame
 	var guests: Array = get_nodes_in_group("visitors")
-	_expect(guests.size() == 2, "one friend from each other island the ranger has met (Kelp Forest, Mangrove Coast): %d" % guests.size())
+	_expect(guests.size() == 3, "everyone the ranger has met from the other islands (Finn, Ines, Rosa): %d" % guests.size())
 	_expect(guests.all(func(g: Node) -> bool: return g.data.topics[0].lines[0] == people.all().filter(func(p: Resource) -> bool:
 		return p.id == g.data.id)[0].year_line.replace("{island}", "Starting Island")), "the guests say their one-year lines")
 	_expect(rescues.done[&"home_turtle"].where == "home_island" and rescues.done[&"kelp_otter"].where == "kelp_forest",
 		"every rescue is out at once (at home, or here)")
+	_expect(fleet.has_flag(&"boat_lantern"), "a lantern for the rowboat")
 	_expect(profile.look["badge"] == 1 and profile.pick("badge") != null, "the ranger wears the Ocean Day badge")
 	var maya: Resource = load("res://data/people/maya.tres")
 	var said := " ".join(people.talk(maya).map(func(l: Dictionary) -> String: return l.text))
@@ -57,6 +94,28 @@ func _initialize() -> void:
 	_expect(people.is_ocean_day(), "saved: still Ocean Day after loading")
 	clock.day += 1
 	_expect(not people.is_ocean_day(), "the next day it's over")
+	party.put_up()
+	_expect(party.step == 0 and people.days_to_party() > 1000, "and it's all been taken down")
+
+	# --- The lantern hangs on the rowboat they sail, lit after dark ---
+	var boat: Node2D = world.get_node("Boat")
+	player.global_position = boat.global_position + Vector2(0, -20)
+	boat._board()
+	clock.time_of_day = 0.9
+	await process_frame
+	await process_frame
+	_expect(boat.get_node("Look/Lantern").visible and boat._lantern_light.enabled, "at night the rowboat's lantern is lit")
+	clock.time_of_day = 0.5
+	await process_frame
+	await process_frame
+	_expect(not boat._lantern_light.enabled, "by day it's out")
+
+	# --- A save already past its first year (even one that had the old, smaller party) ---
+	fleet.restore({})
+	fleet.mark(&"ocean_day")
+	clock.day = 103
+	people.restore({"met": ["maya", "tom"]})
+	_expect(people.party_day() == 121 and people.days_to_party() == 18, "day 103 in an older save: the next time round, day 121 (%d)" % people.party_day())
 
 	if _failed:
 		quit(1)

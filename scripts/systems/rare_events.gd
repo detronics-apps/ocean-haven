@@ -136,6 +136,8 @@ func _on_new_day(day: int) -> void:
 			_coming.erase(event.id)  # (warned before the island's timer started: called off)
 		elif _coming.has(event.id):
 			pass
+		elif event.region == People.OCEAN_DAY_ISLAND and People.days_to_party() <= event.warning_days_max + 1:
+			pass  # (not while they're hanging up the lanterns)
 		elif _first_on.has(event.region) \
 				and Regions.is_discovered(DataFiles.res("res://data/regions/%s.tres" % event.region)) \
 				and (event.needs_building == &"" or IslandHealth.built(get_tree(), event.needs_building)):

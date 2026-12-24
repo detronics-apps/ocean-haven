@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/story_data.gd" id="1_s"]
+[ext_resource type="Script" path="res://scripts/systems/story_page.gd" id="2_p"]
+
+[sub_resource type="Resource" id="Page_0"]
+script = ExtResource("2_p")
+picture = &"party_dusk"
+text = "They'd all been keeping the same secret. Some of them had kept it quite badly."
+sound = &"open"
+
+[sub_resource type="Resource" id="Page_1"]
+script = ExtResource("2_p")
+picture = &"party_lanterns"
+text = "That evening they lit the lanterns.
+
+Every one was a bottle you'd picked out of the sea."
+
+[sub_resource type="Resource" id="Page_2"]
+script = ExtResource("2_p")
+picture = &"party_table"
+text = "Tom stood up to make a speech.
+
+\"Well,\" he said, and then he remembered the kettle."
+
+[sub_resource type="Resource" id="Page_3"]
+script = ExtResource("2_p")
+picture = &"party_boat"
+text = "The last lantern was for your boat.
+
+\"So I can see it's you,\" Tom said, \"coming home.\""
+
+[resource]
+script = ExtResource("1_s")
+id = &"ocean_day"
+title = "Ocean Day"
+pages = Array[ExtResource("2_p")]([SubResource("Page_0"), SubResource("Page_1"), SubResource("Page_2"), SubResource("Page_3")])

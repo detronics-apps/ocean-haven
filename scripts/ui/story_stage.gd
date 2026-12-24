@@ -387,6 +387,126 @@ func _turtle_freed() -> void:
 		wake.modulate.a = clampf(swim, 0.0, 0.7))
 
 
+## Ocean Day: friends coming ashore at dusk, by the string of flags.
+func _party_dusk() -> void:
+	_backdrop("beach")
+	_tint.color = Color(0.94, 0.72, 0.70)
+	_glints(14, Color(1.0, 0.85, 0.7, 0.6))
+	_lamp(Vector2(378, 138)).modulate.a = 0.6
+	_party(false)
+	var friends := _friends()
+	var coming: Array[Avatar] = []
+	for i in friends.size():
+		var one := _person(friends[i], Vector2(-30, 0), 1.7)
+		coming.append(one)
+	_moves.append(func(t: float, _d: float) -> void:
+		for i in coming.size():  # (one after the other, up from the boats)
+			var walk := clampf((t - i * 0.7) / 3.4, 0.0, 1.0)
+			var to := Vector2(150 + (i % 5) * 42, 218 + (i / 5) * 38 + (i % 2) * 6)
+			coming[i].position = Vector2(110, 262).lerp(to, walk) - Vector2(0, absf(sin(t * 9.0 + i)) * 3.0 if walk > 0.0 and walk < 1.0 else 0.0)
+			coming[i].visible = walk > 0.0
+			coming[i].set_view(Avatar.View.SIDE if walk < 1.0 else Avatar.View.FRONT))
+
+
+## The lanterns are lit: everyone looks up.
+func _party_lanterns() -> void:
+	_backdrop("beach")
+	_tint.color = Color(0.40, 0.44, 0.72)
+	_glints(16, Color(0.8, 0.88, 1.0, 0.5))
+	_lamp(Vector2(378, 138))
+	var string := _party(true)
+	_stand_about(string, false)
+
+
+## Tom on his feet, everyone waiting for the speech.
+func _party_table() -> void:
+	_backdrop("beach")
+	_tint.color = Color(0.40, 0.44, 0.72)
+	_glints(16, Color(0.8, 0.88, 1.0, 0.5))
+	_lamp(Vector2(378, 138))
+	var string := _party(true)
+	_stand_about(string, true)
+
+
+## The last lantern, on the bow of the ranger's boat.
+func _party_boat() -> void:
+	_backdrop("arrival")
+	_tint.color = Color(0.34, 0.40, 0.70)
+	_glints(20, Color(0.85, 0.9, 1.0, 0.5))
+	_lamp(Vector2(138, 42))
+	var boat := _rowboat()
+	boat.position = Vector2(300, 206)
+	boat.scale.x = -1.0
+	var lantern := _sprite("res://assets/environment/ocean_day/boat_lantern.png", Vector2(26, -18), 1.0, boat)
+	var glow := _light(Vector2(274, 190), 150.0, Color(1.0, 0.82, 0.48), 0.0)
+	var tom := _person(DataFiles.res("res://data/people/tom.tres"), Vector2(232, 122), 2.0)
+	_person(DataFiles.res("res://data/people/maya.tres"), Vector2(276, 116), 2.0)
+	_moves.append(func(t: float, _d: float) -> void:
+		boat.position.y = 206.0 + sin(t * 1.8) * 1.5
+		var lit := smoothstep(0.0, 1.0, clampf((t - 1.2) / 1.0, 0.0, 1.0))
+		lantern.modulate = Color(0.6, 0.6, 0.7).lerp(Color.WHITE, lit)
+		glow.energy = lit * (1.15 + 0.06 * sin(t * 7.0))
+		tom.position.y = 122.0 - (2.0 if fmod(t, 3.0) < 0.2 else 0.0))
+
+
+## The string of flags and lanterns across the beach; returns its lights.
+func _party(lit: bool) -> Array[PointLight2D]:
+	const PARTY := "res://assets/environment/ocean_day/%s.png"
+	var lights: Array[PointLight2D] = []
+	for part: String in ["poles", "flags", "jars_lit" if lit else "jars"]:
+		_sprite(PARTY % part, Vector2(225, 164), 0.62)
+	if lit:
+		for x in [140, 225, 310]:
+			lights.append(_light(Vector2(x, 156), 100.0, Color(1.0, 0.82, 0.5), 0.9))
+	return lights
+
+
+## Maya and Tom at the table under the lanterns, the ranger and their friends round it.
+func _stand_about(lights: Array[PointLight2D], speech: bool) -> void:
+	var maya := _person(DataFiles.res("res://data/people/maya.tres"), Vector2(248, 214), 1.8)
+	var tom := _person(DataFiles.res("res://data/people/tom.tres"), Vector2(198, 214), 1.8)
+	maya.z_index = 1
+	tom.z_index = 1
+	var table := _sprite("res://assets/environment/ocean_day/table_laid.png", Vector2(225, 228), 0.75)
+	table.z_index = 2
+	var all: Array[Avatar] = []
+	var friends := _friends()
+	for i in friends.size():
+		var place: Vector2 = [Vector2(134, 222), Vector2(316, 222), Vector2(134, 258), Vector2(316, 262), Vector2(102, 226), Vector2(346, 232),
+			Vector2(420, 240), Vector2(346, 270), Vector2(104, 256), Vector2(420, 274)][i % 10]
+		var one := _person(friends[i], place, 1.7)
+		all.append(one)
+	var ranger := Avatar.new()  # (as the player made them, from behind)
+	ranger.scale = Vector2.ONE * 1.8
+	ranger.position = Vector2(225, 276)
+	ranger.z_index = 6
+	_root.add_child(ranger)
+	ranger.set_view(Avatar.View.BACK)
+	_moves.append(func(t: float, _d: float) -> void:
+		for i in lights.size():
+			lights[i].energy = clampf((t - 0.4 - i * 0.7) / 0.5, 0.0, 1.0) * (0.95 + 0.05 * sin(t * 6.0 + i)) if not speech else 0.95 + 0.05 * sin(t * 6.0 + i)
+		if speech:
+			tom.position.y = lerpf(222.0, 212.0, clampf((t - 0.6) / 0.4, 0.0, 1.0)) if t < 4.2 else lerpf(212.0, 222.0, clampf((t - 4.2) / 0.4, 0.0, 1.0))
+		for i in all.size():
+			all[i].position.y += (sin(t * 5.0 + i * 1.7) - sin((t - 0.016) * 5.0 + i * 1.7)) * (1.5 if not speech else 0.4))
+
+
+## Everyone the ranger has met from the other islands (all of them, read again in the Journal).
+func _friends() -> Array:
+	return People.all().filter(func(p: PersonData) -> bool:
+		return p.region != People.OCEAN_DAY_ISLAND and People.has_met(p))
+
+
+func _person(who: PersonData, at: Vector2, scale: float) -> Avatar:
+	var one := Avatar.new()
+	one.person = who
+	one.position = at
+	one.scale = Vector2.ONE * scale
+	one.z_index = 4
+	_root.add_child(one)
+	return one
+
+
 # --- Props ---
 
 ## A line of handwriting: `text` leaning a little, starting at `at`.

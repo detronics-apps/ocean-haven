@@ -74,7 +74,7 @@ func _initialize() -> void:
 	_expect(picture != null and picture.texture == start and island_view.find_child("Now", true, false) != null,
 		"tap the Starting Island: its start picture")
 	_expect(picture.ranger_at.is_equal_approx(home.arrival - home.start_frame.position)
-		and island_view.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.contains("(day 1)")),
+		and island_view.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text.contains("in late winter")),
 		"with the ranger where they landed, and the day they first got there (%s)" % picture.ranger_at)
 	await process_frame
 	var fit: float = picture.scale_now()

@@ -195,6 +195,8 @@ func _story_card() -> Control:
 		scenes.append(StringName("chapter_%s" % region_id))
 	if People.has_heard(&"hook_tag"):
 		scenes.append(&"bram_net")
+	if Fleet.has_flag(People.PARTY_DONE):
+		scenes.append(&"ocean_day")
 	for id in scenes:
 		if not StoryScreen.has(id):
 			continue
@@ -268,8 +270,8 @@ func _rescues() -> Control:
 	for id in Rescues.done:
 		var rescue := Rescues.rescue(id)
 		if rescue:
-			lines.append("Released: %s, %s, on day %d, %s" % [Rescues.done[id].get("name", ""), rescue.species.display_name.to_lower(),
-				int(Rescues.done[id].get("day", 0)), Rescues.shape_text(float(Rescues.done[id].get("shape", 0.7)))])
+			lines.append("Released: %s, %s, %s, %s" % [Rescues.done[id].get("name", ""), rescue.species.display_name.to_lower(),
+				GameClock.when_text(int(Rescues.done[id].get("day", 1))), Rescues.shape_text(float(Rescues.done[id].get("shape", 0.7)))])
 			var seen: Array = Rescues.done[id].get("seen", [])
 			if not seen.is_empty():
 				lines.append("  Seen since near: %s" % ", ".join(seen.map(func(r: String) -> String:
@@ -285,6 +287,7 @@ func _rescues() -> Control:
 func _funding_card() -> Control:
 	var lines: Array[String] = ["Ways to earn funding",
 		"- Visitors: build viewing areas and visitor centres. Each morning visitors leave donations there (collect the coin). A healthier island brings more.",
+		"- Mail boat: every morning it brings a quarter of what visitors left on your other islands. The rest waits there for you.",
 		"- Recycling: bring the litter you pick up to a recycling centre.",
 		"- Photos: a species' first photo pays 50, and 20 a day after that.",
 		"- Saplings: give spare ones to coastal replanting at a research station, 5 each.",

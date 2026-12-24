@@ -135,6 +135,9 @@ static var _digs := {}
 ## What normally blocks it (switched off while crawling over land to nest).
 var _land_mask: int
 var _lay_left := 0.0
+## Coming ashore to nest: where, and by which building (INF = she isn't).
+var _lays_at := Vector2.INF
+var _lays_in: Building
 ## What to do on reaching the end of a crawl.
 var _crawl_then: Callable
 
@@ -442,7 +445,8 @@ func _physics_process(delta: float) -> void:
 	_keep_in_habitat(delta)
 	_react_to_ranger(delta)
 	_avoid_busy_boats()
-	_maybe_nest()
+	if _layer_left == 0.25:  # (a few times a second)
+		_maybe_nest()
 	_maybe_guide()
 	_maybe_carry(delta)
 	if not young and (_tree_nesting(delta) or _ground_nesting(delta)):
@@ -1355,11 +1359,13 @@ func _face(motion: Vector2) -> void:
 		_sprite.flip_h = motion.x < 0.0
 
 
-## Days between its nests now: often in its nesting season, rarely (or never) outside it.
+## Days between its nests now: often in its nesting season, less outside it; more often either way
+## while the island has room for more.
 func nest_interval() -> int:
+	var in_season := data.nest_season == &"" or GameClock.season(GameClock.night()) == data.nest_season
 	if _island_needs_young():
-		return 1  # the island has room for more: she nests the next night, any time of year
-	if data.nest_season == &"" or GameClock.season() == data.nest_season:
+		return data.room_interval_days if in_season else data.off_season_room_interval_days
+	if in_season:
 		return data.nest_interval_days
 	return data.off_season_interval_days if data.off_season_interval_days > 0 else 1 << 30
 
@@ -1384,21 +1390,48 @@ func mature() -> bool:
 
 
 func _maybe_nest() -> void:
-	if young or tangled or injured or data.nest_building == &"" or not GameClock.is_night():
-		return
-	if GameClock.day - last_nest_day < nest_interval():
-		return
-	if not mature():
-		return
-	var site := _nest_site()
-	if not site:
-		return
-	last_nest_day = GameClock.day
-	home_area = site  # she belongs to the area where she nests
-	var beach_spot := site.global_position + Vector2(randf_range(-12.0, 12.0), randf_range(-8.0, 8.0))
-	# Swim to the water nearest the beach, then crawl up it to lay.
-	var shore := Terrain.nearest(get_tree(), beach_spot, ["water", ""])
-	_crawl_to(shore, false, func() -> void: _crawl_to(beach_spot, true, _lay))
+	if GameClock.is_night() and _due_to_nest():
+		_nest_at(_nest_site())
+		if home_area:
+			come_ashore(home_area)
+
+
+func _due_to_nest() -> bool:
+	return data.nest_building != &"" and not (young or tangled or injured or visiting or leaving) and visible \
+		and GameClock.night() - last_nest_day >= nest_interval() and mature() and _nest_site() != null
+
+
+## She belongs to the area where she nests.
+func _nest_at(site: Node2D) -> void:
+	last_nest_day = GameClock.night()
+	home_area = site
+
+
+## Swims to the water nearest the beach at `site`, then crawls up it to lay.
+func come_ashore(site: Building) -> void:
+	_lays_at = Nest.free_spot(site)
+	_lays_in = site
+	var shore := Terrain.nearest(get_tree(), _lays_at, ["water", ""])
+	_crawl_to(shore, false, func() -> void: _crawl_to(_lays_at, true, _lay))
+
+
+## The ranger slept: if she was on her way up the beach, or due, she nested in the night and is back
+## in the sea (a wild mother: gone).
+func night_passed() -> void:
+	if _lays_at == Vector2.INF and _due_to_nest():
+		_nest_at(_nest_site())
+		_lays_in = home_area
+		_lays_at = Nest.free_spot(home_area)
+	if _lays_at != Vector2.INF:
+		if is_instance_valid(_lays_in):
+			Journal.record_nest(data, _lays_at)
+			Nest.lay(data, _lays_in, _lays_at, self, float(GameClock.day))
+		_lays_at = Vector2.INF
+		if not visiting:
+			global_position = Terrain.nearest(get_tree(), global_position, ["water", ""])
+			_settle_in_water()
+	if visiting and name.begins_with("WildMother"):
+		queue_free()
 
 
 ## Chased by the ranger nearer another building of its kind than its own: it moves in there,
@@ -1503,15 +1536,10 @@ func _lay() -> void:
 
 
 func _finish_laying() -> void:
-	var nest: Node2D = DataFiles.res(NEST_SCENE).instantiate()
-	nest.set("species", data)
-	nest.set("area", home_area)
-	nest.set("mother", self)
-	nest.set("laid_at", GameClock.now())
-	nest.position = position
-	var world := get_parent()
-	world.add_child(nest)
-	world.move_child(nest, get_index())  # under the turtle
+	var nest := Nest.lay(data, _lays_in if is_instance_valid(_lays_in) else null, position, self, GameClock.now())
+	get_parent().move_child(nest, get_index())  # under the turtle
+	_lays_at = Vector2.INF
+	leaving = visiting  # (a wild mother swims off again)
 	crawl_to_sea()
 
 

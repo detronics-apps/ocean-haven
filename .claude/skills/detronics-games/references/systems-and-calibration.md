@@ -7,9 +7,9 @@ In BlueHaven most balance rework came from numbers chosen per feature instead of
 - One game day = N real minutes (BlueHaven: 10). Write it down; every duration derives from it.
 - Never show clock times ("back at 14:00"); say real time ("back in 2 minutes") or days.
 - Missions and timers use real elapsed time, not "until midnight".
-- A full playthrough target in game days (BlueHaven: 60-90) and so in hours.
-- Seasons, if any, must be short enough to be seen (BlueHaven: a 3-day ice season; a 120-day
-  year that most players never finish, so nothing important may wait a year).
+- A full playthrough target in game days (BlueHaven: about 60) and so in hours.
+- Seasons, if any, must be short enough to be seen (BlueHaven: a 3-day ice season; a year
+  of 120 days that nobody finished became 60 days, as long as the game, with its party at the end).
 
 ## 2. Feedback speed (the owner's rule)
 Every change the player makes must show its effect quickly enough to connect cause and effect,

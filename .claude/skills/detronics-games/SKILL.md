@@ -62,7 +62,7 @@ One conversation, driven by the question list in phase-1-vision.md. Output: `doc
 from the template, approved by the owner. It fixes, up front, what BlueHaven only found out
 late:
 - who it's for (BlueHaven: playable by a 7-year-old, depth for adults through choices);
-- **how long it is** (BlueHaven: most players finish in 60-90 game days, ~10-12 hours) and
+- **how long it is** (BlueHaven: most players finish in about 60 game days, ~10 hours) and
   that **it has an end** (an ending scene, credits, a prize), after which play may go on;
 - the story (people who ask questions, never hand out answers), the areas and what each one
   teaches, the core loop;

@@ -34,7 +34,7 @@ lines = PackedStringArray("Careful. Somebody's caught out there. Go gently, hard
 script = ExtResource("2_t")
 id = &"spawning"
 when = PackedStringArray("soon:coral_spawning")
-lines = PackedStringArray("Soon, soon. On a few nights early in summer, after dark, the whole reef spawns at once. Be out on the water. Don't talk. Just look.")
+lines = PackedStringArray("Soon, soon. On a few nights in the middle of summer, after dark, the whole reef spawns at once. Be out on the water. Don't talk. Just look.")
 
 [sub_resource type="Resource" id="Topic_4"]
 script = ExtResource("2_t")
@@ -85,6 +85,32 @@ lines = PackedStringArray("My first summer here I saw the coral spawn. Pink clou
 outcome_when = PackedStringArray("flag:seen_coral_spawning")
 outcome = "They saw it, {name}! All my divers, in the dark, with the pink going up all round them. One of them cried. So did I, a little."
 
+[sub_resource type="Resource" id="Aside_party_song"]
+script = ExtResource("2_t")
+id = &"party_song"
+when = PackedStringArray("to_party<=44", "to_party>=8")
+lines = PackedStringArray("Shh. I'm learning a song. It's not for you.", "It might be for you. Shh.")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_far_whales"]
+script = ExtResource("2_t")
+id = &"far_whales"
+when = PackedStringArray("!found:deep_sea")
+lines = PackedStringArray("A whale came past last night, going to the cold side. They never stay.", "I'd love to know what's so good over there.")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_party_home"]
+script = ExtResource("2_t")
+id = &"party_home"
+when = PackedStringArray("to_party<=4")
+lines = PackedStringArray("Feel that current? It's going your way. Home, I mean, to Tom's beach.", "Go with it. Shh, that's all.")
+once = true
+aside = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"leilani"
@@ -104,7 +130,7 @@ hair_colour = Color(0.15, 0.1, 0.08, 1)
 shirt = Color(0.2, 0.65, 0.7, 1)
 trousers = Color(0.95, 0.9, 0.8, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_trees"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_trees"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Aside_party_song"), SubResource("Aside_far_whales"), SubResource("Aside_party_home")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1")])
 want = SubResource("Want")
 visit_line = "I've had my head under the water all morning, {name}. {host} keeps having to pull me out. The {island} is beautiful."

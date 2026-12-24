@@ -330,7 +330,7 @@ func show_island(region: RegionData) -> void:
 	page.add_child(header)
 	var title := Label.new()
 	var day := Journal.arrived_day(region)
-	title.text = "%s, when you first arrived%s" % [region.display_name, " (day %d)" % day if day > 0 else ""]
+	title.text = "%s, when you first arrived%s" % [region.display_name, ", " + GameClock.when_text(day) if day > 0 else ""]
 	title.add_theme_font_size_override("font_size", 24)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -378,7 +378,7 @@ func show_island(region: RegionData) -> void:
 			picture.texture = texture
 			picture.show_ranger(not now)
 			now_button.text = "Then" if now else "Now"
-			title.text = "%s now (day %d)" % [region.display_name, Journal.now_day(region)] if now else then_title
+			title.text = "%s now, %s" % [region.display_name, GameClock.when_text(Journal.now_day(region))] if now else then_title
 			retake.visible = now
 			picture.queue_redraw()
 		now_button.pressed.connect(func() -> void:

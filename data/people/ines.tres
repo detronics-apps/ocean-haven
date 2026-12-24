@@ -90,6 +90,32 @@ lines = PackedStringArray("Everything I buy for this kitchen comes wrapped in pl
 outcome_when = PackedStringArray("stopped:six_pack_rings")
 outcome = "My bin's half empty, {name}. I keep lifting the lid to look at it."
 
+[sub_resource type="Resource" id="Aside_party_cakes"]
+script = ExtResource("2_t")
+id = &"party_cakes"
+when = PackedStringArray("to_party<=44", "to_party>=8")
+lines = PackedStringArray("Forty fish cakes. No, fifty, people always say they're not hungry.", "That's nothing. That's a shopping list. You never saw it.")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_far_light"]
+script = ExtResource("2_t")
+id = &"far_light"
+when = PackedStringArray("!found:deep_sea")
+lines = PackedStringArray("Some nights there's a light, far out on the cold side. Round it goes, nice and slow.", "Nobody lives out there, though. I've asked.")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_party_home"]
+script = ExtResource("2_t")
+id = &"party_home"
+when = PackedStringArray("to_party<=4")
+lines = PackedStringArray("Tom's sent word for you. One word, he's not a talker. It says: home.", "Take a bun for the boat.")
+once = true
+aside = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"ines"
@@ -109,7 +135,7 @@ hair_colour = Color(0.55, 0.55, 0.55, 1)
 shirt = Color(0.75, 0.3, 0.3, 1)
 trousers = Color(0.3, 0.3, 0.38, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Aside_party_cakes"), SubResource("Aside_far_light"), SubResource("Aside_party_home")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
 visit_line = "I came to see what they eat on the {island}, {name}. {host}'s given me three recipes, and I've corrected two of them."

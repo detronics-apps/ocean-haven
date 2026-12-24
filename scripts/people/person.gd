@@ -92,6 +92,8 @@ func _settle() -> void:
 				break
 	if _place:
 		_place.visible = at == data.spot
+	if data.role != People.VISITOR and People.party_place(data) != Vector2.INF:
+		at = People.party_place(data)
 	global_position = _free_spot(at)
 
 

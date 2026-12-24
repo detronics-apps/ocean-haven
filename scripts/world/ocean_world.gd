@@ -34,6 +34,9 @@ func _ready() -> void:
 	var sleep := IslandSleep.new()  # (islands the ranger isn't on stop their per-frame work)
 	sleep.name = "IslandSleep"
 	add_child(sleep)
+	add_child(MailBoat.new())
+	add_child(OceanDayParty.new())
+	add_child(NestingNights.new())  # (the turtles' nights: wild mothers, and nights slept through)
 	var tint := Timer.new()
 	tint.wait_time = tint_interval
 	tint.autostart = true

@@ -398,6 +398,9 @@ func load_from(world: Node, path: String) -> bool:
 		DirAccess.rename_absolute(path, path + ".bad")
 		return false
 
+	# (the day first: People works out when Ocean Day is from it)
+	GameClock.day = int(state.get("day", 1))
+	GameClock.time_of_day = float(state.get("time_of_day", 0.3))
 	RangerProfile.restore(state.get("avatar", {}), state.get("avatar_created", false), str(state.get("ranger_name", "")))
 	Regions.restore(state.get("discovered_regions", []))
 	Fleet.restore(state.get("fleet", {}))
@@ -406,8 +409,6 @@ func load_from(world: Node, path: String) -> bool:
 	People.restore(state.get("people", {}))
 	Activities.restore(state.get("activities", {}))
 	Rescues.restore(state.get("rescues", {}))
-	GameClock.day = int(state.get("day", 1))
-	GameClock.time_of_day = float(state.get("time_of_day", 0.3))
 	_tile_edits = state.get("tile_edits", {})
 	for ground_path: String in _tile_edits:  # before buildings, so decks sit on the right tiles
 		var ground := world.get_node_or_null(ground_path) as TileMapLayer

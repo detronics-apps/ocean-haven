@@ -104,6 +104,32 @@ when = PackedStringArray("flag:mangrove_flowing", "water_right")
 once = true
 lines = PackedStringArray("Rosa came by this morning. She says we were both a bit right. I said we were both a bit wrong.", "That's the longest we've ever agreed about anything. She even stayed for tea.")
 
+[sub_resource type="Resource" id="Aside_party_cloth"]
+script = ExtResource("2_t")
+id = &"party_cloth"
+when = PackedStringArray("to_party<=44", "to_party>=8")
+lines = PackedStringArray("Don't look under the cloth. All right, it's a boat. It's a very small one.", "It isn't for anybody. It might even be on time.")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_far_crunch"]
+script = ExtResource("2_t")
+id = &"far_crunch"
+when = PackedStringArray("!found:tropical_reef")
+lines = PackedStringArray("On a still night there's a crunching, out on the warm side. All night long.", "I've asked everybody. It isn't anyone we know.")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_party_home"]
+script = ExtResource("2_t")
+id = &"party_home"
+when = PackedStringArray("to_party<=4")
+lines = PackedStringArray("If I had a boat that was finished, I'd be on my way to your Starting Island about now.", "No hurry. Well. A bit of hurry.")
+once = true
+aside = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"samuel"
@@ -123,7 +149,7 @@ hair_colour = Color(0.7, 0.7, 0.7, 1)
 shirt = Color(0.45, 0.55, 0.35, 1)
 trousers = Color(0.35, 0.28, 0.2, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Gates_1"), SubResource("Gates_0"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_pools"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Gates_1"), SubResource("Gates_0"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_pools"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Aside_party_cloth"), SubResource("Aside_far_crunch"), SubResource("Aside_party_home")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
 visit_line = "They let me look at the boats here on the {island}, {name}. {host} even let me mend one. I may have mended two."

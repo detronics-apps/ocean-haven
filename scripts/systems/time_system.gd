@@ -4,6 +4,8 @@ extends Node
 signal new_day(day: int)
 ## The ranger slept through the night (HUD fades and says good morning).
 signal slept
+## Night falls (BEDTIME_HOUR).
+signal dusk
 
 ## Sleeping is allowed from this hour until WAKE_HOUR.
 const BEDTIME_HOUR := 19.0
@@ -11,9 +13,13 @@ const WAKE_HOUR := 6.0
 
 ## Real seconds per in-game day (tunable).
 const DAY_LENGTH := 600.0
-## A year is four seasons of SEASON_DAYS (120 days), Spring first.
-const SEASON_DAYS := 30
-const YEAR_DAYS := 120
+## A year is four seasons of SEASON_DAYS: 60 days, about as long as the whole story takes (the
+## owner: a 10-hour game). The ranger lands in late winter, so spring starts on day WINTER_LEFT + 1,
+## and a year is up when the season clock's hand is back where it began (day 61). Players never see
+## a day or year number: only the clock (SeasonClock) and words ("a summer morning").
+const SEASON_DAYS := 15
+const YEAR_DAYS := 60
+const WINTER_LEFT := 3
 const SEASONS: Array[StringName] = [&"spring", &"summer", &"autumn", &"winter"]
 
 var day := 1
@@ -26,7 +32,10 @@ func _process(delta: float) -> void:
 
 
 func advance(seconds: float) -> void:
+	var before := time_of_day
 	time_of_day += seconds / DAY_LENGTH
+	if before < BEDTIME_HOUR / 24.0 and time_of_day >= BEDTIME_HOUR / 24.0:
+		dusk.emit()
 	while time_of_day >= 1.0:
 		time_of_day -= 1.0
 		day += 1
@@ -43,6 +52,11 @@ func is_night() -> bool:
 	return hour >= BEDTIME_HOUR or hour < WAKE_HOUR
 
 
+## Which night it is: the day it began on (after midnight, and on waking, still last night's).
+func night() -> int:
+	return day if time_of_day * 24.0 > WAKE_HOUR + 0.01 else day - 1
+
+
 ## Skips to the next morning (Minecraft-style).
 func sleep_until_morning() -> void:
 	var wake := WAKE_HOUR / 24.0
@@ -53,33 +67,52 @@ func sleep_until_morning() -> void:
 	slept.emit()
 
 
-## Year 1, 2, ... (day 1-120 is year 1).
+## Year 1, 2, ... since the ranger landed (days 1-60 are year 1).
 func year(on_day := -1) -> int:
 	return (_day_or(on_day) - 1) / YEAR_DAYS + 1
 
 
+## How far round the season clock's hand is: 0 (the top: the day the ranger landed) to 1.
+func year_turn() -> float:
+	return fposmod(now() - 1.0, float(YEAR_DAYS)) / YEAR_DAYS
+
+
 ## "spring", "summer", "autumn" or "winter".
 func season(on_day := -1) -> StringName:
-	return SEASONS[((_day_or(on_day) - 1) % YEAR_DAYS) / SEASON_DAYS]
+	return SEASONS[_since_spring(on_day) / SEASON_DAYS]
 
 
-## Day 1-30 of the season.
+## Day 1-15 of the season.
 func day_of_season(on_day := -1) -> int:
-	return (_day_or(on_day) - 1) % SEASON_DAYS + 1
+	return _since_spring(on_day) % SEASON_DAYS + 1
+
+
+func _since_spring(on_day: int) -> int:
+	return posmod(_day_or(on_day) - 1 - WINTER_LEFT, YEAR_DAYS)
 
 
 ## The first day `season_name` starts after time `time` (a GameClock.now()), e.g. the next
 ## spring after a turtle hatched.
 func next_season_start(season_name: StringName, time: float) -> int:
-	var start := (int(floorf(time - 1.0)) / YEAR_DAYS) * YEAR_DAYS + 1 + SEASONS.find(season_name) * SEASON_DAYS
+	var start := WINTER_LEFT + 1 + SEASONS.find(season_name) * SEASON_DAYS - YEAR_DAYS
 	while start <= time:
 		start += YEAR_DAYS
 	return start
 
 
-## "Day 42 · Summer, year 1" for the HUD.
-func calendar() -> String:
-	return "Day %d · %s, year %d" % [day, String(season()).capitalize(), year()]
+## When game day `on_day` was, in words: "in late winter" (the first days), "in your first spring".
+func when_text(on_day: int) -> String:
+	var turn := floori(float(on_day - 1 - WINTER_LEFT) / YEAR_DAYS)
+	if turn < 0:
+		return "in late winter"
+	return "in your %s %s" % [["first", "second", "third", "fourth", "fifth"][turn] if turn < 5 else "%dth" % (turn + 1), season(on_day)]
+
+
+## What the ranger wakes up to: "A summer morning", "A late winter morning" (never a number).
+func morning_text() -> String:
+	var into := day_of_season()
+	var part := "An early " if into <= 4 else "A late " if into > SEASON_DAYS - 4 else "A "
+	return part + "%s morning" % season()
 
 
 func _day_or(on_day: int) -> int:

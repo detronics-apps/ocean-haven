@@ -50,6 +50,28 @@ static func brightness(time: float) -> float:
 	return clampf(maxf((time - DUSK) / FADE, (DAWN - time) / FADE), 0.0, 1.0)
 
 
+## A plain round glow reaching `reach` pixels (lanterns: OceanDayParty, the ranger's rowboat).
+static func glow(reach: float) -> PointLight2D:
+	var fade := Gradient.new()
+	fade.set_color(0, Color.WHITE)
+	fade.set_color(1, Color(1, 1, 1, 0))
+	fade.add_point(0.4, Color(1, 1, 1, 0.35))
+	var round := GradientTexture2D.new()
+	round.gradient = fade
+	round.fill = GradientTexture2D.FILL_RADIAL
+	round.fill_from = Vector2(0.5, 0.5)
+	round.fill_to = Vector2(1.0, 0.5)
+	round.width = 64
+	round.height = 64
+	var light := PointLight2D.new()
+	light.texture = round
+	light.texture_scale = reach / 32.0
+	light.color = COLOUR
+	light.range_z_min = -100
+	light.range_z_max = 100
+	return light
+
+
 ## The light's shape, made once: a round glow, and two soft beams opposite each other.
 static func picture() -> Texture2D:
 	if _picture:

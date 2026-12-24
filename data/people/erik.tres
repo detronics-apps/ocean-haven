@@ -84,6 +84,23 @@ lines = PackedStringArray("This was my grandfather's log before it was mine. Eve
 outcome_when = PackedStringArray("flag:seen_terns_arriving")
 outcome = "The terns are back. I wrote it in Grandad's log, {name}. Then I went outside and said it out loud."
 
+[sub_resource type="Resource" id="Aside_party_page"]
+script = ExtResource("2_t")
+id = &"party_page"
+when = PackedStringArray("to_party<=44", "to_party>=8")
+lines = PackedStringArray("There's one page I've written early, for a day that hasn't come yet. I've never done that before.", "No, you can't read it.")
+once = true
+aside = true
+slip = true
+
+[sub_resource type="Resource" id="Aside_party_home"]
+script = ExtResource("2_t")
+id = &"party_home"
+when = PackedStringArray("to_party<=4")
+lines = PackedStringArray("Forecast: fair wind for the Starting Island, all week. I'd take it, {name}.", "I looked it up.")
+once = true
+aside = true
+
 [resource]
 script = ExtResource("1_p")
 scared_line = "Stay by me, {name}, there's a bear about. Thirty years, and they still make my pencil shake. It's the rubbish it's after. Clear that, and it'll leave."
@@ -106,7 +123,7 @@ trousers = Color(0.2, 0.25, 0.4, 1)
 hat = 2
 hat_colour = Color(0.6, 0.2, 0.2, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Aside_party_page"), SubResource("Aside_party_home")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2"), SubResource("Obs_3"), SubResource("Obs_storm")])
 want = SubResource("Want")
 visit_line = "Plus twenty-four, {name}. Plus! I've written it down twice. {host} says the {island}'s always like this."

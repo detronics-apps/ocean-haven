@@ -9,6 +9,8 @@ extends Node2D
 # ponytail: all species share one animal scene; give AnimalData a scene when one needs its own.
 const ANIMAL_SCENE := "res://scenes/animals/animal.tscn"
 
+## At most this many hatchlings racing for the open sea at once (all of them count, though).
+const MAX_RACING := 24
 ## The progress bar shows when the ranger is this close (standing in the protection area).
 const SHOW_RANGE := 72.0
 
@@ -137,18 +139,61 @@ func _draw_tracks() -> void:
 		i += 1
 
 
-func hatch() -> void:
+## A nest of `kind`'s by `site`, laid at `when` (GameClock.now()).
+static func lay(kind: AnimalData, site: Building, at: Vector2, by: Animal, when: float) -> Nest:
+	var nest: Nest = DataFiles.res(Animal.NEST_SCENE).instantiate()
+	nest.species = kind
+	nest.area = site
+	nest.mother = by
+	nest.laid_at = when
+	nest.position = at
+	var player: Node = (site if site else by).get_tree().get_first_node_in_group("player")
+	player.get_parent().add_child(nest)
+	player.get_parent().move_child(nest, player.get_index())
+	return nest
+
+
+## A bit of beach by `site` for one more nest: not on another nest, or under a building.
+static func free_spot(site: Building) -> Vector2:
+	var tree := site.get_tree()
+	var taken := tree.get_nodes_in_group("nests").filter(func(n: Node2D) -> bool:
+		return n.global_position.distance_to(site.global_position) < 120.0)
+	var others := tree.get_nodes_in_group("buildings").filter(func(b: Building) -> bool:
+		return b != site and b.global_position.distance_to(site.global_position) < 200.0)
+	var ground := Terrain.at(tree, site.global_position)
+	for i in 30:
+		var spot := site.global_position + Vector2.from_angle(randf() * TAU) * Vector2(12.0 + i * 1.6, 8.0 + i * 1.3) * sqrt(randf())
+		var cell := Terrain.cell_of(spot)
+		if Terrain.at(tree, spot) == ground \
+				and not taken.any(func(n: Node2D) -> bool: return n.global_position.distance_to(spot) < 13.0) \
+				and not others.any(func(b: Building) -> bool: return b.rect().has_point(cell)):
+			return spot
+	return site.global_position + Vector2(randf_range(-12.0, 12.0), randf_range(-8.0, 8.0))
+
+
+## Returns how many hatched.
+func hatch() -> int:
 	if is_queued_for_deletion():
-		return  # already hatched this frame
+		return 0  # already hatched this frame
 	var world := get_parent()
-	# `hatchlings` to `hatchlings_max` hatch (2-4 for turtles); those with room on the island
+	# 4-6 turtles hatch from a spring nest, 1-2 from any other; those with room on the island
 	# stay, the rest swim off into the open ocean, as most real hatchlings do. While there's room
 	# each grown turtle nests again once her last nest has hatched, so the island fills up over
 	# a few nights. A storm-hit nest's one hatchling is swept out too.
-	var count := 1 if storm_hit else randi_range(species.hatchlings, maxi(species.hatchlings_max, species.hatchlings))
+	var least := species.hatchlings
+	var most := species.hatchlings_max
+	if species.off_season_hatchlings > 0 and GameClock.season(floori(laid_at)) != species.nest_season:
+		least = species.off_season_hatchlings
+		most = species.off_season_hatchlings_max
+	var count := 1 if storm_hit else randi_range(least, maxi(most, least))
+	var racing := get_tree().get_nodes_in_group("animals").filter(func(a: Animal) -> bool: return a.leaving).size()
 	for i in count:
 		var stays := not storm_hit and (species.stay_per_nest <= 0 or i < species.stay_per_nest)
 		var home := _area_with_room() if stays else null
+		if not home:
+			racing += 1
+			if racing > MAX_RACING:
+				continue  # (gone before anyone saw them: a phone can only draw so many)
 		var baby: Node2D = DataFiles.res(ANIMAL_SCENE).instantiate()
 		baby.set("data", species)
 		baby.set("young", true)
@@ -160,6 +205,7 @@ func hatch() -> void:
 		baby.call("crawl_to_sea")
 	Journal.record_hatch(species, count, global_position)
 	queue_free()
+	return count
 
 
 ## How many more of `species` the nesting areas on `at`'s island can take.

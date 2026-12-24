@@ -36,6 +36,9 @@ extends Resource
 ## Said after whatever else they had to say, as soon as `when` holds, once (with `once`): things
 ## that shouldn't wait for a quiet moment (Tom and the woman with the lantern).
 @export var aside := false
+## An aside that can wait: said after any news, wish or tip, one a day each (what people let slip
+## about Ocean Day, and what they've heard of islands not found yet).
+@export var slip := false
 ## A story scene (data/story/) that plays when the talk ends (Bram's net).
 @export var scene: StringName
 ## Said at the end of every talk while `when` holds, after what they had to say (Bram's next step

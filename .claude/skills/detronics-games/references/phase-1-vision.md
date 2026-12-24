@@ -17,7 +17,7 @@ owner already said. Fill the plan as answers come in.
 
 ## 2. Length and ending (decide now, BlueHaven decided late)
 - How long is a full playthrough? In real hours and in game days. (BlueHaven: most players done
-  by game day 60-90, ~10-12 hours; a game year is 120 days, so most never see a second year.)
+  by about game day 60, ~10 hours; a game year is 60 days, so the year's party lands as they finish.)
 - It has an **end**: what's the final scene? (BlueHaven: a Global Ocean Observatory showing all
   six islands and the links the player made, each person's closing line, credits that roll
   like Star Wars, a downloadable poster as the prize.) After it, can play go on? (Yes.)

@@ -29,19 +29,19 @@ func _initialize() -> void:
 
 	# --- The coral spawns on a summer night ---
 	var spawning: Resource = load("res://data/seasons/coral_spawning.tres")
-	clock.day = 38  # summer, day 8
+	clock.day = 26  # summer, day 8
 	clock.time_of_day = 0.4
 	_expect(not spawning.is_on(), "not by day")
 	clock.time_of_day = 0.95
 	_expect(spawning.is_on() and spawning.days_until() == 0, "on a summer night, day 8")
-	clock.day = 33
+	clock.day = 21
 	_expect(spawning.days_until() == 5, "5 days ahead (%d)" % spawning.days_until())
 	var leilani: Resource = load("res://data/people/leilani.tres")
 	_expect(people.check("soon:coral_spawning", leilani), "'soon' within a week")
 	people.talk(leilani)  # (meeting her)
 	var texts: Array = people.talk(leilani).map(func(l: Dictionary) -> String: return l.text)
 	_expect(texts.any(func(t: String) -> bool: return t.contains("spawns at once")), "Leilani tells the ranger to watch (%s)" % [texts])
-	clock.day = 38
+	clock.day = 26
 	var reef: Resource = load("res://data/regions/tropical_reef.tres")
 	regions.discover(reef)
 	world.get_node("Player").global_position = reef.arrival
@@ -62,7 +62,7 @@ func _initialize() -> void:
 	var card: Node = screen.find_child("Seasons", true, false)
 	_expect(card != null, "the Journal lists the island's seasonal moments")
 	screen.close()
-	clock.day = 50
+	clock.day = 30
 	show.refresh()
 	_expect(show.event == null, "over after day 10")
 
