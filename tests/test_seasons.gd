@@ -28,18 +28,24 @@ func _initialize() -> void:
 		and clock.when_text(61) == "in your first winter" and clock.when_text(70) == "in your second spring", "a day in words")
 	clock.time_of_day = 0.0
 	clock.day = 1
-	_expect(clock.year_turn() == 0.0, "the clock's hand starts at the top")
+	_expect(clock.year_turn() == 0.0, "the year starts at the top")
 	clock.day = 31
-	_expect(is_equal_approx(clock.year_turn(), 0.5), "half a year on: straight down")
+	_expect(is_equal_approx(clock.year_turn(), 0.5), "half a year on: half way round")
 	clock.day = 61
 	_expect(clock.year_turn() == 0.0 and clock.year() == 2, "a full year: back at the top")
 	clock.time_of_day = 0.4
 	clock.day = 25
 	await process_frame
 	await process_frame
-	var shown := (world.get_node("HUD").get("_clock") as Label).text
-	_expect(shown.begins_with("Morning") and not shown.contains("25") and world.get_node("HUD/SeasonClock") != null,
-		"the HUD shows the time of day beside the season clock, no day number (%s)" % shown)
+	var hud: Node = world.get_node("HUD")
+	_expect((hud.get("_funding") as Label).text == str(root.get_node("Funding").balance) and hud.get_node("SeasonClock").visible
+		and not hud.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.is_visible_in_tree() and l.text.contains("25")),
+		"the HUD shows the funding beside a coin, and the clock: no day number")
+	# --- The clock's middle: the sun comes up on the left, is highest at midday, goes down on the right ---
+	var dial: GDScript = load("res://scripts/ui/season_clock.gd")
+	_expect(dial.in_sky(6.5).x < -10.0 and absf(dial.in_sky(12.25).x) < 1.0 and dial.in_sky(18.0).x > 10.0
+		and dial.in_sky(12.25).y < dial.in_sky(8.0).y and dial.in_sky(12.25).y < dial.in_sky(17.0).y, "the sun crosses the clock from left to right")
+	_expect(not dial.sun_up(22.0) and dial.in_sky(19.0).x < -10.0 and absf(dial.in_sky(0.25).x) < 1.0 and dial.in_sky(5.5).x > 10.0, "then the moon")
 	_expect(clock.morning_text() == "A summer morning", "waking up: %s" % clock.morning_text())
 
 	# --- Turtles nest most in spring ---

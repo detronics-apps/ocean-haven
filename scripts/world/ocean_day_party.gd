@@ -1,7 +1,7 @@
 class_name OceanDayParty
 extends Node2D
 ## What goes up on the Starting Island for Ocean Day (People.ocean_day): in the last week before
-## the season clock's hand is back at the star, one new thing a day near Maya and Tom, and nobody
+## the season clock's arrow is back at the top, one new thing a day near Maya and Tom, and nobody
 ## says what it's for. On the day everyone stands round it, and after dark the lanterns (bottles the
 ## ranger picked up) are lit. Pictures only: it never blocks the ranger or a building (it moves over
 ## if something's built there), and it's gone the morning after.

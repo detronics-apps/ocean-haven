@@ -77,14 +77,14 @@ func _ready() -> void:
 	_listen.call_deferred()  # (Rescues is set up after People)
 
 
-## Ocean Day: when the season clock's hand is back at the star (GameClock: a full year, day 61), the
+## Ocean Day: when the season clock's arrow is back at the top (GameClock: a full year, day 61), the
 ## first morning the ranger is on the Starting Island (it waits for them: never only if they wake up
 ## there). For weeks before, people have been keeping something quiet (their `aside` topics,
 ## "to_party"), and in the last week something new goes up each day (OceanDayParty). Everyone the
 ## ranger has met comes for the day, a story scene ("ocean_day") plays, everyone has a one-year line
 ## (PersonData.year_line, said once), every released rescue is out at once, and the ranger gets a badge
 ## (RangerProfile "badge") and a lantern for their rowboat (Boat). Once a game. A save already past
-## its first year has it the next time the hand comes round (party_day).
+## its first year has it the next time the arrow comes round (party_day).
 const OCEAN_DAY_ISLAND := &"home_island"
 ## The Fleet flag that it's been (and the lantern it leaves).
 const PARTY_DONE := &"boat_lantern"
@@ -101,7 +101,7 @@ func _process(delta: float) -> void:
 		ocean_day()
 
 
-## The day it falls on: the next time the hand is at the top, fixed the first time it's asked.
+## The day it falls on: the next time the arrow is at the top, fixed the first time it's asked.
 func party_day() -> int:
 	if _party_day < 0:
 		_party_day = ((GameClock.day - 1) / GameClock.YEAR_DAYS + 1) * GameClock.YEAR_DAYS + 1
@@ -1056,7 +1056,7 @@ func restore(saved: Dictionary) -> void:
 	for into: Dictionary in [_met, _given, _thanked, _heard, _reveal, _last, _guesses, _outcomes, _observed, _observed_day, _slip_day]:
 		into.clear()
 	festival_day = int(saved.get("festival_day", -1))
-	_party_day = int(saved.get("party_day", -1))  # (older saves: the next time the hand comes round)
+	_party_day = int(saved.get("party_day", -1))  # (older saves: the next time the arrow comes round)
 	var observed: Dictionary = saved.get("observed", {})
 	for key in observed:
 		_observed[String(key)] = int(observed[key])

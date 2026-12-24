@@ -375,7 +375,7 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
   tile nearest it; older saves' piled-up ones are spread on the next settle.
 
 - **A year is a clock, not a number (the owner).** No day or year counts on screen: the season
-  clock's hand coming back to its star is the year. Something special waits there; characters let it
+  clock's arrow coming back to the top is the year. Something special waits there; characters let it
   slip, never explain it, and it happens once, at the full year (no mid-year party).
 - **Keep people curious about what's next.** Someone on each island has noticed something from an
   island not found yet, without naming it.

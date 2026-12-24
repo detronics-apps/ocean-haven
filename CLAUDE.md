@@ -489,10 +489,12 @@ stay (TREES_TO_STAY; Arrivals.birds_for_trees); the Starting Island starts with 
 most 4 boobies.
 Phase 2: a 60-day year of four 15-day seasons (GameClock.season; the owner: about a 10-hour game),
 starting in late winter (WINTER_LEFT: days 1-3), so spring is days 4-18, summer 19-33, autumn 34-48,
-winter 49-60. Players never see a day or year number: the HUD has a season clock (SeasonClock: four
-coloured quarters, a hand that goes round once a year, a small gold star at the top = the day they
-landed; it twinkles in the last week, and nobody ever explains it), "Morning    Funding: N" beside
-it, waking up says "A summer morning" (GameClock.morning_text), the Journal and Observatory "in your
+winter 49-60. Players never see a day or year number: the HUD has one clock, top middle (SeasonClock: a
+ring of four coloured seasons, green / red / yellow / blue, and a white arrow that goes round once a
+year; in the last week the arrow itself turns into a twinkling star, big and flashing on Ocean Day,
+and is an arrow again after it; no star otherwise (the owner), and nobody ever explains it; in its
+middle the sun, then the moon, come up on the left and go down on the right), the funding as a coin
+and a big number, waking up says "A summer morning" (GameClock.morning_text), the Journal and Observatory "in your
 first spring" (when_text); only an animal in care counts days ("Day 2 of 6"). Never add a day number
 back. Green turtles nest all year, most in spring: while there's room for young every night in spring
 and every 3 nights otherwise (AnimalData.room_interval_days / off_season_room_interval_days), once full
@@ -1069,10 +1071,10 @@ is only as tall as its words (sized a frame after it's added: wrapped text) with
 a tap anywhere on the board puts it away too.
 
 Ocean Day (People.ocean_day; the owner: one party only, at the full year, never mid-year; the badge is
-for people who played a whole one): when the season clock's hand is back at the star (day 61;
+for people who played a whole one): when the season clock's arrow is back at the top (day 61;
 People.party_day: a save already past its first year has it the next time round), the first morning
 the ranger is on the Starting Island (it waits for them). Before it, anticipation that follows the
-hand and never explains: from spring on people let things slip (TalkTopic.aside + slip, condition
+arrow and never explains: from spring on people let things slip (TalkTopic.aside + slip, condition
 "to_party": Tom's lamp oil, Ines's fish cakes, Bram's ironed shirt...), in the last week one new thing
 a day goes up near Maya's camp (OceanDayParty: rope, flags, table, benches, bottle lanterns, something
 under a sheet; pictures only, it moves over if something's built there), and hint-givers elsewhere say

@@ -175,10 +175,14 @@ static func heading(tree: SceneTree, region: RegionData) -> float:
 	return of(tree, region)
 
 
-## Colours every island's ground by its health (`health_of`: region -> health, if already worked out).
+## Colours every island's ground and the trees on it by its health (`health_of`: region -> health, if already worked out).
 static func tint(tree: SceneTree, health_of := {}) -> void:
+	var colours := {}
 	for ground: TileMapLayer in tree.get_nodes_in_group("ground"):
 		var middle := ground.to_global(ground.map_to_local(ground.get_used_rect().get_center()))
 		var region := Regions.nearest(middle)
 		var health: float = health_of[region] if health_of.has(region) else of(tree, region)
 		ground.modulate = Color.WHITE if health < 0.0 else DAMAGED_TINT.lerp(Color.WHITE, health)
+		colours[region] = ground.modulate
+	for plant: PalmTree in tree.get_nodes_in_group("trees"):  # (else they stand out bright on a damaged island)
+		plant.get_node("Sprite2D").modulate = colours.get(Regions.nearest(plant.global_position), Color.WHITE)

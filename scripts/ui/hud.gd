@@ -1,5 +1,5 @@
 extends CanvasLayer
-## On-screen inventory counts, clock, the menu bar (Build / Journal / Look), and a
+## On-screen inventory counts, funding, the clock, the menu bar (Build / Journal / Look), and a
 ## short non-blocking note with a fact when something is collected, discovered or built.
 
 ## Phones have rounded corners: the bottom UI (minimap, revision, action buttons) moves up
@@ -27,8 +27,9 @@ var _note_free_at := 0.0
 @onready var _rows: VBoxContainer = %Rows
 @onready var _toast: PanelContainer = %Toast
 @onready var _toast_label: Label = %ToastLabel
-@onready var _clock: Label = %Clock
+@onready var _funding: Label = %Funding
 var _season_clock: SeasonClock
+var _sound_button: SoundButton
 @onready var _fade: ColorRect = %Fade
 ## Buttons for what the ranger can do nearby (bottom right, stacked).
 var _action_bar: VBoxContainer
@@ -83,13 +84,9 @@ func _ready() -> void:
 	GameClock.slept.connect(func() -> void:
 		if GameClock.day_of_season() != 1:  # (a season's first morning has its own note)
 			show_toast(GameClock.morning_text()))
-	_season_clock = SeasonClock.new()  # the year as a dial, beside the time and the funding
+	_season_clock = SeasonClock.new()  # the year and the day on one dial, top middle
 	_season_clock.name = "SeasonClock"
 	add_child(_season_clock)
-	_season_clock.set_anchors_preset(Control.PRESET_TOP_RIGHT, true)
-	var clock_panel: Control = _clock.get_parent()
-	clock_panel.resized.connect(func() -> void:
-		_season_clock.position = clock_panel.position + Vector2(-_season_clock.size.x - 6.0, -9.0))
 	GameClock.new_day.connect(_on_new_day)
 	%BuildButton.pressed.connect(get_tree().call_group.bind("build_menu", "open"))
 	%JournalButton.pressed.connect(get_tree().call_group.bind("journal_screen", "open"))
@@ -166,7 +163,8 @@ func _ready() -> void:
 	_event_note.add_theme_color_override("font_outline_color", Color.BLACK)
 	_event_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	%JournalButton.add_sibling(map_button)
-	%LookButton.add_sibling(SoundButton.new())  # sound on / off and volume
+	_sound_button = SoundButton.new()  # sound on / off and volume, in the corner
+	add_child(_sound_button)
 	# Under the menu bar, top right, one under the other: the island's health (once there's a
 	# research station on the 2nd island), the ranger's water (once clean water can be made),
 	# the island's objective with a pointer, and a coming storm. Hidden ones take no room.
@@ -503,7 +501,18 @@ func _process(delta: float) -> void:
 		_check_unlocks()
 		_objective.text = objective_text()
 		_objective.visible = _objective.text != ""
-	_clock.text = "%s    Funding: %d" % [GameClock.period(), Funding.balance]
+	_funding.text = str(Funding.balance)  # (beside a coin, the one that waits over the buildings: no word needed)
+	_place_clock()
+
+
+## The clock hangs top middle; where the buttons reach that far (a phone held upright), just left of
+## them, with the list of what's been collected under it.
+func _place_clock() -> void:
+	var wide := get_viewport().get_visible_rect().size.x
+	var middle := roundf((wide - _season_clock.size.x) / 2.0)
+	var beside: float = %BuildButton.get_parent().position.x - _season_clock.size.x - 6.0
+	_season_clock.position = Vector2(minf(middle, beside), 2.0)
+	$InventoryPanel.position.y = 12.0 if middle <= beside else 98.0
 
 
 ## The HUD grows with the game: the minimap comes with the Salvaged Sonar Core (the end of the

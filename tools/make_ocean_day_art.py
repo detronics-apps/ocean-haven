@@ -78,37 +78,67 @@ def icons(d, at, name):
 
 
 def dial():
-    size, middle, radius = 47, 23, 21.6
+    """The year as a ring of four seasons, its middle open: the day's sky is drawn behind it
+    (scripts/ui/season_clock.gd: RING and HOLE are the same there)."""
+    size, middle, radius, hole = 85, 42, 41, 25
     im, d = canvas(size, size)
     px = im.load()
     for y in range(size):
         for x in range(size):
             dx, dy = x - middle, y - middle
             far = math.hypot(dx, dy)
-            if far > radius:
+            if far > radius or far < hole:
                 continue
             turn = (math.atan2(dx, -dy) / math.tau) % 1.0
             c = SEASONS[season_at(turn)]
-            by = 1.0 if far < 16.5 else 0.86  # a darker ring at the edge
-            if far < 16.5 and (dx + dy) < -14:
-                by = 1.07
-            if far > 19.8:
-                c, by = (92, 62, 44), (1.25 if dx + dy < 0 else 1.0)  # the wooden rim
+            by = 1.0 if far < 36 else 0.86  # a darker ring at the edge
+            if far > 38.8:
+                c, by = (92, 62, 44), (1.3 if dx + dy < 0 else 1.0)  # the wooden rim
+            elif far < hole + 1.6:
+                c, by = (92, 62, 44), (1.0 if dx + dy < 0 else 1.3)
             px[x, y] = shade(c, by)
     for i, name in enumerate(SEASONS):
-        mid = (WINTER_LEFT + SEASON * (i + 0.5)) / YEAR * math.tau
-        icons(d, (round(middle + math.sin(mid) * 12.5), round(middle - math.cos(mid) * 12.5)), name)
+        a = (WINTER_LEFT + SEASON * i) / YEAR * math.tau  # a thin line between two seasons
+        for r in range(27, 39):
+            px[round(middle + math.sin(a) * r), round(middle - math.cos(a) * r)] = (92, 62, 44, 255)
+        mid = a + SEASON / 2 / YEAR * math.tau
+        icons(d, (round(middle + math.sin(mid) * 32.5), round(middle - math.cos(mid) * 32.5)), name)
     outline(im).save(os.path.join(CLOCK, 'dial.png'))
 
 
+def sun_and_moon():
+    im, d = canvas(15, 15)
+    d.ellipse((2, 2, 12, 12), fill=(255, 214, 92, 255))
+    d.ellipse((3, 3, 9, 9), fill=(255, 238, 158, 255))
+    outline(im, (150, 92, 36, 255)).save(os.path.join(CLOCK, 'sun.png'))
+    im, d = canvas(15, 15)
+    d.ellipse((2, 2, 12, 12), fill=(236, 232, 210, 255))
+    d.ellipse((6, 1, 14, 9), fill=(0, 0, 0, 0))
+    im.save(os.path.join(CLOCK, 'moon.png'))
+
+
+def coin():
+    """The coin beside the funding and over a building with money waiting: gold, with a wave on it."""
+    im, d = canvas(20, 20)
+    d.ellipse((1, 1, 18, 18), fill=(206, 146, 44, 255))
+    d.ellipse((2, 2, 17, 17), fill=(250, 206, 88, 255))
+    d.ellipse((4, 4, 15, 15), fill=(232, 176, 62, 255))
+    d.arc((2, 2, 17, 17), 170, 280, fill=(255, 240, 176, 255))
+    for x, y in ((5, 9), (6, 8), (7, 7), (8, 7), (9, 8), (10, 9), (11, 9), (12, 8), (13, 7), (14, 7),
+                 (5, 13), (6, 12), (7, 11), (8, 11), (9, 12), (10, 13), (11, 13), (12, 12), (13, 11), (14, 11)):
+        d.point((x, y), fill=(255, 246, 200, 255))
+        d.point((x, y + 1), fill=(160, 100, 34, 255))
+    outline(im).save(os.path.join(CLOCK, '..', 'coin.png'))
+
+
 def star():
-    im, d = canvas(13, 13)
+    im, d = canvas(19, 19)
     points = []
     for i in range(10):
-        r = 5.6 if i % 2 == 0 else 2.5
-        points.append((6 + math.sin(i * math.pi / 5) * r, 6.4 - math.cos(i * math.pi / 5) * r))
+        r = 8.6 if i % 2 == 0 else 3.8
+        points.append((9 + math.sin(i * math.pi / 5) * r, 9.6 - math.cos(i * math.pi / 5) * r))
     d.polygon(points, fill=(255, 210, 84, 255))
-    d.line((6, 2, 6, 5), fill=(255, 246, 200, 255))
+    d.polygon([(9, 3), (7, 8), (9, 9)], fill=(255, 246, 200, 255))
     outline(im).save(os.path.join(CLOCK, 'star.png'))
 
 
@@ -274,6 +304,6 @@ def mail_boat():
 
 for folder in (CLOCK, PARTY):
     os.makedirs(folder, exist_ok=True)
-dial(); star(); poles(); flags(); jars(); table(False); table(True); bench(); sheet(); mail_boat()
+dial(); star(); sun_and_moon(); coin(); poles(); flags(); jars(); table(False); table(True); bench(); sheet(); mail_boat()
 lantern('boat_lantern.png', 20, 26)
 lantern('big_lantern.png', 80, 104)

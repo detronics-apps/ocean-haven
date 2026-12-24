@@ -1,6 +1,6 @@
 class_name SoundButton
 extends Button
-## The speaker in the menu bar: opens a small sound panel under it (sound on / off, music
+## The speaker in the top right corner: opens a small sound panel under it (sound on / off, music
 ## volume, sound volume). The speaker shows a cross while the sound is off. The settings
 ## live in Sound and are saved with the game.
 
@@ -14,6 +14,12 @@ func _ready() -> void:
 	name = "SoundButton"
 	focus_mode = Control.FOCUS_NONE
 	custom_minimum_size = Vector2(52, 44)
+	anchor_left = 1.0
+	anchor_right = 1.0
+	offset_left = -64.0
+	offset_right = -12.0
+	offset_top = 6.0
+	offset_bottom = 50.0
 	tooltip_text = "Sound"
 	pressed.connect(toggle_panel)
 	Sound.settings_changed.connect(_refresh)

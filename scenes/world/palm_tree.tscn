@@ -19,4 +19,4 @@ shape = SubResource("CircleShape2D_lyslg")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1052331004]
 texture = ExtResource("1_5dbwd")
-offset = Vector2(0, -28)
+offset = Vector2(0, -29)

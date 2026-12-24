@@ -42,6 +42,7 @@ var _wood: ItemData = DataFiles.res("res://data/items/wood.tres")
 
 func _enter_tree() -> void:
 	add_to_group("interactables")
+	add_to_group("trees")
 
 
 func _ready() -> void:

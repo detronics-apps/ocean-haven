@@ -23,4 +23,4 @@ shape = SubResource("CircleShape2D_mtree")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("1_mtree")
-offset = Vector2(0, -28)
+offset = Vector2(0, -29)

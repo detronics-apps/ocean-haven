@@ -183,7 +183,7 @@ slip = true
 script = ExtResource("2_t")
 id = &"party_star"
 when = PackedStringArray("to_party<=40", "to_party>=8")
-lines = PackedStringArray("> What's the star for, at the top of your season clock? | What happens when the hand comes all the way round?", "< Star? What star? | Happens? Nothing happens. Who's been talking?", "Hm. Is that the kettle?")
+lines = PackedStringArray("> What happens when the season clock goes all the way round? | Do you do anything special here, once a year?", "< Happens? Nothing happens. Who's been talking? | Special? No. Why, what did you hear?", "Hm. Is that the kettle?")
 once = true
 aside = true
 slip = true

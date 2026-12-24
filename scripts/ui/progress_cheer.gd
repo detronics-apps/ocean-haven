@@ -124,8 +124,8 @@ func _float_text(text: String, at: Vector2, colour: Color, font_size := 18) -> v
 func funding_float(amount: int) -> void:
 	if amount <= 0:
 		return
-	var clock := get_tree().get_first_node_in_group("hud").find_child("Clock", true, false) as Control
-	var at := clock.get_global_rect().end - Vector2(30, 0) if clock else Vector2(size.x / 2.0, 40)
+	var funding := get_tree().get_first_node_in_group("hud").find_child("Funding", true, false) as Control
+	var at := funding.get_global_rect().end - Vector2(30, 0) if funding else Vector2(size.x / 2.0, 40)
 	_float_text("+%d" % amount, at, Color("ffd27a"), 20)
 	sparkle(at + Vector2(0, 10), 6)
 

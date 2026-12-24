@@ -1,10 +1,10 @@
 extends SceneTree
-## Ocean Day (People.ocean_day): when the season clock's hand is back at the star (day 61), the first
+## Ocean Day (People.ocean_day): when the season clock's arrow is back at the top (day 61), the first
 ## morning the ranger is on the Starting Island. Nobody says what's coming, but people let things
 ## slip from spring on ("to_party" asides), and one new thing goes up a day in the last week
 ## (OceanDayParty). On the day everyone the ranger has met comes, a story scene plays, everyone has a
 ## one-year line (said once), every rescue is out, and the ranger gets a badge and a lantern for their
-## rowboat. A save already past its first year has it the next time the hand comes round.
+## rowboat. A save already past its first year has it the next time the arrow comes round.
 ## Run: godot --headless --path . --script res://tests/test_ocean_day.gd --quit-after 300000
 
 var _failed := false
@@ -32,7 +32,7 @@ func _initialize() -> void:
 	rescues.restore({"done": {"home_turtle": {"name": "Milo", "day": 50, "met": true, "where": "", "seen": []},
 		"kelp_otter": {"name": "Pip", "day": 70, "met": true, "where": "", "seen": []}}})
 
-	_expect(people.party_day() == 61, "a new game: when the hand is back at the star, day 61 (%d)" % people.party_day())
+	_expect(people.party_day() == 61, "a new game: when the arrow is back at the top, day 61 (%d)" % people.party_day())
 	var tom: Resource = load("res://data/people/tom.tres")
 	var party: Node = world.get_node("OceanDayParty")
 	var slips := {}
@@ -51,7 +51,7 @@ func _initialize() -> void:
 		slips[day] = [String(hint.id) if hint else "", party.step]
 	_expect(slips[1] == ["", 0], "at the start nobody says a word, and nothing's up")
 	_expect(slips[10][0] == "" or slips[10][0] == "party_oil", "spring: at most Tom's lamp oil (%s)" % slips[10][0])
-	_expect(slips[25][0] == "party_star" and slips[25][1] == 0, "summer: ask Tom about the star and he changes the subject (%s)" % [slips[25]])
+	_expect(slips[25][0] == "party_star" and slips[25][1] == 0, "summer: ask Tom what happens after a year and he changes the subject (%s)" % [slips[25]])
 	_expect(slips[50][0] == "party_shed" and slips[50][1] == 0, "winter: nothing behind the lighthouse (%s)" % [slips[50]])
 	_expect(slips[57] == ["party_rope", 4] and slips[60][1] == 7, "the last week: something new up every day (%s, %s)" % [slips[57], slips[60]])
 	var all_text := ""
@@ -61,7 +61,7 @@ func _initialize() -> void:
 				all_text += " ".join(topic.lines) + " "
 	for giveaway in ["Ocean Day", "Kelp Forest", "Mangrove", "Reef", "Deep Sea", "Polar", "six islands", "badge"]:
 		_expect(not all_text.contains(giveaway), "nobody gives it away: '%s'" % giveaway)
-	_expect(not people.ocean_day(), "not before the hand is at the star")
+	_expect(not people.ocean_day(), "not before the arrow is back at the top")
 	clock.day = 63
 	player.global_position = load("res://data/regions/kelp_forest.tres").center
 	await process_frame

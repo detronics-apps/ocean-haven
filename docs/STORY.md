@@ -39,7 +39,7 @@ The plan the owner chose (version B, "The storybook"). Rules for anyone writing 
 - **Bram's net.** The net round the first turtle was his. When he's told, his scene plays.
 - **Everyone's want** comes true because of something the ranger did (`PersonData.want`).
 
-- **What they're all keeping quiet.** Ocean Day, when the season clock is back at its star. Nobody
+- **What they're all keeping quiet.** Ocean Day, when the season clock has gone all the way round. Nobody
   explains it. From spring they let things slip (`party_...` topics, `aside` + `slip`: after any news or
   tip, one a day each), in winter it gets harder to hide, and things go up on the beach. Never say
   "Ocean Day", "party" or "badge" before the day (`tests/test_ocean_day.gd` checks).

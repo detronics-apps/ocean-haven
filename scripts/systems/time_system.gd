@@ -15,7 +15,7 @@ const WAKE_HOUR := 6.0
 const DAY_LENGTH := 600.0
 ## A year is four seasons of SEASON_DAYS: 60 days, about as long as the whole story takes (the
 ## owner: a 10-hour game). The ranger lands in late winter, so spring starts on day WINTER_LEFT + 1,
-## and a year is up when the season clock's hand is back where it began (day 61). Players never see
+## and a year is up when the season clock's arrow is back where it began (day 61). Players never see
 ## a day or year number: only the clock (SeasonClock) and words ("a summer morning").
 const SEASON_DAYS := 15
 const YEAR_DAYS := 60
@@ -72,7 +72,7 @@ func year(on_day := -1) -> int:
 	return (_day_or(on_day) - 1) / YEAR_DAYS + 1
 
 
-## How far round the season clock's hand is: 0 (the top: the day the ranger landed) to 1.
+## How far round the season clock's arrow is: 0 (the top: the day the ranger landed) to 1.
 func year_turn() -> float:
 	return fposmod(now() - 1.0, float(YEAR_DAYS)) / YEAR_DAYS
 

@@ -576,7 +576,7 @@ hunger or sickness that gets worse, no timers, no "feed me", no streaks.
 
 ## 12. Seasons, turtles and other agreed layers
 
-- **Calendar:** the HUD shows a season clock (four colours, a hand, a star at the top): four 15-day
+- **Calendar:** the HUD shows a season clock (four colours, an arrow that is a star in the last week): four 15-day
   seasons, never a day or year number.
 - **Turtles (proposed, to be simulated):**
   - hatchlings take 8 days to grow up (now 2);
