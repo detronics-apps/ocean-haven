@@ -1104,7 +1104,7 @@ on every island starts out broken and is mended once, for good (the well is new,
 there until the ranger builds it: RepairData.new_thing, "Build well"; the owner). Data: `data/repairs/*.tres` (RepairData),
 each a RepairSpot (world child, group "repairs"): well (Starting Island, over the back of the little pond at
 (10,3)-(10,4), which stays water), jetty (Kelp), boardwalk (Mangrove, across the inlet by Rosa's boat),
-dive_raft (Reef), lighthouse_lamp (Bram's), weather_mast (Erik's). The hint-giver's aside "mend_<id>" marks
+dive_raft (the Reef's pontoon), lighthouse_lamp (Bram's), weather_mast (Erik's). The hint-giver's aside "mend_<id>" marks
 Fleet flag "asked_<id>"; then one button, "Fix <short_name>" (2-3 wood + 20 funding), only while the ranger can
 pay and no boat's in the way (keep_clear); "mended_<id>" is kept, and they say thank you once ("mended_<id>").
 Never in the Make menu, never needed for anything else. RepairData.deck tiles can be walked on once mended
@@ -1113,6 +1113,14 @@ Bram's lighthouse has its own picture while its lamp is out (PersonData.place_br
 lit panes); Ines notices it's back. Maya and Tom fetch water at the mended well on some of their walks
 (Person._go_for_water: the bucket goes down, they carry a pail home). Pictures: the MENDING set in
 `tools/draw_buildings.py`, broken and mended on the same canvas (assets/buildings/mending/).
+The Reef's pontoon (the owner's idea; `Pontoon`, a RepairSpot with RepairData.stops / speed / waits;
+`tests/test_pontoon.gd`): mended, it drifts round the lagoon by itself, past all eight islands (about two
+minutes round, 7 s at each), so nobody without a boat is ever stuck; much slower than a boat, never out of the
+lagoon and never over the sand. The ranger walks on and off (Player._footing; beside it the water is no wall)
+and is carried along, fishing too (Fishing.carried). It changes no tiles: where it lands and its way there come from
+the ground as it is now, so new sand, docks and buildings only send it round; it waits for a boat being sailed,
+nudges empty ones aside, and litter and animals go underneath. Leilani and Kai now and then ride it once
+round (Person._go_for_a_ride: never with something to tell the ranger) and walk home. Its place is saved ("pontoons").
 
 Fishing (the owner; `Fishing`, a world child; `tests/test_fishing.gd`; docs/ISLAND_RULES.md 9d): small, out
 in the world on every island, no window and no button. With Tom's rod (his aside "rod" once a turtle area

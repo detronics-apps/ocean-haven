@@ -10,7 +10,7 @@ height = 28.0
 
 [node name="Boat" type="CharacterBody2D" unique_id=235501150]
 collision_layer = 8
-collision_mask = 4
+collision_mask = 36
 motion_mode = 1
 script = ExtResource("1_webh6")
 hull_front = ExtResource("3_front")

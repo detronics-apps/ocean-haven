@@ -428,7 +428,7 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
 
 ## 9f. Things to mend (the owner: the ranger is a little helper)
 
-- **One thing on every island needs the ranger's hands** once, for good. Five start out broken: the old jetty (Ines), the boardwalk by Rosa's boat (Samuel), the dive raft (Leilani), Bram's
+- **One thing on every island needs the ranger's hands** once, for good. Five start out broken: the old jetty (Ines), the boardwalk by Rosa's boat (Samuel), the pontoon (Leilani), Bram's
   lamp, Erik's weather mast. The Starting Island's well (Tom) isn't broken but new: only the pond is there
   until the ranger builds it (the owner: never a broken well).
 - **Never in the Make menu.** The island's hint-giver tells about it, the thing gets a "!", and next to
@@ -438,6 +438,9 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
   does something you can see: walk on it, fish from it, a light at night, people fetching water.
 - **Leave what's there alone**: the pond stays a pond, the well is only a wooden frame over its back
   half (posts, cross beam, little roof, a bucket on a pulley), no stone ring.
+- **What's mended has a purpose** (the owner): the Reef's pontoon goes round the lagoon by itself and stops at
+  every island, so a ranger without a boat or wood is never stuck; its people ride it too. Slower than a boat,
+  so boats stay worth having; always on the water, never over the sand.
 
 ## 10. Code habits that avoided bugs
 

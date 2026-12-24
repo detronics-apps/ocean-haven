@@ -115,7 +115,7 @@ aside = true
 script = ExtResource("2_t")
 id = &"mend_dive_raft"
 when = PackedStringArray("!flag:mended_dive_raft")
-lines = PackedStringArray("Shh. See my raft, over by the bright coral? One end's gone down.", "I used to lie on it with my face in the water, and just look.", "> I could float it again. | Does anybody live in it now?", "< Could you? New planks, and empty the barrels. Slowly, so nobody gets a fright. | One small crab. It won't mind. New planks, empty the barrels, and up it comes.")
+lines = PackedStringArray("Shh. See my pontoon, over by the bright coral? One end's gone down.", "It used to drift round the whole lagoon by itself. I'd lie on it with my face in the water, and just look.", "> I could float it again. | Does anybody live in it now?", "< Could you? New planks, and empty the barrels. Slowly, so nobody gets a fright. | One small crab. It won't mind. New planks, empty the barrels, and up it comes.")
 once = true
 aside = true
 marks = &"asked_dive_raft"
@@ -124,7 +124,7 @@ marks = &"asked_dive_raft"
 script = ExtResource("2_t")
 id = &"mended_dive_raft"
 when = PackedStringArray("flag:mended_dive_raft")
-lines = PackedStringArray("I lay on the raft all morning. A parrotfish looked at me, and I looked at it.", "Neither of us said a word. Shh.")
+lines = PackedStringArray("I went all the way round this morning, lying down. A parrotfish looked at me, and I looked at it.", "It stops at every beach. If you've no boat, just wait there. It comes.")
 once = true
 aside = true
 

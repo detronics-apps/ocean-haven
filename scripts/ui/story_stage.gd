@@ -56,6 +56,8 @@ func show_picture(id: StringName, look: PackedVector2Array = []) -> void:
 		call("_" + kind)
 	else:
 		push_warning("StoryStage: no picture '%s'" % id)
+	for move in _moves:  # (everything where it starts, from the very first frame: the net showed mid-screen for one)
+		move.call(0.0, 0.0)
 
 
 func _process(delta: float) -> void:

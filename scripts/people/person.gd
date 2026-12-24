@@ -31,6 +31,8 @@ const JUMP := 0.01
 const WATER_CHANCE := 0.35
 const DRAWING := 5.0
 const FURTHER := 8
+## Or they ride the island's pontoon once round (Pontoon), if one of its stops is that near.
+const RIDE_CHANCE := 0.3
 const PAIL := preload("res://assets/buildings/mending/bucket.png")
 
 @export var data: PersonData
@@ -50,6 +52,14 @@ var _lights: HouseLights
 var _well: RepairSpot
 var _pail: Sprite2D
 var _has_water := false
+## The pontoon they're waiting for or on their way to ride, its stop, and the sand they step off onto
+## and back on; `aboard` while it carries them, `crossing` while they step on or off (it waits).
+var _ride: Pontoon
+var _ride_stop := 0
+var _landing := Vector2.INF
+var aboard: Pontoon
+var crossing: Pontoon
+var _been_round := false
 var _usual := Vector2.INF
 var _way := PackedVector2Array()
 var _going_in := false
@@ -160,6 +170,12 @@ func _settle() -> void:
 	var moved := _find_usual()
 	var jumped := absf(GameClock.now() - _seen_at) > JUMP
 	_seen_at = GameClock.now()
+	if _ride and not jumped and (aboard or crossing or not in_bed(data)):
+		_go_round()
+		return
+	_ride = null
+	aboard = null
+	crossing = null
 	if in_bed(data):
 		if jumped:
 			_go_in(true)
@@ -252,6 +268,8 @@ func _stretch_legs() -> void:
 		return
 	if _stops <= 0 and randf() < WATER_CHANCE and _go_for_water():
 		return
+	if _stops <= 0 and randf() < RIDE_CHANCE and _go_for_a_ride():
+		return
 	_stops = randi_range(1, 2) if _stops <= 0 else _stops
 	var from := Terrain.cell_of(_usual)
 	for tries in 6:
@@ -281,12 +299,63 @@ func _go_for_water() -> bool:
 	return false
 
 
+## Off to the pontoon, if it's mended and stops near enough to walk to: once round and home again. Not
+## with something to tell the ranger, who's on the way to them.
+func _go_for_a_ride() -> bool:
+	if People.has_news(data):
+		return false
+	for pontoon: Pontoon in get_tree().get_nodes_in_group("pontoons"):
+		if pontoon.data.region != data.region or not pontoon.is_mended():
+			continue
+		var best := FURTHER * float(Terrain.TILE)
+		for stop in pontoon.data.stops.size():
+			var place := pontoon.landing(stop)
+			if place.is_empty() or _usual.distance_to(place.land) >= best:
+				continue
+			var way := _path_to(place.land, FURTHER)
+			if not way.is_empty():
+				best = _usual.distance_to(place.land)
+				_way = way
+				_ride = pontoon
+				_ride_stop = stop
+				_landing = place.land
+				_been_round = false
+		return _ride != null
+	return false
+
+
+## Once a second while they're riding: wait for it, step on, go round, step off, walk home.
+func _go_round() -> void:
+	if not _way.is_empty():
+		return
+	if crossing:  # (they've stepped over)
+		aboard = null if aboard else crossing
+		crossing = null
+		if not aboard:
+			_ride = null
+			_stops = 0
+			_stand = 0.0  # (and home)
+		return
+	if not _ride.lies_at(_ride_stop):
+		_been_round = aboard != null
+		return
+	var here: Vector2 = _ride.landing(_ride_stop).get("land", Vector2.INF)
+	if not aboard and here == _landing:
+		crossing = _ride
+		_way = PackedVector2Array([_ride.place_aboard(self)])
+	elif not aboard:  # (it lands somewhere else now)
+		_ride = null
+	elif _been_round:
+		crossing = _ride
+		_way = PackedVector2Array([here])
+
+
 func _walk(delta: float) -> void:
 	if indoors or _way.is_empty():
 		if _look.position.y != 0.0:
 			_look.stroll(Vector2.ZERO, delta)
 		return
-	if not _going_in and _ranger_near():
+	if not _going_in and not crossing and _ranger_near():
 		_look.stroll(Vector2.ZERO, delta)
 		_look.set_view(Avatar.View.FRONT)
 		return
@@ -308,6 +377,8 @@ func _walk(delta: float) -> void:
 		_well = null
 		_has_water = true
 		_stand = DRAWING
+	elif _ride:  # (at the water's edge, or on the boards: looking out)
+		_look.set_view(Avatar.View.FRONT)
 	elif global_position.distance_to(_usual) < 4.0:  # (home from the walk)
 		_has_water = false
 		_look.set_view(Avatar.View.FRONT)
@@ -346,7 +417,8 @@ func _path_to(to: Vector2, room := 3) -> PackedVector2Array:
 		if someone._place and someone._place.visible:  # (all of it: nobody walks over a tent's roof; but not a tile it only just reaches)
 			var size := someone._place.texture.get_size() * someone._place.scale
 			var top := Terrain.cell_of(someone._place.global_position + Vector2(14, 6))
-			_block(grid, area, Rect2i(top, Terrain.cell_of(someone._place.global_position + size - Vector2(14, 6)) - top + Vector2i.ONE))
+			# (but not a last row where their feet, 24 px down a tile, come in front of it: Kai's hut fills the islet)
+			_block(grid, area, Rect2i(top, Terrain.cell_of(someone._place.global_position + size - Vector2(14, 25)) - top + Vector2i.ONE))
 	if goal != Terrain.cell_of(_usual) and grid.is_point_solid(goal):
 		return PackedVector2Array()
 	grid.set_point_solid(from, false)

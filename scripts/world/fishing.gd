@@ -65,6 +65,7 @@ var _off_left := 0.0
 func _enter_tree() -> void:
 	name = "Fishing"
 	add_to_group("interactables")
+	add_to_group("fishing")
 	z_index = 5
 
 
@@ -154,7 +155,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The ranger tapped `at`: throws the line in, pulls it out, or puts the rod away. True when it was
 ## about fishing (else it's an ordinary tap: walking).
 func tap(at: Vector2) -> bool:
-	var on_water := not Terrain.walkable(get_tree(), at)
+	var on_water := not _dry(at)
 	match state:
 		IDLE:
 			if not can_cast(at):
@@ -181,10 +182,10 @@ func can_cast(at: Vector2) -> bool:
 	if not ranger or ranger.walking or not Fleet.has_flag(ROD):
 		return false
 	var away := at - ranger.global_position
-	if away.length() > reach or Terrain.walkable(get_tree(), at):
+	if away.length() > reach or _dry(at):
 		return false
 	if not [0.4, 0.7, 1.0].any(func(part: float) -> bool:
-			return not Terrain.walkable(get_tree(), ranger.global_position + away.normalized() * minf(edge * part, away.length()))):
+			return not _dry(ranger.global_position + away.normalized() * minf(edge * part, away.length()))):
 		return false  # (not at the edge yet: walk there first)
 	var tree := get_tree()
 	var shovel := tree.get_first_node_in_group("sand_shovel")
@@ -201,6 +202,26 @@ func _cast(at: Vector2) -> void:
 	_spot = at
 	_go(CASTING, CAST)
 	Sound.play(&"whoosh", -10.0)
+
+
+## Land, a deck, or a pontoon's boards.
+func _dry(at: Vector2) -> bool:
+	if Terrain.walkable(get_tree(), at):
+		return true
+	var pontoon := Pontoon.near(get_tree(), at)
+	return pontoon != null and pontoon.holds(at)
+
+
+## The ranger's fishing off a pontoon and it moves: the line comes along behind it, until the float
+## runs into land.
+func carried(by: Vector2) -> void:
+	if state == IDLE:
+		return
+	_stood += by
+	_spot += by
+	_from += by
+	if state in [CASTING, WAITING, BITE] and _dry(_spot):
+		put_away()
 
 
 func put_away() -> void:
@@ -230,7 +251,7 @@ func _wait_for_bite() -> void:
 ## How far it is water from `at` along `way`, at most TRAIL.
 func _open_water(at: Vector2, way: Vector2) -> float:
 	var far := 0.0
-	while far < TRAIL and not Terrain.walkable(get_tree(), at + way * (far + 6.0)):
+	while far < TRAIL and not _dry(at + way * (far + 6.0)):
 		far += 6.0
 	return far
 
@@ -286,7 +307,7 @@ func step(delta: float) -> void:
 func _landing() -> Vector2:
 	var way := (_spot - _stood).normalized()
 	var far := 0.0
-	while far < _spot.distance_to(_stood) and Terrain.walkable(get_tree(), _stood + way * far):
+	while far < _spot.distance_to(_stood) and _dry(_stood + way * far):
 		far += 4.0
 	return _stood + way * (far + 8.0)
 

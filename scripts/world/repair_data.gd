@@ -39,6 +39,12 @@ extends Resource
 @export var bucket: Texture2D
 @export var bucket_at: Vector2
 @export var fetch_from: Array[Vector2] = []
+## It goes round once it's mended (Pontoon): about where it stops, one island after another, world
+## pixels (it looks for the nearest place to lie there), how fast, pixels a second, and how long it
+## lies at each, seconds.
+@export var stops: Array[Vector2] = []
+@export var speed := 50.0
+@export var waits := 7.0
 
 
 func asked_flag() -> StringName:

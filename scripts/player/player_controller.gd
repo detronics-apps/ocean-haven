@@ -37,9 +37,20 @@ func _ready() -> void:
 ## Only ever on land or a deck: can't step off the end of a jetty into the sea.
 func _physics_process(delta: float) -> void:
 	var before := global_position
+	# (beside a pontoon the water's no wall: they keep to land and its boards themselves)
+	var pontoon := Pontoon.near(get_tree(), before)
+	set_collision_mask_value(1, pontoon == null)
 	super(delta)
-	if not Terrain.walkable(get_tree(), global_position):
+	if not _footing(global_position, pontoon):
+		var to := global_position
 		global_position = before
+		if pontoon:  # (along the edge)
+			for slide in [Vector2(to.x, before.y), Vector2(before.x, to.y)]:
+				if slide.distance_to(before) > 0.5 and _footing(slide, pontoon):
+					global_position = slide
+					break
+			if global_position == before and not _holding:
+				stop()
 	var moved := global_position - before
 	var level := TerrainEdges.height_at(get_tree(), global_position)
 	if _ground_level >= 0 and absi(level - _ground_level) >= hop_from:
@@ -58,6 +69,11 @@ func _physics_process(delta: float) -> void:
 		else:
 			facing = Vector2i.DOWN if moved.y > 0.0 else Vector2i.UP
 		_turn()
+
+
+## Land, a deck, or a pontoon's boards.
+func _footing(at: Vector2, pontoon: Pontoon) -> bool:
+	return Terrain.walkable(get_tree(), at) or (pontoon != null and pontoon.holds(at))
 
 
 ## While walking the ranger bobs with each step, sways a little, the boots step back and

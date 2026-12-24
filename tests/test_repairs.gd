@@ -2,7 +2,7 @@ extends SceneTree
 ## What the ranger can mend (data/repairs/): one thing an island, broken at first (the well: not there at all); its hint-giver tells
 ## about it, then one Fix button while the ranger can pay (never while a boat is in the way); mended it
 ## stays mended, also after loading: walkways are walked on, Bram's lamp shines, people fetch water
-## from the well. The pond under the well stays water.
+## from the well (the Reef's pontoon goes round: test_pontoon.gd). The pond under the well stays water.
 ## Run: godot --headless --path . --script res://tests/test_repairs.gd --quit-after 200000
 
 const SAVE := "user://test_repairs.json"

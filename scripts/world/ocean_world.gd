@@ -32,7 +32,7 @@ func _ready() -> void:
 			spot.activity = activity
 			add_child(spot)
 	for broken: RepairData in RepairData.all():  # what the ranger can mend (data/repairs/)
-		var repair := RepairSpot.new()
+		var repair: RepairSpot = RepairSpot.new() if broken.stops.is_empty() else Pontoon.new()
 		repair.data = broken
 		add_child(repair)
 	add_child(Fishing.new())
