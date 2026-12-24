@@ -101,6 +101,23 @@ lines = PackedStringArray("Forecast: fair wind for the Starting Island, all week
 once = true
 aside = true
 
+[sub_resource type="Resource" id="Aside_mend"]
+script = ExtResource("2_t")
+id = &"mend_weather_mast"
+when = PackedStringArray("!flag:mended_weather_mast")
+lines = PackedStringArray("Wind: don't know. I've had to write that for three weeks.", "The mast blew over. The wind broke the thing that measures the wind. I underlined that.", "> I'll put it back up. | How strong was the wind?", "< Good. It needs a new pole. I'll hold the notebook. | That's the trouble. I don't know. It needs a new pole.")
+once = true
+aside = true
+marks = &"asked_weather_mast"
+
+[sub_resource type="Resource" id="Aside_mended"]
+script = ExtResource("2_t")
+id = &"mended_weather_mast"
+when = PackedStringArray("flag:mended_weather_mast")
+lines = PackedStringArray("Wind: four, from the north. Measured. Thank you, {name}.", "I've been out to look at it eleven times. It was right every time.")
+once = true
+aside = true
+
 [resource]
 script = ExtResource("1_p")
 scared_line = "Stay by me, {name}, there's a bear about. Thirty years, and they still make my pencil shake. It's the rubbish it's after. Clear that, and it'll leave."
@@ -124,7 +141,7 @@ trousers = Color(0.2, 0.25, 0.4, 1)
 hat = 2
 hat_colour = Color(0.6, 0.2, 0.2, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Aside_party_page"), SubResource("Aside_party_home")])
+topics = Array[ExtResource("2_t")]([SubResource("Aside_mended"), SubResource("Aside_mend"), SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Aside_party_page"), SubResource("Aside_party_home")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2"), SubResource("Obs_3"), SubResource("Obs_storm")])
 want = SubResource("Want")
 visit_line = "Plus twenty-four, {name}. Plus! I've written it down twice. {host} says the {island}'s always like this."

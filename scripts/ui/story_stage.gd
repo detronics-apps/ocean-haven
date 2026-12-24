@@ -18,6 +18,10 @@ const LETTER := ["Dear ranger,", "", "I can count what's missing.", "I can't bri
 var _tint: CanvasModulate
 var _root: Node2D
 var _time := 0.0
+## A soft round glow.
+var _soft: Texture2D
+## How far a film's view has moved to the side, pixels (the waves, the clouds and the rain go by).
+var _across := 0.0
 ## What moves in this picture: func(time, delta).
 var _moves: Array[Callable] = []
 
@@ -37,6 +41,7 @@ func show_picture(id: StringName, look: PackedVector2Array = []) -> void:
 		child.queue_free()
 	_moves.clear()
 	_time = 0.0
+	_across = 0.0
 	_tint = CanvasModulate.new()
 	add_child(_tint)
 	_root = Node2D.new()
@@ -250,17 +255,64 @@ func _chapter(region_id: StringName, look: PackedVector2Array) -> void:
 
 ## The night the net went: the Hook in a storm.
 func _storm() -> void:
+	_rough_sea(false)
+
+
+## The film a new game starts with: the sea at night, black and quiet, a lighthouse far off, its beam
+## coming round and past. Then the lightning, the thunder and the rain, all at once. The view moves across to the boat; its net
+## tears loose, slides off the stern and goes under, and the view goes down after it.
+func _storm_film() -> void:
+	_rough_sea(true)
+
+
+## When it happens in the film, seconds: each strike of lightning (never closer than two seconds: one
+## soft flash each, no flicker), the view moving to the boat, the net tearing loose, the view going under.
+const STRIKES := [3.1, 5.8, 9.0]
+const ACROSS := Vector2(6.2, 8.6)
+const TEARS := 9.3
+const UNDER := Vector2(12.0, 13.4)
+## Where the lighthouse stands (the boat's running home to it), how high its lamp is, how long its
+## light takes to come round, and when it first shines straight at us.
+const LIGHTHOUSE := Vector2(368, 174)
+const LAMP := Vector2(0, -52)
+const LAMP_TURN := 5.0
+const LAMP_PASSES := 1.7
+## How far off to the side the boat is at first, pixels.
+const FAR_OFF := 430.0
+
+
+func _rough_sea(film: bool) -> void:
+	var rain := [0.0 if film else 0.5]  # (how much of it is coming down)
 	var sky := _paint(func(on: Node2D) -> void:
 		for i in 20:
-			on.draw_rect(Rect2(0, i * 10, 480, 10), Color("141a2c").lerp(Color("39455c"), i / 20.0))
+			on.draw_rect(Rect2(-8, i * 10 - 8, 496, 18), Color("141a2c").lerp(Color("39455c"), i / 20.0))
 		for i in 26:  # clouds, rolling
-			var x := fmod(i * 73.0 + _time * (10.0 + i % 4 * 5.0), 600.0) - 60.0
+			var x := fposmod(i * 73.0 + _time * (10.0 + i % 4 * 5.0) - _across * 0.35, 600.0) - 60.0
 			on.draw_circle(Vector2(x, 14 + (i * 37) % 62), 20.0 + (i * 13) % 22, Color(0.10, 0.12, 0.19, 0.55)))
+	var strike := [0, 0.0]  # (which one, and how much of it is left to see)
+	var bolt := _paint(func(on: Node2D) -> void:
+		if strike[1] > 0.0:
+			_lightning(on, strike[0], strike[1]))
 	var flash := ColorRect.new()
-	flash.size = SIZE
+	flash.position = Vector2(-8, -8)
+	flash.size = SIZE + Vector2i(16, 16)
 	flash.color = Color(0.8, 0.86, 1.0, 0.0)
 	_root.add_child(flash)
+	var far := _paint(func(on: Node2D) -> void:
+		if film:
+			_far_lighthouse(on))
+	far.position = LIGHTHOUSE
 	var back := _waves(168.0, 9.0, 0.032, 1.1, Color("26384e"), Color("52687e"))
+	var beams := _paint(func(on: Node2D) -> void:
+		if film:
+			_far_beams(on))
+	beams.material = CanvasItemMaterial.new()  # (light: the dark doesn't dim it)
+	beams.material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	beams.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	beams.position = LIGHTHOUSE + LAMP
+	beams.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var lamp := _light(Vector2(300, 100), 130.0, Color(1.0, 0.85, 0.55), 0.8)  # (the boat's own)
+	_soft = lamp.texture
 	var boat := Node2D.new()
 	_root.add_child(boat)
 	var hull := _picture("trawler", Vector2.ZERO, boat)
@@ -268,32 +320,136 @@ func _storm() -> void:
 	var net := _picture("net", Vector2.ZERO)
 	net.scale = Vector2(0.9, 0.9)
 	var front := _waves(214.0, 12.0, 0.026, 1.6, Color("1b2c40"), Color("6d8496"))
-	var rain := _paint(func(on: Node2D) -> void:
-		for i in 90:
-			var y := fmod(i * 61.0 + _time * (520.0 + i % 5 * 40.0), 340.0) - 20.0
-			var x := fmod(i * 97.0 - _time * 130.0, 520.0)
-			x = x + 520.0 if x < 0.0 else x
-			on.draw_line(Vector2(x, y), Vector2(x - 4, y + 15), Color(0.72, 0.8, 0.92, 0.35), 1.0))
-	var lamp := _light(Vector2(300, 100), 130.0, Color(1.0, 0.85, 0.55), 0.8)
+	var falling := _paint(func(on: Node2D) -> void:
+		for i in int((330 if film else 180) * rain[0]):
+			var y := fposmod(i * 61.0 + _time * (520.0 + i % 5 * 40.0), 340.0) - 20.0
+			var x := fposmod(i * 97.0 - _time * 130.0 - _across * 0.7, 520.0) - 10.0
+			on.draw_line(Vector2(x, y), Vector2(x - 4, y + 15) if not film else Vector2(x - 6, y + 22), Color(0.72, 0.8, 0.92, 0.35), 1.0))
+	var done := {}
+	var once := func(what: String, t: float, at: float, then: Callable) -> void:
+		if t >= at and not done.has(what):
+			done[what] = true
+			then.call()
+	if film:
+		_tint.color = Color(0.34, 0.38, 0.5)
+		Sound.film_loop(&"wind", -16.0, 1.0)
 	_moves.append(func(t: float, _d: float) -> void:
-		boat.position = Vector2(262 + 6.0 * sin(t * 0.7), 206 + 10.0 * sin(t * 1.6))
-		boat.rotation = 0.13 * sin(t * 1.6 + 0.8)
+		var tears := TEARS if film else 1.8
+		var side := 0.0
+		var beat := 9.0  # (seconds since the last strike)
+		if film:
+			side = 1.0 - smoothstep(ACROSS.x, ACROSS.y, t)
+			_across = FAR_OFF * (1.0 - side) - 46.0 * smoothstep(TEARS + 0.4, TEARS + 2.2, t)
+			for i in STRIKES.size():
+				if t >= STRIKES[i]:
+					beat = t - STRIKES[i]
+					strike[0] = [1, 2, 5][i]
+				once.call("strike%d" % i, t, STRIKES[i], func() -> void: Sound.play(&"thunder_crack", [0.0, -7.0, -1.0][i], 0.02))
+			once.call("rain", t, STRIKES[0] + 0.15, func() -> void:
+				Sound.film_loop(&"rain", -5.0, 0.5)
+				Sound.film_loop(&"wind", -9.0, 0.5))
+			once.call("tear", t, TEARS, func() -> void: Sound.play(&"whoosh", -2.0))
+			once.call("splash", t, TEARS + 1.4, func() -> void: Sound.play(&"splash", -1.0))
+			once.call("under", t, UNDER.x + 0.5, func() -> void:
+				Sound.play(&"plop", 0.0)
+				Sound.film_loop(&"rain", -60.0, 0.7)
+				Sound.film_loop(&"wind", -60.0, 0.7)
+				Sound.film_loop(&"deep", -4.0, 0.8))
+			rain[0] = smoothstep(STRIKES[0] + 0.1, STRIKES[0] + 0.9, t)
+			strike[1] = clampf(1.0 - beat / 0.8, 0.0, 1.0)
+			# (black at first; each strike lights up everything, and it stays a stormy grey)
+			_tint.color = Color(0.34, 0.38, 0.5).lerp(Color(0.8, 0.84, 0.92), smoothstep(STRIKES[0], STRIKES[0] + 0.1, t)).lerp(Color.WHITE, strike[1])
+			var shake := 3.0 * clampf(1.0 - beat / 0.5, 0.0, 1.0)
+			_root.position = Vector2(sin(t * 71.0), cos(t * 57.0)) * shake - Vector2(0, 330.0 * smoothstep(UNDER.x, UNDER.y, t))
+		else:
+			beat = fmod(t + 3.6, 7.0)  # (one soft flash, never a flicker)
+			strike[0] = int((t + 3.6) / 7.0)
+			strike[1] = clampf(1.0 - beat / 0.8, 0.0, 1.0) if strike[0] > 0 else 0.0
+		flash.color.a = (0.4 if film else 0.3) * strike[1]
+		# (it takes the seas hard)
+		boat.position = Vector2(262.0 + 6.0 * sin(t * 0.7) + (FAR_OFF - _across if film else 0.0), 206.0 + 12.0 * sin(t * 1.6))
+		boat.rotation = 0.17 * sin(t * 1.6 + 0.8)
+		boat.visible = side < 0.98
 		lamp.position = boat.position + Vector2(30, -120).rotated(boat.rotation)
 		# the net slides off the stern, floats a moment, and goes
 		var stern := boat.position + Vector2(-92, -70).rotated(boat.rotation)
-		var go := clampf((t - 1.8) / 2.6, 0.0, 1.0)
-		var away := clampf((t - 4.4) / 4.0, 0.0, 1.0)
-		net.position = stern.lerp(Vector2(108, 226), go * go) + Vector2(-70 * away, 46 * away + 4.0 * sin(t * 2.0) * go)
+		var go := clampf((t - tears) / (1.5 if film else 2.6), 0.0, 1.0)
+		var away := clampf((t - tears - (2.2 if film else 2.6)) / (1.6 if film else 4.0), 0.0, 1.0)
+		var afloat := Vector2(168.0 + FAR_OFF - 46.0 - _across, 230.0) if film else Vector2(108, 226)
+		net.position = stern.lerp(afloat, go * go) + Vector2((-14.0 if film else -70.0) * away, 46.0 * away + 4.0 * sin(t * 2.0) * go)
 		net.rotation = -0.5 * go + 0.12 * sin(t * 1.8)
+		net.visible = boat.visible
 		net.modulate.a = 1.0 - away
-		var beat := fmod(t + 3.6, 7.0)  # (one soft flash, never a flicker)
-		flash.color.a = 0.32 * clampf(1.0 - beat / 0.7, 0.0, 1.0)
-		for one: Node2D in [sky, back, front, rain]:
+		for one: Node2D in [sky, bolt, back, beams, front, falling]:
 			one.queue_redraw())
+
+
+## A lighthouse on its headland, a long way off (its foot at 0, 0).
+func _far_lighthouse(on: Node2D) -> void:
+	on.draw_colored_polygon(PackedVector2Array([Vector2(-46, 14), Vector2(-34, 3), Vector2(-14, -4), Vector2(16, -5), Vector2(34, 2), Vector2(56, 14)]), Color("1d2635"))
+	on.draw_polyline(PackedVector2Array([Vector2(-34, 3), Vector2(-14, -4), Vector2(16, -5), Vector2(34, 2)]), Color("3c4a5e"), 1.0)
+	var line := Color("0d1119")
+	for y in range(-46, -3):
+		var half := roundi(remap(y, -46, -4, 4, 7))
+		var colour := Color("a5453f") if int((y + 46) / 11.0) % 2 else Color("ccd1d8")
+		on.draw_rect(Rect2(-half - 1, y, half * 2 + 2, 1), line)
+		on.draw_rect(Rect2(-half, y, half * 2, 1), colour)
+		on.draw_rect(Rect2(half - 3, y, 3, 1), colour.darkened(0.25))
+	on.draw_rect(Rect2(-7, -49, 14, 3), line)  # the gallery, the lamp, the cap
+	on.draw_rect(Rect2(-5, -56, 10, 7), line)
+	on.draw_rect(Rect2(-4, -55, 8, 6), Color("ffd98a"))
+	on.draw_rect(Rect2(-6, -59, 12, 3), line)
+	on.draw_rect(Rect2(-4, -62, 8, 3), line)
+	on.draw_rect(Rect2(-5, -58, 10, 2), Color("a5453f"))
+	on.draw_rect(Rect2(-3, -61, 6, 3), Color("a5453f"))
+
+
+## Its light turning: two beams, thin when they point away, wide as one comes round, and a flare right
+## over us as it goes past. Soft, and once in LAMP_TURN seconds.
+func _far_beams(on: Node2D) -> void:
+	var warm := Color(1.0, 0.86, 0.55)
+	for i in 2:
+		var turned := TAU * (_time - LAMP_PASSES) / LAMP_TURN + PI * i
+		var near := cos(turned)  # (1: straight at us, -1: straight away)
+		var to := Vector2(sin(turned) * 460.0, 46.0 * near if near > 0.0 else 8.0 * near)
+		var wide := 7.0 + 90.0 * maxf(near, 0.0) ** 2
+		var flare := maxf(near, 0.0) ** 14
+		var strong := (0.16 + 0.3 * maxf(near, 0.0)) * (1.0 - flare)
+		on.draw_polygon(PackedVector2Array([Vector2(0, -2), to - Vector2(0, wide), to + Vector2(0, wide), Vector2(0, 2)]),
+				PackedColorArray([Color(warm, strong), Color(warm, 0.0), Color(warm, 0.0), Color(warm, strong)]))
+		for wide_glow: float in [300.0, 90.0]:
+			on.draw_texture_rect(_soft, Rect2(-Vector2.ONE * wide_glow, Vector2.ONE * wide_glow * 2.0), false, Color(warm, 0.75 * flare))
+	on.draw_texture_rect(_soft, Rect2(-16, -16, 32, 32), false, Color(warm, 0.9))  # (the lamp itself)
+
+
+## A fork of lightning down to the sea, a different one each time.
+func _lightning(on: Node2D, nth: int, bright: float) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = nth * 7919 + 5
+	var at := Vector2(dice.randf_range(120, 210) if nth % 2 else dice.randf_range(300, 380), -8)
+	var glow := Color(0.72, 0.8, 1.0, 0.35 * bright)
+	var core := Color(0.97, 0.98, 1.0, bright)
+	while at.y < 176.0:
+		var next := (at + Vector2(dice.randf_range(-15, 15), dice.randf_range(12, 24))).round()
+		on.draw_line(at, next, glow, 7.0)
+		on.draw_line(at, next, core, 2.0)
+		if dice.randf() < 0.4:  # (a side branch)
+			var side := (next + Vector2(dice.randf_range(10, 24) * (1 if dice.randf() < 0.5 else -1), dice.randf_range(12, 26))).round()
+			on.draw_line(next, side, Color(core, bright * 0.7), 1.0)
+		at = next
 
 
 ## The net by itself, a long way down in the dark, still open.
 func _net_dark() -> void:
+	_deep_net(false)
+
+
+## The same net on its way down, just gone over the side: the light goes out above it.
+func _net_sinks() -> void:
+	_deep_net(true)
+
+
+func _deep_net(sinking: bool) -> void:
 	var sea := _paint(func(on: Node2D) -> void:
 		for i in 30:
 			on.draw_rect(Rect2(0, i * 10, 480, 10), Color("1f5a78").lerp(Color("050b18"), pow(i / 29.0, 0.7)))
@@ -304,10 +460,12 @@ func _net_dark() -> void:
 				PackedColorArray([bright, bright, Color(bright, 0.0), Color(bright, 0.0)])))
 	var whale := _sprite("res://assets/animals/whale/sperm_whale.png", Vector2.ZERO, 3.2)
 	whale.modulate = Color(0.03, 0.08, 0.15, 0.5)
+	whale.visible = not sinking
 	var fish: Array[Sprite2D] = []
 	for i in 7:
 		var one := _sprite("res://assets/animals/rockfish/blue_rockfish.svg", Vector2.ZERO, 0.8)
 		one.modulate = Color(0.25, 0.45, 0.6, 0.6)
+		one.visible = not sinking
 		fish.append(one)
 	var net := _picture("net", Vector2(240, 150))
 	net.scale = Vector2(1.5, 1.5)
@@ -318,6 +476,11 @@ func _net_dark() -> void:
 	_moves.append(func(t: float, _d: float) -> void:
 		net.position = Vector2(236 + 16.0 * sin(t * 0.4), 146 + 10.0 * sin(t * 0.7))
 		net.rotation = 0.16 * sin(t * 0.5)
+		if sinking:
+			var down := 1.0 - exp(-t * 0.6)
+			net.position.y = lerpf(-90.0, 172.0, down) + 26.0 * maxf(t - 2.5, 0.0)
+			net.scale = Vector2.ONE * (1.5 - 0.16 * t)  # (further and further off)
+			_tint.color = Color(0.86, 0.9, 0.95).lerp(Color.BLACK, smoothstep(1.2, 4.8, t))
 		whale.position = Vector2(-90.0 + t * 38.0, 78.0 + 8.0 * sin(t * 0.4))
 		for i in fish.size():  # they come close, and turn away just in time
 			var turn := clampf((t - 2.5 - i * 0.12) / 2.0, 0.0, 1.0)
@@ -673,11 +836,12 @@ func _wake() -> Node2D:
 func _waves(y: float, high: float, tight: float, fast: float, water: Color, foam: Color) -> Node2D:
 	return _paint(func(on: Node2D) -> void:
 		var top := PackedVector2Array()
-		for x in range(0, SIZE.x + 6, 6):
-			top.append(Vector2(x, roundf(y + high * sin(x * tight + _time * fast) + high * 0.45 * sin(x * tight * 2.7 - _time * fast * 1.4))))
+		for x in range(-6, SIZE.x + 12, 6):
+			var at := x + _across
+			top.append(Vector2(x, roundf(y + high * sin(at * tight + _time * fast) + high * 0.45 * sin(at * tight * 2.7 - _time * fast * 1.4))))
 		var shape := top.duplicate()
-		shape.append(Vector2(SIZE.x + 6, SIZE.y))
-		shape.append(Vector2(0, SIZE.y))
+		shape.append(Vector2(SIZE.x + 12, SIZE.y * 2.4))  # (a long way down: a film's view goes under)
+		shape.append(Vector2(-6, SIZE.y * 2.4))
 		on.draw_colored_polygon(shape, water)
 		for step in 3:
 			var lower := PackedVector2Array()

@@ -683,7 +683,8 @@ def field_camp():
     return p
 
 
-def lighthouse():
+def lighthouse(out=False):
+    """`out`: its lamp's broken (Bram's, until the ranger mends it)."""
     p = Pic(40, 88)
 
     def footing(d, px):  # a round stone footing, standing flat on the ground
@@ -715,7 +716,7 @@ def lighthouse():
                     px[x, y] = tuple((CREAM if band else RED)[1]) + (255,)
     p.part(tower)
     door(p, 15, 63, 77, 10, WOOD, step=False)
-    window(p, 17, 49, 6, 7, RED, lit=False)
+    window(p, 17, 49, 6, 7, RED, lit=out)
 
     def gallery(d, px):
         d.rectangle((8, 24, 31, 28), fill=METAL[2])
@@ -730,7 +731,22 @@ def lighthouse():
         for x in (17, 22):
             d.line((x, 13, x, 22), fill=dark(RED[1]))
     p.part(light, False)
-    p.glow(13, 13, 26, 22, [(214, 184, 110), (232, 210, 142)])
+    if not out:
+        p.glow(13, 13, 26, 22, [(214, 184, 110), (232, 210, 142)])
+    else:
+        def dead(d, px):  # dark, cracked, a board across
+            d.rectangle((13, 13, 26, 22), fill=(74, 82, 92))
+            for x in (17, 22):
+                d.line((x, 13, x, 22), fill=dark(RED[1]))
+            d.line([(19, 13), (20, 16), (18, 18), (20, 21)], fill=(168, 176, 180))
+            d.line([(24, 15), (26, 18)], fill=(168, 176, 180))
+            d.point([(14, 14), (15, 14), (14, 15)], fill=(120, 130, 138))
+        p.part(dead, False)
+
+        def board(d, px):
+            d.polygon([(11, 20), (27, 14), (28, 16), (12, 22)], fill=WOOD[0])
+            d.line((12, 22, 28, 16), fill=WOOD[2])
+        p.part(board)
 
     def rail(d, px):
         for x in range(8, 32, 4):
@@ -1084,43 +1100,299 @@ def refill_stall():
     return p
 
 
-def old_jetty():
-    """Nobody's mended it for years: boards gone, one hanging, posts at all angles."""
-    p = Pic(78, 32)
-    for x, top in ((4, 6), (22, 14), (44, 14), (66, 14)):
+OLD_WOOD = [(146, 116, 90), (120, 94, 76), (92, 72, 62)]
+NEW_WOOD = [(182, 136, 94), (152, 108, 76), (112, 78, 58)]
+ROPE = [(206, 186, 144), (160, 140, 106)]
+
+
+def under_water(p, points, how=.62):
+    """What's sunk shows through the water: its own colour, fading into the sea's."""
+    px = p.im.load()
+    for x, y in points:
+        if 0 <= x < p.im.width and 0 <= y < p.im.height and px[x, y][3]:
+            c = px[x, y]
+            px[x, y] = tuple(round(c[i] * (1 - how) + WATER[2][i] * how) for i in range(3)) + (215,)
+
+
+def walkway(p, x0, x1, top, bottom, boards, legs):
+    """A walkway of boards side by side, seen a little from above: `boards` is for each one its tones, how
+    far it has sunk and whether its end's broken (None: gone); `legs` the posts' x and top."""
+    for x, y in legs:
         def leg(d, px):
-            d.rectangle((x, top, x + 3, 27), fill=WOOD[2])
-            d.line((x, top, x, 27), fill=WOOD[1])
+            d.rectangle((x, y, x + 3, bottom + 10), fill=WOOD[1])
+            d.line((x, y, x, bottom + 10), fill=WOOD[0])
+            d.line((x + 3, y, x + 3, bottom + 10), fill=WOOD[2])
         p.part(leg)
-    old = [(146, 116, 90), (120, 94, 76), (92, 72, 62)]
-    for n, x in enumerate(range(5, 74, 6)):
-        if n in (0, 1, 5):  # gone
+    for n, one in enumerate(boards):
+        if not one:
             continue
-        a, b = (6, 17) if n not in (3, 8) else (8, 17)
+        tones, down, broken = one
+        x, a, b = x0 + n * 6, top + down + (3 if broken else 0), bottom + down
 
         def board(d, px):
-            d.rectangle((x, a, x + 4, b), fill=old[1 if n % 3 == 1 else 0])
-            d.line((x + 4, a, x + 4, b), fill=old[2])
-            d.point([(x + 1, a + 2), (x + 1, b - 2)], fill=old[2])
-            if n in (3, 8):
-                d.point([(x, a), (x + 1, a), (x + 3, a)], fill=(0, 0, 0, 0))
-            d.rectangle((x, b + 1, x + 4, b + 3), fill=old[2])
+            d.rectangle((x, a, x + 4, b), fill=tones[0])
+            d.line((x + 4, a, x + 4, b), fill=tones[1])
+            d.line((x + 1, a + 7 + n % 3, x + 1, a + 11 + n % 3), fill=tones[1])
+            d.point([(x + 1, a + 2), (x + 1, b - 2)], fill=tones[2])
+            if broken:
+                d.point([(x, a), (x + 1, a), (x + 3, a), (x + 3, a + 1)], fill=(0, 0, 0, 0))
+            d.rectangle((x, b + 1, x + 4, b + 3), fill=tones[1])
+            d.line((x, b + 3, x + 4, b + 3), fill=tones[2])
         p.part(board)
 
+
+def back_posts(p, xs, top, bottom):
+    """The posts on a walkway's far side: drawn before its boards, so they stand behind it."""
+    for x in xs:
+        def post(d, px):
+            d.rectangle((x, top, x + 3, bottom), fill=WOOD[1])
+            d.line((x, top, x, bottom), fill=WOOD[0])
+            d.line((x, top, x + 3, top), fill=NEW_WOOD[0])
+        p.part(post)
+
+
+def old_jetty(mended=False):
+    """Nobody's mended it for years: boards gone, one hanging, posts at all angles. Or mended."""
+    p = Pic(80, 48)
+    if mended:
+        back_posts(p, (4, 40, 71), 2, 12)
+
+        def line(d, px):
+            for a, b in ((8, 39), (44, 70)):
+                for x in range(a, b + 1):
+                    px[x, 4 + round(2 * math.sin(math.pi * (x - a) / (b - a)))] = ROPE[0] + (255,)
+        p.part(line)
+        walkway(p, 5, 76, 8, 32, [(NEW_WOOD if n in (0, 1, 3, 5, 8, 10) else OLD_WOOD, 0, False) for n in range(12)],
+                [(4, 16), (24, 16), (46, 16), (68, 16)])
+        return p
+    gone, half = (0, 1, 5, 10), (3, 8)
+    walkway(p, 5, 76, 8, 32, [None if n in gone else ((OLD_WOOD[0], OLD_WOOD[1], OLD_WOOD[2]), (2 if n in half else 0), n in half)
+                              for n in range(12)], [(4, 11), (24, 20), (46, 20), (68, 22)])
+
     def hanging(d, px):  # one end still nailed on
-        d.polygon([(36, 13), (40, 14), (37, 25), (33, 24)], fill=old[1])
-        d.line((36, 13, 33, 24), fill=old[0])
+        d.polygon([(36, 22), (40, 23), (37, 38), (33, 37)], fill=OLD_WOOD[1])
+        d.line((36, 22, 33, 37), fill=OLD_WOOD[0])
     p.part(hanging)
 
     def rope(d, px):
-        d.rectangle((3, 9, 8, 11), fill=(196, 176, 134))
-        d.line((3, 11, 8, 11), fill=(150, 130, 98))
+        d.rectangle((3, 14, 8, 16), fill=ROPE[0])
+        d.line((3, 16, 8, 16), fill=ROPE[1])
     p.part(rope)
 
     def moss(d, px):
-        for x, y in ((5, 25), (6, 26), (23, 25), (45, 26), (67, 25), (68, 26), (18, 8), (19, 7), (30, 8), (54, 15), (53, 16)):
-            over(p.im.load(), KELP[1], [(x, y)])
+        over(p.im.load(), KELP[1], [(5, 38), (6, 39), (7, 38), (25, 38), (47, 39), (69, 38), (70, 39), (18, 10), (19, 9), (18, 11), (30, 12), (54, 26), (53, 27), (54, 28), (60, 9)])
     p.part(moss, False)
+    return p
+
+
+# --- What the ranger can mend (data/repairs/): broken and mended on the same canvas ---
+
+def well():
+    """Over the back of the little pond: two posts, a cross beam with its pulley, and a little roof. The
+    bucket (its own picture) hangs from the pulley."""
+    p = Pic(56, 66)
+    for x in (7, 45):
+        def post(d, px):
+            d.rectangle((x, 20, x + 3, 61), fill=WOOD[1])
+            d.line((x, 20, x, 61), fill=WOOD[0])
+            d.line((x + 3, 20, x + 3, 61), fill=WOOD[2])
+            d.rectangle((x - 1, 59, x + 4, 62), fill=STONE[1])
+            d.line((x - 1, 59, x + 4, 59), fill=STONE[0])
+        p.part(post)
+    for a, b in (((11, 34), (16, 28)), ((44, 34), (39, 28))):
+        def brace(d, px):
+            d.line((*a, *b), fill=WOOD[1], width=2)
+        p.part(brace)
+
+    def beam(d, px):
+        d.rectangle((4, 25, 51, 28), fill=WOOD[1])
+        d.line((4, 25, 51, 25), fill=NEW_WOOD[0])
+        d.line((4, 28, 51, 28), fill=WOOD[2])
+    p.part(beam)
+
+    def pulley(d, px):
+        d.ellipse((24, 27, 31, 34), fill=METAL[1])
+        d.arc((24, 27, 31, 34), 150, 280, fill=METAL[0])
+        d.rectangle((27, 30, 28, 31), fill=dark(METAL[2]))
+    p.part(pulley)
+    hip_roof(p, 6, 49, 19, 14, 9, 8, STRAW, 'thatch', out=3)
+    return p
+
+
+def bucket():
+    p = Pic(14, 14)
+
+    def pail(d, px):
+        d.polygon([(2, 5), (11, 5), (10, 12), (3, 12)], fill=NEW_WOOD[1])
+        d.line((3, 6, 4, 12), fill=NEW_WOOD[0])
+        d.line((10, 6, 9, 12), fill=NEW_WOOD[2])
+        d.line((3, 9, 10, 9), fill=METAL[2])
+        d.line((2, 5, 11, 5), fill=WATER[0])
+    p.part(pail)
+
+    def handle(d, px):
+        d.arc((3, 1, 10, 9), 180, 360, fill=METAL[2])
+    p.part(handle, False)
+    return p
+
+
+def boardwalk(mended=False):
+    """Over the inlet by Rosa's boat, from bank to bank: sunk in the middle, or up again on new posts."""
+    p = Pic(80, 54)
+    legs = [(4, 14), (24, 14), (50, 14), (71, 14)]
+    if mended:
+        back_posts(p, (4, 24, 50, 71), 2, 12)
+        walkway(p, 5, 76, 8, 32, [(NEW_WOOD if n in (3, 4, 5, 6, 7, 9) else OLD_WOOD, 0, False) for n in range(12)], legs)
+        return p
+    sunk = [0, 1, 3, 5, 7, 9, 9, 8, 6, None, 2, 0]
+    walkway(p, 5, 76, 8, 32, [None if d is None else (OLD_WOOD, d, n == 8) for n, d in enumerate(sunk)], [(4, 8), (71, 8)])
+    under_water(p, [(x, y) for x in range(80) for y in range(54)
+                    if abs(x - 41) + 2 * ((x * 7 + y * 3) % 5 == 0) < 24 - max(0, 14 - y) * .7], .5)
+
+    def lost(d, px):  # a leaning post
+        d.polygon([(60, 6), (63, 5), (66, 22), (63, 22)], fill=OLD_WOOD[1])
+        d.line((60, 6, 63, 22), fill=OLD_WOOD[0])
+    p.part(lost)
+
+    def moss(d, px):
+        over(p.im.load(), KELP[1], [(6, 10), (7, 11), (12, 28), (13, 27), (72, 30), (73, 29), (61, 16), (62, 17), (62, 18)])
+    p.part(moss, False)
+    return p
+
+
+def dive_raft(mended=False):
+    """Leilani's pontoon by the bright coral: boards on two long floats, a diver's flag (white, blue
+    swallowtail). All of it in the water: nothing below 50 (the sand starts at 54)."""
+    p = Pic(76, 62)
+
+    def pontoon(points):  # a long float, its light along the top
+        def draw(d, px):
+            (a, b), (c, e) = points
+            for x, y in line_of((a, b), (c, e)):
+                near = min(x - a, c - x)
+                cut = 2 if near < 1 else 1 if near < 3 else 0
+                d.line((x, y + cut, x, y + 6 - cut), fill=METAL[1])
+                d.point((x, y + cut), fill=METAL[0])
+                d.line((x, y + 5 - cut, x, y + 6 - cut), fill=METAL[2])
+        p.part(draw)
+    if mended:
+        def ripples(d, px):
+            d.line((0, 47, 2, 47), fill=WATER[0])
+            d.line((73, 46, 75, 46), fill=WATER[0])
+        p.part(ripples, False)
+        back_posts(p, (5, 26, 47, 68), 9, 20)
+
+        def rope(d, px):
+            for a, b in ((9, 25), (30, 46), (51, 67)):
+                for x in range(a, b + 1):
+                    px[x, 11 + round(2 * math.sin(math.pi * (x - a) / (b - a)))] = ROPE[0] + (255,)
+        p.part(rope)
+
+        def pole(d, px):
+            d.rectangle((15, 1, 16, 20), fill=WOOD[1])
+        p.part(pole)
+
+        def flag(d, px):
+            d.rectangle((17, 2, 22, 9), fill=CREAM[0])
+            d.polygon([(23, 2), (31, 2), (28, 5), (31, 9), (23, 9)], fill=BINS['blue'][0])
+            d.line((23, 9, 30, 9), fill=BINS['blue'][1])
+        p.part(flag)
+        pontoon(((4, 42), (72, 42)))
+        walkway(p, 6, 70, 17, 38, [(NEW_WOOD if n in (1, 2, 5, 6, 9) else OLD_WOOD, 0, False) for n in range(11)], [])
+        return p
+    pontoon(((3, 9), (27, 12)))  # one float has come off
+    under_water(p, [(x, y) for x in range(32) for y in range(12, 22)], .5)
+    pontoon(((36, 43), (71, 37)))
+    down = [12, 11, 10, None, 7, 6, 5, 4, None, 1, 0]
+    walkway(p, 6, 70, 13, 32, [None if d is None else (OLD_WOOD, d, n in (4, 9)) for n, d in enumerate(down)], [])
+    under_water(p, [(x, y) for x in range(40) for y in range(22, 62) if x + (y * 5 % 4) < 34], .55)
+
+    def stump(d, px):  # what's left of its flagpole
+        d.polygon([(60, 5), (62, 4), (64, 16), (62, 16)], fill=WOOD[1])
+    p.part(stump)
+    return p
+
+
+def weather_mast(mended=False, turn=0):
+    """Erik's: a pole with a wind vane and four cups that go round (`turn`, 0-3), or blown over."""
+    p = Pic(50, 72)
+    if mended:
+        def ropes(d, px):
+            for x in (6, 43):
+                d.line((24, 34, x, 66), fill=ROPE[1])
+        p.part(ropes, False)
+        for x in (4, 41):
+            def peg(d, px):
+                d.rectangle((x, 64, x + 3, 67), fill=WOOD[1])
+            p.part(peg)
+
+        def box(d, px):
+            d.rectangle((18, 44, 31, 56), fill=CREAM[0])
+            d.line((31, 44, 31, 56), fill=CREAM[2])
+            for y in (47, 50, 53):
+                d.line((20, y, 29, y), fill=CREAM[2])
+
+        def pole(d, px):
+            d.rectangle((23, 14, 26, 67), fill=NEW_WOOD[1])
+            d.line((23, 14, 23, 67), fill=NEW_WOOD[0])
+            d.line((26, 14, 26, 67), fill=NEW_WOOD[2])
+            d.rectangle((20, 66, 29, 68), fill=STONE[1])
+        p.part(pole)
+        p.part(box)
+
+        def vane(d, px):
+            d.rectangle((11, 24, 38, 25), fill=METAL[1])
+            d.polygon([(8, 24), (13, 21), (13, 28)], fill=METAL[2])
+            d.polygon([(34, 23), (37, 20), (42, 20), (39, 24), (42, 29), (37, 29), (34, 26)], fill=METAL[1])
+            d.line((37, 20, 42, 20), fill=METAL[0])
+        p.part(vane)
+
+        def arms(d, px):
+            for a in range(4):
+                x = 24.5 + 11 * math.cos(math.pi / 2 * a + math.pi / 8 * turn)
+                y = 12 + 4 * math.sin(math.pi / 2 * a + math.pi / 8 * turn)
+                d.line((24.5, 12, x, y), fill=METAL[2])
+        p.part(arms)
+        for a in sorted(range(4), key=lambda a: math.sin(math.pi / 2 * a + math.pi / 8 * turn)):
+            def cup(d, px):
+                x = round(24.5 + 11 * math.cos(math.pi / 2 * a + math.pi / 8 * turn))
+                y = round(12 + 4 * math.sin(math.pi / 2 * a + math.pi / 8 * turn))
+                d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=RED[1])
+                d.point([(x - 1, y - 1), (x, y - 1)], fill=RED[0])
+            p.part(cup)
+        return p
+
+    def stump(d, px):
+        d.polygon([(22, 54), (24, 51), (25, 54), (27, 52), (27, 67), (22, 67)], fill=OLD_WOOD[1])
+        d.line((22, 54, 22, 67), fill=OLD_WOOD[0])
+        d.rectangle((20, 66, 29, 68), fill=STONE[1])
+    p.part(stump)
+
+    def pole(d, px):  # down on the ice
+        d.polygon([(26, 60), (47, 48), (48, 51), (28, 63)], fill=OLD_WOOD[1])
+        d.line((26, 60, 47, 48), fill=OLD_WOOD[0])
+    p.part(pole)
+
+    def box(d, px):
+        d.polygon([(4, 57), (14, 54), (17, 64), (7, 67)], fill=CREAM[1])
+        for k in (.3, .6):
+            d.line((*mix((4, 57), (7, 67), k), *mix((14, 54), (17, 64), k)), fill=CREAM[2])
+    p.part(box)
+
+    def vane(d, px):
+        d.polygon([(38, 59), (41, 56), (46, 57), (43, 60), (45, 65), (40, 64)], fill=METAL[1])
+        d.line((41, 56, 46, 57), fill=METAL[0])
+    p.part(vane)
+    for x, y in ((13, 49), (35, 67)):
+        def cup(d, px):
+            d.ellipse((x - 2, y - 2, x + 2, y + 2), fill=RED[1])
+            d.point((x - 1, y - 1), fill=RED[0])
+        p.part(cup)
+
+    def rope(d, px):
+        for a, b in (((24, 58), (17, 69)), ((17, 69), (9, 70)), ((30, 64), (33, 70))):
+            d.line((*a, *b), fill=ROPE[1])
+    p.part(rope, False)
     return p
 
 
@@ -1471,6 +1743,1206 @@ def weaving():
     return p
 
 
+# --- The Tropical Reef ---
+
+CORAL = [(208, 136, 120), (178, 100, 94), (138, 72, 78)]
+PLUM = [(176, 130, 168), (142, 98, 140), (106, 70, 110)]
+LAGOON = [(106, 148, 166), (80, 120, 142), (58, 92, 116), (46, 74, 98)]
+WEED = [(118, 154, 92), (86, 124, 76), (58, 92, 64)]
+
+
+def coral_mark(d, cx, cy):
+    stamp(d, cx, cy, ('..c...c....',
+                      '..c.c.C..c.',
+                      'c.C.C.C.cC.',
+                      'cC.cC.C.C..',
+                      '.CcCCcCcC..',
+                      '..CCCCCC...',
+                      '...oCCo....',
+                      '...oCCo....',
+                      '..ooooooo..'), {'c': CORAL[0], 'C': CORAL[1], 'o': CORAL[2]})
+
+
+def shark_mark(d, cx, cy):
+    """A fin, cutting through the water."""
+    stamp(d, cx, cy, ('......ss.....',
+                      '....sSSs.....',
+                      '...sSSS......',
+                      '..sSSSS......',
+                      '.sSSSSSs.....',
+                      'wwSSSSSSww...',
+                      '..ww...wwwww.'), {'s': SLATE[1], 'S': SLATE[2], 'w': WATER[1]})
+
+
+def bottle_mark(d, cx, cy):
+    stamp(d, cx, cy, ('...kk...',
+                      '...gg...',
+                      '...gg...',
+                      '..gGGd..',
+                      '..gwwd..',
+                      '..gwwd..',
+                      '..gwwd..',
+                      '..gGGd..'), {'k': WOOD[2], 'g': GLASS[1], 'G': GLASS[0], 'w': (196, 216, 214), 'd': GLASS[2]})
+
+
+def washer_mark(d, cx, cy):
+    """A washing machine's round window, and a drop of clean water."""
+    stamp(d, cx, cy, ('.mmmmmmm..',
+                      '.mddmmkm..',
+                      '.mmmmmmm..',
+                      '.mmgGgmm.w',
+                      '.mgGggdmww',
+                      '.mggggdmWW',
+                      '.mmgddmmWW',
+                      '.mmmmmmm..'), {'m': METAL[0], 'd': METAL[2], 'k': RED[0], 'g': GLASS[1], 'G': GLASS[0], 'w': WATER[1], 'W': WATER[2]})
+
+
+def branch(d, x, foot, high, tones, wide=3):
+    """A little branching coral."""
+    d.line((x, foot, x, foot - high), fill=tones[1])
+    d.line((x + 1, foot, x + 1, foot - high + 2), fill=tones[2])
+    for k in range(1, wide + 1):
+        side = 1 if k % 2 else -1
+        y = foot - round(high * k / (wide + 1.5))
+        d.line((x, y, x + 2 * side, y - 1), fill=tones[1])
+        d.line((x + 2 * side, y - 1, x + 2 * side, y - 3), fill=tones[0])
+    d.point((x, foot - high), fill=tones[0])
+
+
+def coral_lab():
+    """Long and low, with a big tank of growing coral behind glass."""
+    p = Pic(104, 80, mid=50)
+    foot, x0, x1, top = 74, 6, 94, 46
+    wall(p, x0, top, x1, foot, CREAM, 'plain', posts=False)
+
+    def base(d, px):
+        d.rectangle((x0, foot - 5, x1, foot), fill=CORAL[2])
+        d.line((x0, foot - 5, x1, foot - 5), fill=CORAL[1])
+        d.line((x0, foot, x1, foot), fill=dark(CORAL[2]))
+    p.part(base, False)
+
+    def tank(d, px):
+        d.rectangle((11, top + 5, 52, foot - 7), fill=dark(SLATE[2]))
+        d.rectangle((12, top + 6, 51, foot - 8), fill=WATER[1])
+        d.line((12, top + 6, 51, top + 6), fill=WATER[0])
+        d.rectangle((12, foot - 10, 51, foot - 8), fill=SAND[1])
+        d.line((12, foot - 10, 51, foot - 10), fill=SAND[0])
+        for x, h, t in ((17, 8, CORAL), (24, 5, PLUM), (31, 9, CORAL), (39, 6, BINS['yellow']), (46, 8, PLUM)):
+            branch(d, x, foot - 11, h, t)
+        for x, y in ((27, 54), (36, 57)):  # two small fish
+            d.line((x, y, x + 2, y), fill=BINS['yellow'][0])
+            d.point((x - 1, y), fill=BINS['yellow'][1])
+        d.line((48, top + 9, 50, top + 7), fill=(176, 206, 208))
+        d.line((11, foot - 6, 52, foot - 6), fill=SLATE[0])
+    p.part(tank, False)
+    p.glow(12, top + 6, 51, foot - 8, WATER)
+    door(p, 57, foot - 19, foot, 12, TEAL)
+    window(p, 75, top + 7, 13, 9, CORAL)
+
+    def roof(d, px):  # flat, its top showing
+        d.rectangle((x0 - 3, top - 16, x1 + 3, top - 4), fill=CORAL[0])
+        d.rectangle((x0, top - 13, x1, top - 5), fill=METAL[1])
+        d.line((x0, top - 13, x1, top - 13), fill=METAL[2])
+        d.rectangle((x0 - 3, top - 4, x1 + 3, top + 1), fill=CORAL[1])
+        d.line((x0 - 3, top + 1, x1 + 3, top + 1), fill=CORAL[2])
+    p.part(roof)
+
+    def panels(d, px):  # sun panels, tilted to the light
+        for x in (62, 77):
+            d.polygon([(x + 2, 26), (x + 13, 26), (x + 11, 36), (x, 36)], fill=LAGOON[2])
+            d.line((x + 2, 26, x + 13, 26), fill=LAGOON[0])
+            d.line((x + 1, 31, x + 12, 31), fill=LAGOON[1])
+            d.line((x + 7, 26, x + 6, 36), fill=LAGOON[1])
+    p.part(panels)
+    for x in (24, 38):
+        def leg(d, px):
+            d.rectangle((x, 22, x + 1, 34), fill=METAL[2])
+        p.part(leg)
+    sign(p, 21, 10, 21, 15, coral_mark)
+    return p
+
+
+def coral_site():
+    """Out on the water: a float, and under it a frame hung with bits of growing coral."""
+    p = Pic(42, 44, mid=20)
+
+    def shade(d, px):
+        for box in ((3, 24, 37, 39), (6, 22, 34, 41)):
+            d.ellipse(box, fill=WATER[2])
+    p.part(shade, False)
+
+    def frame(d, px):  # the pole and its arms, seen through the water
+        pole = (176, 192, 190)
+        d.line((20, 20, 20, 39), fill=pole)
+        for y, r in ((26, 12), (32, 14), (38, 10)):
+            d.line((20 - r, y, 20 + r, y), fill=pole)
+    p.part(frame, False)
+
+    def pieces(d, px):
+        for y, xs in ((27, (9, 14, 26, 31)), (33, (7, 12, 17, 24, 29, 33)), (39, (12, 17, 24, 28))):
+            for i, x in enumerate(xs):
+                t = (CORAL, PLUM, BINS['yellow'])[(i + y) % 3]
+                d.rectangle((x, y, x + 1, y + 2), fill=t[1])
+                d.point((x, y), fill=t[0])
+                d.point((x - 1 + 3 * (i % 2), y + 1), fill=t[0])
+    p.part(pieces, False)
+
+    def ripple(d, px):
+        d.line((9, 21, 14, 21), fill=WATER[0])
+        d.line((27, 21, 32, 21), fill=WATER[0])
+    p.part(ripple, False)
+
+    def buoy(d, px):
+        d.ellipse((13, 13, 27, 22), fill=CORAL[1])
+        d.chord((13, 13, 27, 22), 20, 160, fill=CORAL[2])
+        d.ellipse((14, 13, 23, 18), fill=CORAL[0])
+        d.rectangle((13, 17, 27, 18), fill=CREAM[0])
+        d.rectangle((19, 5, 21, 13), fill=CREAM[1])
+        d.line((19, 5, 19, 13), fill=CREAM[0])
+    p.part(buoy)
+
+    def lamp(d, px):
+        d.rectangle((18, 2, 22, 4), fill=GOLD)
+        d.point((18, 2), fill=(244, 220, 150))
+    p.part(lamp)
+    return p
+
+
+def diving_centre():
+    p = Pic(78, 68, mid=35)
+    foot, x0, x1, top = 62, 7, 58, 36
+    wall(p, x0, top, x1, foot, CREAM, 'planks')
+    window(p, 13, top + 7, 9, 9, LAGOON)
+    door(p, 27, foot - 18, foot, 12, LAGOON)
+
+    def suits(d, px):  # wetsuits hung out to dry
+        d.line((42, top + 6, 56, top + 6), fill=WOOD[2])
+        for x, t in ((43, LAGOON), (50, PLUM)):
+            d.rectangle((x, top + 7, x + 4, top + 13), fill=t[2])
+            d.line((x, top + 7, x, top + 11), fill=t[1])
+            d.rectangle((x, top + 14, x + 1, top + 18), fill=t[2])
+            d.rectangle((x + 3, top + 14, x + 4, top + 18), fill=t[2])
+            d.point((x + 2, top + 7), fill=GAP)
+    p.part(suits, False)
+    hip_roof(p, x0, x1, top, 26, 13, 11, LAGOON, 'tiles', out=4)
+
+    def pole(d, px):  # the divers' flag
+        d.rectangle((63, 9, 64, foot), fill=METAL[1])
+        d.line((63, 9, 63, foot), fill=METAL[0])
+    p.part(pole)
+
+    def flag(d, px):
+        d.rectangle((66, 9, 76, 17), fill=RED[1])
+        d.line((66, 9, 76, 9), fill=RED[0])
+        for i in range(11):
+            d.line((66 + i, 9 + round(i * .8), 66 + i, min(17, 10 + round(i * .8))), fill=CREAM[0])
+    p.part(flag)
+    y = BINS['yellow']
+    for x, t in ((60, y), (67, y)):
+        def cylinder(d, px):  # air for the divers
+            d.rectangle((x, foot - 13, x + 5, foot), fill=t[1])
+            d.line((x, foot - 12, x, foot), fill=t[0])
+            d.line((x + 5, foot - 12, x + 5, foot), fill=t[2])
+            d.rectangle((x + 1, foot - 14, x + 4, foot - 14), fill=t[0])
+            d.rectangle((x + 2, foot - 16, x + 3, foot - 15), fill=METAL[1])
+            d.rectangle((x, foot - 4, x + 5, foot), fill=GAP)
+        p.part(cylinder)
+
+    def fish(d, cx, cy):  # a parrotfish
+        stamp(d, cx, cy, ('...ggggg....',
+                          '.gGGGGGGg..p',
+                          'pGkGGGGGGgpp',
+                          'ppGGPGGPGGp.',
+                          '.gGGGGGGg.pp',
+                          '...gPPg....p'), {'g': TEAL[0], 'G': TEAL[1], 'k': GAP, 'p': CORAL[0], 'P': CORAL[1]})
+    sign(p, 23, 9, 19, 13, fish)
+    return p
+
+
+def glassworks():
+    p = Pic(80, 74, mid=36)
+    foot, x0, x1, top = 68, 6, 54, 40
+
+    def chimney(d, px):
+        x, y = 39, 6
+        d.rectangle((x, y + 4, x + 10, top - 6), fill=BRICK[1])
+        for r, q in enumerate(range(y + 4, top - 6, 4)):
+            d.line((x, q + 3, x + 10, q + 3), fill=BRICK[2])
+            d.line((x + (3 if r % 2 else 7), q, x + (3 if r % 2 else 7), q + 2), fill=BRICK[2])
+        d.line((x, y + 4, x, top - 6), fill=BRICK[0])
+        d.rectangle((x - 1, y, x + 11, y + 3), fill=STONE[1])
+        d.line((x - 1, y, x + 11, y), fill=STONE[0])
+        d.line((x + 2, y, x + 8, y), fill=GAP)
+    wall(p, x0, top, x1, foot, BRICK, 'bricks', posts=False)
+
+    def furnace(d, px):  # its arched mouth
+        d.pieslice((14, top + 4, 40, foot + 12), 180, 360, fill=STONE[1])
+        d.rectangle((14, top + 18, 40, foot), fill=STONE[1])
+        for a, b in ((15, top + 14), (17, top + 9), (22, top + 5), (31, top + 5), (37, top + 9), (39, top + 14)):
+            d.point((a, b), fill=STONE[0])
+        d.line((14, foot - 4, 40, foot - 4), fill=STONE[2])
+    p.part(furnace)
+
+    def mouth(d, px):
+        d.pieslice((18, top + 8, 36, foot + 8), 180, 360, fill=GAP)
+        d.rectangle((18, top + 18, 36, foot - 5), fill=GAP)
+        d.rectangle((20, foot - 8, 34, foot - 5), fill=RED[1])
+        d.rectangle((21, foot - 10, 33, foot - 7), fill=(206, 116, 44))
+        d.rectangle((23, foot - 12, 31, foot - 7), fill=(224, 150, 66))
+        d.rectangle((25, foot - 11, 29, foot - 7), fill=(240, 196, 110))
+    p.part(mouth, False)
+    p.glow(18, top + 8, 36, foot - 5, [(240, 196, 110), (224, 150, 66), (206, 116, 44), RED[1]])
+    window(p, 44, top + 8, 7, 8, BRICK)
+    hip_roof(p, x0, x1, top, 28, 11, 10, TILE, 'tiles')
+    p.part(chimney)
+    sign(p, 17, top - 21, 16, 14, bottle_mark)
+
+    def bench(d, px):
+        d.rectangle((57, foot - 11, 76, foot - 9), fill=WOOD[0])
+        d.rectangle((57, foot - 8, 76, foot - 7), fill=WOOD[1])
+        for x in (58, 73):
+            d.rectangle((x, foot - 6, x + 2, foot), fill=WOOD[1])
+            d.line((x + 2, foot - 6, x + 2, foot), fill=WOOD[2])
+    p.part(bench)
+    for x, t, h in ((58, GLASS, 9), (64, WEED, 7), (70, GLASS, 8)):
+        def bottle(d, px):
+            y = foot - 12
+            d.rectangle((x, y - h + 4, x + 4, y), fill=t[1])
+            d.line((x, y - h + 4, x, y), fill=t[0])
+            d.line((x + 1, y - h + 5, x + 1, y - 2), fill=(206, 224, 222))
+            d.rectangle((x + 1, y - h, x + 3, y - h + 3), fill=t[1])
+            d.point((x + 1, y - h), fill=t[0])
+        p.part(bottle)
+    return p
+
+
+def seagrass_area():
+    """A square of shallows roped off, its grass waving under the water."""
+    p = Pic(68, 60, mid=33)
+    x0, x1, y0, y1 = 5, 61, 15, 53
+
+    def bed(d, px):
+        d.rounded_rectangle((x0 + 2, y0 + 2, x1 - 2, y1 - 1), 5, fill=(106, 154, 160))
+        for x, y in ((14, 24), (40, 22), (24, 36), (50, 40), (12, 46), (38, 48)):
+            d.line((x, y, x + 4, y), fill=(130, 172, 172))
+    p.part(bed, False)
+
+    def grass(d, px):
+        for row, (y, n) in enumerate(((29, 9), (39, 10), (50, 9))):
+            for i in range(n):
+                x = x0 + 5 + i * 5 + (row % 2) * 3
+                h = 8 + (i * 5 + row * 3) % 5
+                for k in range(h):
+                    q = x + round(math.sin(k / 2.8 + i + row) * 1.2)
+                    d.point((q, y - k), fill=WEED[2] if k < 2 else WEED[1])
+                    d.point((q + 1, y - k), fill=WEED[1] if k < h - 2 else WEED[0])
+                    if k % 5 == 3:
+                        d.point((q + 2, y - k - 1), fill=WEED[0])
+    p.part(grass, False)
+
+    def horse(d, px):  # and who it's for
+        stamp(d, 34, 35, ('..yy.',
+                          '.yYyy',
+                          'yykY.',
+                          '..Yy.',
+                          '..Yyo',
+                          '..Yyo',
+                          '..yo.',
+                          '...o.',
+                          '.o.o.',
+                          '.ooo.'), {'y': GOLD, 'Y': (206, 160, 84), 'k': GAP, 'o': (166, 116, 66)})
+    p.part(horse)
+
+    def ropes(d, px):
+        rope = ROPE[0]
+        for a, b, c, e in ((x0 + 2, y0, x1 - 2, y0), (x0 + 2, y1, x1 - 2, y1), (x0, y0, x0, y1), (x1, y0, x1, y1)):
+            d.line((a, b, c, e), fill=rope)
+    p.part(ropes, False)
+    for x, y in ((19, y0), (33, y0), (47, y0), (19, y1), (33, y1), (47, y1), (x0, 34), (x1, 34)):
+        def small(d, px):
+            d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=CREAM[0])
+            d.line((x - 1, y + 1, x + 1, y + 1), fill=CREAM[2])
+        p.part(small)
+    t = BINS['yellow']
+    for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+        def float_(d, px):  # a post with a cap, on a float
+            d.ellipse((x - 4, y - 2, x + 4, y + 4), fill=t[1])
+            d.chord((x - 4, y - 2, x + 4, y + 4), 20, 160, fill=t[2])
+            d.line((x - 2, y - 2, x + 1, y - 2), fill=t[0])
+            d.rectangle((x - 1, y - 9, x + 1, y), fill=CREAM[0])
+            d.line((x + 1, y - 9, x + 1, y), fill=CREAM[2])
+            d.rectangle((x - 1, y - 7, x + 1, y - 6), fill=t[1])
+        p.part(float_)
+    return p
+
+
+def shark_zone():
+    """In deep water: a sign standing on a float."""
+    p = Pic(40, 44, mid=19)
+
+    def rings(d, px):
+        d.line((9, 39, 29, 39), fill=WATER[0])
+        d.line((3, 37, 7, 37), fill=WATER[0])
+        d.line((31, 37, 36, 37), fill=WATER[0])
+    p.part(rings, False)
+
+    def buoy(d, px):
+        d.ellipse((7, 27, 31, 37), fill=RED[1])
+        d.chord((7, 27, 31, 37), 15, 165, fill=RED[2])
+        d.ellipse((9, 27, 27, 32), fill=RED[0])
+        d.rectangle((7, 31, 31, 32), fill=CREAM[0])
+    p.part(buoy)
+
+    def post(d, px):
+        d.rectangle((18, 17, 20, 29), fill=METAL[1])
+        d.line((18, 17, 18, 29), fill=METAL[0])
+    p.part(post)
+    sign(p, 8, 5, 22, 13, shark_mark)
+    return p
+
+
+def water_works_clams():
+    """A walled basin of clear shallow water with three beds for the clams, and the pump house behind."""
+    p = Pic(74, 68, mid=36)
+    # (ReefEcosystem.CLAM_BEDS: 19 left, 0 and 15 right of the middle, 14 to 16 below it; the foot's 23 below)
+    foot = 62
+    middle = foot - 23
+    x0, x1, back = 5, 67, middle - 1
+
+    def basin(d, px):  # its rim, seen from a little above
+        d.rounded_rectangle((x0, back, x1, foot), 3, fill=STONE[1])
+        d.rounded_rectangle((x0, back, x1, foot - 4), 3, fill=STONE[0])
+        d.line((x0 + 2, foot, x1 - 2, foot), fill=STONE[2])
+        for x in range(x0 + 7, x1 - 2, 10):
+            d.line((x, foot - 3, x, foot - 1), fill=STONE[2])
+        d.rectangle((x0 + 4, back + 4, x1 - 4, foot - 7), fill=dark(STONE[2]))
+        d.rectangle((x0 + 5, back + 5, x1 - 5, foot - 7), fill=(112, 164, 176))
+        d.rectangle((x0 + 5, back + 5, x1 - 5, back + 6), fill=WATER[1])
+        for x, y in ((14, back + 8), (44, back + 8), (28, foot - 9), (56, foot - 9)):
+            d.line((x, y, x + 4, y), fill=(150, 192, 196))
+        for bx, by in ((-19, 14), (0, 16), (15, 15)):  # sand for each clam to sit in
+            cx, cy = p.mid + bx, middle + by - 1
+            d.ellipse((cx - 7, cy - 4, cx + 7, cy + 3), fill=SAND[1])
+            d.ellipse((cx - 6, cy - 4, cx + 5, cy + 1), fill=SAND[0])
+    p.part(basin)
+
+    # The pump house.
+    wall(p, 8, 20, 32, back + 1, CREAM, 'plain', posts=False)
+    window(p, 12, 25, 7, 7, TEAL)
+    door(p, 21, back - 13, back + 1, 9, TEAL, step=False)
+    hip_roof(p, 8, 32, 20, 16, 8, 7, TEAL, 'metal')
+
+    def tank(d, px):  # the clean water, in glass
+        d.rectangle((43, 14, 60, back + 1), fill=METAL[1])
+        d.rectangle((45, 16, 58, back - 3), fill=GLASS[0])
+        d.rectangle((45, 21, 58, back - 3), fill=WATER[0])
+        d.line((45, 21, 58, 21), fill=(206, 224, 222))
+        d.line((47, 18, 47, back - 6), fill=(206, 224, 222))
+        d.rectangle((57, 22, 58, back - 3), fill=WATER[1])
+        d.rectangle((42, 11, 61, 14), fill=METAL[0])
+        d.line((42, 14, 61, 14), fill=METAL[2])
+        d.rectangle((43, back - 2, 60, back + 1), fill=METAL[2])
+    p.part(tank)
+
+    def pipe(d, px):  # from the basin, up and over into it
+        d.rectangle((35, 7, 37, back + 5), fill=TEAL[1])
+        d.line((35, 7, 35, back + 5), fill=TEAL[0])
+        d.rectangle((35, 5, 52, 7), fill=TEAL[1])
+        d.line((35, 5, 52, 5), fill=TEAL[0])
+        d.rectangle((50, 5, 52, 10), fill=TEAL[1])
+        d.rectangle((34, 26, 38, 28), fill=TEAL[2])
+    p.part(pipe)
+    return p
+
+
+def filter_workshop():
+    p = Pic(80, 66, mid=36)
+    foot, x0, x1, top = 60, 6, 58, 34
+    wall(p, x0, top, x1, foot, WEED, 'boards')
+
+    def shop(d, px):  # its wide front, a washing machine being fitted inside
+        d.rectangle((11, top + 6, 36, foot), fill=dark(WOOD[1]))
+        d.rectangle((12, top + 7, 35, foot), fill=(74, 64, 68))
+        d.line((11, top + 5, 36, top + 5), fill=WOOD[0])
+    p.part(shop, False)
+    p.glow(12, top + 7, 35, foot - 1, [(74, 64, 68)])
+
+    def washer(d, px):
+        d.rectangle((16, foot - 15, 30, foot - 1), fill=METAL[0])
+        d.rectangle((16, foot - 15, 30, foot - 12), fill=METAL[1])
+        d.line((30, foot - 15, 30, foot - 1), fill=METAL[2])
+        d.point((18, foot - 14), fill=RED[0])
+        d.point((20, foot - 14), fill=GREEN[1])
+        d.ellipse((18, foot - 11, 27, foot - 2), fill=METAL[2])
+        d.ellipse((19, foot - 10, 26, foot - 3), fill=GLASS[1])
+        d.line((20, foot - 8, 22, foot - 10), fill=GLASS[0])
+        d.line((21, foot - 5, 25, foot - 6), fill=CORAL[0])
+    p.part(washer)
+    door(p, 42, foot - 18, foot, 11, WOOD)
+    hip_roof(p, x0, x1, top, 26, 11, 9, SLATE, 'metal')
+
+    def drum(d, px):  # a filter, as big as a barrel: its mesh full of caught threads
+        d.rectangle((62, foot - 17, 75, foot), fill=METAL[1])
+        d.ellipse((62, foot - 20, 75, foot - 14), fill=METAL[0])
+        d.ellipse((64, foot - 19, 73, foot - 15), fill=METAL[2])
+        d.rectangle((64, foot - 12, 73, foot - 4), fill=CREAM[0])
+        for y in range(foot - 11, foot - 4, 2):
+            d.line((64, y, 73, y), fill=CREAM[2])
+        for x, y, c in ((66, foot - 10, CORAL[1]), (70, foot - 8, LAGOON[1]), (67, foot - 6, PLUM[1])):
+            d.line((x, y, x + 2, y + 1), fill=c)
+        d.line((62, foot, 75, foot), fill=METAL[3])
+        d.line((62, foot - 16, 62, foot - 1), fill=METAL[0])
+    p.part(drum)
+    sign(p, 23, 7, 18, 13, washer_mark)
+    return p
+
+
+# --- The Deep Sea ---
+
+NAVY = [(92, 118, 146), (68, 92, 122), (48, 68, 96), (38, 54, 78)]
+ORANGE = [(206, 138, 92), (178, 108, 70), (136, 78, 56)]
+SNOW = [(224, 230, 232), (198, 208, 216), (164, 178, 194), (134, 150, 172)]
+
+
+def whale_mark(d, cx, cy):
+    """A sperm whale's tail, going down."""
+    stamp(d, cx, cy, ('.nn.......nn.',
+                      'nNNnn...nnNNn',
+                      '.nNNNn.nNNNn.',
+                      '..nNNNNNNNn..',
+                      '....nNNNn....',
+                      '.....NNN.....',
+                      '.....NNN.....',
+                      'wwww.NNN.wwww',
+                      '..wwwwwwwww..'), {'n': SLATE[1], 'N': SLATE[2], 'w': WATER[1]})
+
+
+def net_mark(d, cx, cy):
+    stamp(d, cx, cy, ('ooooooooooo',
+                      'n.n.n.n.n.n',
+                      '.n.n.n.n.n.',
+                      'n.n.n.n.n.n',
+                      '.n.n.n.n.n.',
+                      '..n.n.n.n..',
+                      '...n.n.n...',
+                      '....n.n....'), {'o': ORANGE[1], 'n': GREEN[2]})
+
+
+def float_ring(p, y, tones, x0=8, x1=30):
+    """The rings on the water round something floating, and its float."""
+    def rings(d, px):
+        d.line((x0 + 3, y + 3, x1 - 3, y + 3), fill=WATER[0])
+        d.line((x0 - 5, y + 1, x0 - 1, y + 1), fill=WATER[0])
+        d.line((x1 + 1, y + 1, x1 + 5, y + 1), fill=WATER[0])
+    p.part(rings, False)
+
+    def body(d, px):
+        d.ellipse((x0, y - 9, x1, y + 1), fill=tones[1])
+        d.chord((x0, y - 9, x1, y + 1), 15, 165, fill=tones[2])
+        d.ellipse((x0 + 2, y - 9, x1 - 4, y - 4), fill=tones[0])
+    p.part(body)
+
+
+def deep_camera(baited=False):
+    """A winch on a float; its cable goes down to a camera with a lamp."""
+    p = Pic(46, 48, mid=19)
+
+    def deep(d, px):  # the lamp's light in the dark water
+        d.ellipse((5, 27, 33, 45), fill=(62, 96, 112))
+        d.ellipse((9, 32, 29, 44), fill=(96, 132, 134))
+    p.part(deep, False)
+    y = BINS['yellow']
+
+    def cable(d, px):
+        d.line((19, 24, 19, 34), fill=dark(METAL[2]))
+    p.part(cable, False)
+
+    def camera(d, px):
+        d.rectangle((13, 34, 25, 42), fill=METAL[2])
+        d.line((13, 34, 25, 34), fill=METAL[0])
+        d.ellipse((15, 35, 21, 41), fill=GAP)
+        d.ellipse((16, 36, 20, 40), fill=GLASS[2])
+        d.point((17, 37), fill=GLASS[0])
+        d.rectangle((23, 36, 24, 39), fill=(240, 220, 150))
+    p.part(camera)
+    if baited:
+        def bait(d, px):  # a tin of bait held out in front
+            d.rectangle((26, 39, 31, 39), fill=METAL[1])
+            d.rectangle((32, 34, 38, 42), fill=RED[1])
+            d.line((32, 34, 38, 34), fill=RED[0])
+            for q in (36, 38, 40):
+                d.line((33, q, 37, q), fill=RED[3])
+        p.part(bait)
+
+    def raft(d, px):
+        d.rectangle((6, 16, 32, 21), fill=y[0])
+        d.line((6, 18, 32, 18), fill=y[1])
+        d.rectangle((6, 22, 32, 25), fill=y[1])
+        d.line((6, 25, 32, 25), fill=y[2])
+        for x in (12, 26):
+            d.line((x, 22, x, 25), fill=y[2])
+    p.part(raft)
+
+    def winch(d, px):
+        d.rectangle((11, 6, 12, 18), fill=METAL[1])
+        d.rectangle((26, 6, 27, 18), fill=METAL[1])
+        d.rectangle((13, 8, 25, 16), fill=NAVY[1])
+        for x in range(14, 25, 2):
+            d.line((x, 8, x, 16), fill=NAVY[2])
+        d.line((13, 8, 25, 8), fill=NAVY[0])
+    p.part(winch)
+
+    def light(d, px):
+        d.rectangle((18, 2, 20, 6), fill=ORANGE[0])
+        d.point((18, 2), fill=GOLD)
+    p.part(light)
+    return p
+
+
+def hydrophone():
+    """A quiet buoy with an aerial; far under it an ear, listening."""
+    p = Pic(40, 48, mid=19)
+
+    def under(d, px):
+        d.ellipse((7, 24, 31, 44), fill=(66, 108, 126))
+        d.line((19, 26, 19, 36), fill=dark(METAL[2]))
+        for r in (6, 9):
+            for a, b in ((200, 340), (20, 160)):
+                d.arc((19 - r, 38 - r // 2 - 1, 19 + r, 38 + r // 2 + 1), a, b, fill=(140, 180, 186))
+    p.part(under, False)
+
+    def ear(d, px):
+        d.rounded_rectangle((17, 35, 21, 42), 2, fill=METAL[1])
+        d.line((17, 36, 17, 41), fill=METAL[0])
+        d.line((17, 39, 21, 39), fill=METAL[3])
+    p.part(ear)
+    float_ring(p, 27, ORANGE)
+
+    def tower(d, px):
+        d.polygon([(14, 21), (24, 21), (21, 9), (17, 9)], fill=ORANGE[1])
+        d.line((14, 21, 17, 9), fill=ORANGE[0])
+        d.line((15, 21, 18, 9), fill=ORANGE[0])
+        d.rectangle((15, 15, 22, 17), fill=NAVY[1])
+        d.line((15, 15, 22, 15), fill=NAVY[0])
+    p.part(tower)
+
+    def aerial(d, px):
+        d.rectangle((19, 2, 19, 8), fill=METAL[0])
+        d.rectangle((17, 4, 21, 4), fill=METAL[0])
+        d.point((19, 1), fill=RED[0])
+    p.part(aerial)
+    return p
+
+
+def deep_sanctuary():
+    p = Pic(40, 46, mid=19)
+    float_ring(p, 39, NAVY)
+
+    def band(d, px):
+        d.line((9, 35, 29, 35), fill=CREAM[0])
+
+    p.part(band, False)
+
+    def post(d, px):
+        d.rectangle((18, 19, 20, 32), fill=METAL[1])
+        d.line((18, 19, 18, 32), fill=METAL[0])
+    p.part(post)
+    sign(p, 9, 5, 20, 15, whale_mark)
+    return p
+
+
+def porthole(p, cx, cy, r, colours=GLASS, frame=METAL):
+    def ring(d, px):
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=frame[1])
+        d.arc((cx - r, cy - r, cx + r, cy + r), 160, 290, fill=frame[0])
+        d.ellipse((cx - r + 2, cy - r + 2, cx + r - 2, cy + r - 2), fill=colours[1])
+        d.chord((cx - r + 2, cy - r + 2, cx + r - 2, cy + r - 2), 30, 150, fill=colours[2])
+        d.point((cx - r + 4, cy - 1), fill=colours[0])
+        d.line((cx - r + 4, cy - 2, cx - r + 6, cy - r + 4), fill=colours[0])
+    p.part(ring)
+    p.glow(cx - r + 2, cy - r + 2, cx + r - 2, cy + r - 2, colours)
+
+
+def deep_centre():
+    """Dark boards like a hull, and one big round window: what the submarine sees."""
+    p = Pic(74, 70, mid=36)
+    foot, x0, x1, top = 64, 6, 66, 37
+    wall(p, x0, top, x1, foot, NAVY, 'boards', foot=4, posts=False)
+    porthole(p, 21, foot - 14, 9, WATER, BINS['yellow'])
+
+    def seen(d, px):  # an anglerfish, its little lamp
+        d.rectangle((20, foot - 13, 23, foot - 11), fill=NAVY[3])
+        d.point([(24, foot - 12), (25, foot - 13), (25, foot - 11)], fill=NAVY[3])
+        d.point((18, foot - 16), fill=(240, 224, 150))
+        d.point([(19, foot - 15), (20, foot - 14)], fill=NAVY[3])
+    p.part(seen, False)
+    door(p, 37, foot - 18, foot, 11, BINS['yellow'])
+    porthole(p, 57, foot - 14, 5)
+
+    def roof(d, px):
+        d.rectangle((x0 - 2, top - 14, x1 + 2, top - 4), fill=NAVY[0])
+        d.rectangle((x0 + 1, top - 11, x1 - 1, top - 5), fill=METAL[2])
+        d.line((x0 + 1, top - 11, x1 - 1, top - 11), fill=METAL[3])
+        d.rectangle((x0 - 2, top - 4, x1 + 2, top + 1), fill=BINS['yellow'][1])
+        d.line((x0 - 2, top - 4, x1 + 2, top - 4), fill=BINS['yellow'][0])
+        d.line((x0 - 2, top + 1, x1 + 2, top + 1), fill=BINS['yellow'][2])
+    p.part(roof)
+    for x in (28, 40):
+        def leg(d, px):
+            d.rectangle((x, 20, x + 1, 30), fill=METAL[2])
+        p.part(leg)
+    sign(p, 23, 6, 23, 15, whale_mark)
+
+    def scope(d, px):  # a periscope for the children
+        d.rectangle((56, 14, 59, 29), fill=METAL[1])
+        d.line((56, 14, 56, 29), fill=METAL[0])
+        d.rectangle((52, 12, 59, 16), fill=METAL[1])
+        d.line((52, 12, 59, 12), fill=METAL[0])
+        d.rectangle((52, 13, 53, 15), fill=GLASS[1])
+    p.part(scope)
+    return p
+
+
+def deep_outpost():
+    """A steel platform on tall legs, its submarine afloat between them."""
+    p = Pic(96, 104, mid=47)
+    foot, x0, x1, deck = 98, 6, 88, 54
+    y = BINS['yellow']
+    for x in (x0 + 20, x1 - 24):  # the legs further back
+        def far(d, px):
+            d.rectangle((x, deck + 10, x + 3, foot - 8), fill=NAVY[3])
+        p.part(far)
+
+    def brace(d, px):
+        for a, b in ((x0 + 5, x0 + 21), (x1 - 21, x1 - 5)):
+            d.line((a, deck + 12, b, foot - 14), fill=NAVY[2], width=2)
+            d.line((b, deck + 12, a, foot - 14), fill=NAVY[2], width=2)
+    p.part(brace)
+
+    def sea(d, px):
+        d.ellipse((24, foot - 13, 72, foot - 1), fill=WATER[2])
+        for a, b, c in ((20, foot - 8, 27), (68, foot - 6, 76), (40, foot, 54)):
+            d.line((a, b, c, b), fill=WATER[0])
+    p.part(sea, False)
+
+    def cable(d, px):
+        d.line((47, deck + 10, 47, 74), fill=dark(METAL[2]))
+    p.part(cable, False)
+
+    def sub(d, px):
+        d.rounded_rectangle((32, 77, 62, 92), 7, fill=y[1])
+        d.line((38, 77, 56, 77), fill=y[0])
+        d.line((35, 79, 39, 79), fill=y[0])
+        d.line((38, 92, 56, 92), fill=y[2])
+        d.rectangle((41, 72, 53, 76), fill=y[1])
+        d.line((41, 72, 53, 72), fill=y[0])
+        d.rectangle((60, 81, 64, 88), fill=y[2])
+        d.ellipse((34, 79, 45, 90), fill=dark(y[1]))
+        d.ellipse((35, 80, 44, 89), fill=GLASS[1])
+        d.line((37, 82, 38, 81), fill=GLASS[0])
+        d.point((37, 83), fill=GLASS[0])
+        for x in (50, 56):
+            d.ellipse((x, 82, x + 3, 85), fill=GLASS[2])
+    p.part(sub)
+
+    def wash(d, px):  # it sits in the water
+        d.rectangle((30, 91, 65, 94), fill=WATER[2])
+        d.line((31, 91, 40, 91), fill=WATER[0])
+        d.line((50, 91, 63, 91), fill=WATER[0])
+    p.part(wash, False)
+    for x in (x0 + 1, x1 - 6):
+        def leg(d, px):
+            d.rectangle((x, deck + 10, x + 5, foot), fill=NAVY[1])
+            d.line((x, deck + 10, x, foot), fill=NAVY[0])
+            d.line((x + 5, deck + 10, x + 5, foot), fill=NAVY[2])
+            for q in (deck + 18, deck + 30):
+                d.rectangle((x, q, x + 5, q + 2), fill=NAVY[2])
+        p.part(leg)
+
+    def top(d, px):
+        d.rectangle((x0 - 1, deck - 2, x1 + 1, deck + 6), fill=METAL[1])
+        d.line((x0 - 1, deck - 2, x1 + 1, deck - 2), fill=METAL[0])
+        for x in range(x0 + 6, x1, 9):
+            d.line((x, deck - 1, x, deck + 6), fill=METAL[2])
+        d.rectangle((x0 - 1, deck + 7, x1 + 1, deck + 11), fill=NAVY[1])
+        d.line((x0 - 1, deck + 7, x1 + 1, deck + 7), fill=NAVY[0])
+        d.line((x0 - 1, deck + 11, x1 + 1, deck + 11), fill=NAVY[2])
+    p.part(top)
+    # The control room.
+    a, b, t = 12, 54, 31
+    wall(p, a, t, b, deck + 3, CREAM, 'plain', posts=False)
+
+    def band(d, px):
+        d.rectangle((a, deck - 2, b, deck + 3), fill=NAVY[1])
+        d.line((a, deck - 2, b, deck - 2), fill=NAVY[0])
+        d.line((a, deck + 3, b, deck + 3), fill=NAVY[2])
+    p.part(band, False)
+    porthole(p, 21, t + 10, 5)
+    porthole(p, 33, t + 10, 5)
+    door(p, 41, deck - 15, deck + 3, 10, BINS['yellow'], step=False)
+
+    def roof(d, px):
+        d.rectangle((a - 2, t - 11, b + 2, t - 3), fill=NAVY[0])
+        d.rectangle((a + 1, t - 9, b - 1, t - 4), fill=METAL[2])
+        d.rectangle((a - 2, t - 3, b + 2, t + 1), fill=NAVY[1])
+        d.line((a - 2, t + 1, b + 2, t + 1), fill=NAVY[2])
+    p.part(roof)
+
+    def mast(d, px):
+        d.rectangle((19, 5, 20, 25), fill=METAL[1])
+        d.line((15, 10, 24, 10), fill=METAL[1])
+        d.line((16, 14, 23, 14), fill=METAL[1])
+        d.point([(19, 4), (20, 4)], fill=RED[0])
+    p.part(mast)
+
+    def dish(d, px):
+        d.rectangle((41, 19, 42, 25), fill=METAL[2])
+        d.ellipse((35, 9, 47, 20), fill=METAL[1])
+        d.ellipse((36, 10, 44, 17), fill=METAL[0])
+        d.line((41, 14, 46, 9), fill=METAL[3])
+    p.part(dish)
+
+    def crane(d, px):
+        d.rectangle((74, 20, 78, deck + 3), fill=y[1])
+        d.line((74, 20, 74, deck + 3), fill=y[0])
+        d.line((78, 20, 78, deck + 3), fill=y[2])
+        d.rectangle((58, 16, 82, 20), fill=y[1])
+        d.line((58, 16, 82, 16), fill=y[0])
+        for i in range(9):
+            d.point([(73 - i, 29 - i), (73 - i, 30 - i)], fill=y[2])
+        d.rectangle((71, deck, 81, deck + 4), fill=METAL[2])
+    p.part(crane)
+
+    def hook(d, px):
+        d.line((61, 21, 61, 33), fill=dark(METAL[2]))
+        d.rectangle((60, 34, 62, 35), fill=METAL[1])
+        d.point([(62, 36), (62, 37), (61, 38), (60, 37)], fill=METAL[1])
+    p.part(hook, False)
+    return p
+
+
+def net_return():
+    p = Pic(80, 66, mid=36)
+    foot, x0, x1, top = 60, 6, 52, 33
+    wall(p, x0, top, x1, foot, NAVY, 'planks')
+    p.shutter = (12, top + 7, 32, foot - 10)  # (nobody's there at night: shut, no light; the owner)
+
+    def shop(d, px):  # open in front: coils of new, marked net on the shelf
+        d.rectangle((11, top + 6, 33, foot - 9), fill=dark(NAVY[2]))
+        d.rectangle((12, top + 7, 32, foot - 10), fill=(66, 60, 70))
+        for x, t in ((13, GREEN), (20, ORANGE), (27, TEAL)):
+            d.ellipse((x, foot - 16, x + 5, foot - 11), fill=t[1])
+            d.ellipse((x + 2, foot - 14, x + 3, foot - 13), fill=t[2])
+            d.line((x + 1, foot - 16, x + 3, foot - 16), fill=t[0])
+        d.rectangle((9, foot - 9, 35, foot - 7), fill=WOOD[0])
+        d.rectangle((11, foot - 6, 33, foot), fill=WOOD[1])
+        for x in range(16, 33, 6):
+            d.line((x, foot - 6, x, foot), fill=WOOD[2])
+    p.part(shop, False)
+    door(p, 38, foot - 18, foot, 10, WOOD)
+    hip_roof(p, x0, x1, top, 26, 11, 9, NAVY, 'metal')
+
+    def bin_(d, px):  # the big bin the old nets go in
+        g = GREEN
+        d.rectangle((57, foot - 15, 75, foot), fill=METAL[1])
+        d.line((57, foot - 15, 57, foot), fill=METAL[0])
+        d.line((75, foot - 15, 75, foot), fill=METAL[2])
+        d.rectangle((57, foot - 2, 75, foot), fill=METAL[2])
+        for x in range(60, 74, 4):
+            d.line((x, foot - 12, x, foot - 4), fill=METAL[2])
+        d.rectangle((56, foot - 17, 76, foot - 15), fill=METAL[0])
+
+    def heap(d, px):
+        d.pieslice((58, foot - 30, 74, foot - 6), 180, 360, fill=GREEN[2])
+        for i in range(-3, 6):
+            over(px, GREEN[0], line_of((57 + i * 4, foot - 16), (63 + i * 4, foot - 30)))
+            over(px, GREEN[1], line_of((63 + i * 4, foot - 16), (57 + i * 4, foot - 30)))
+    p.part(heap)
+
+    def floats(d, px):
+        for x, y in ((60, foot - 22), (66, foot - 28), (71, foot - 21)):
+            d.ellipse((x, y, x + 3, y + 3), fill=ORANGE[1])
+            d.point((x + 1, y), fill=ORANGE[0])
+    p.part(floats)
+    p.part(bin_)
+    sign(p, 20, 7, 18, 13, net_mark)
+    return p
+
+
+def dive_control():
+    """A narrow tower on the shore, its glass room looking out over the dark water."""
+    p = Pic(50, 88, mid=24)
+    foot, x0, x1 = 84, 12, 36
+    wall(p, x0, 40, x1, foot, CREAM, 'plain', foot=6, posts=False)
+
+    def bands(d, px):
+        for y in (52, 53, 54, 55):
+            d.line((x0, y, x1, y), fill=NAVY[1] if y > 52 else NAVY[0])
+    p.part(bands, False)
+    door(p, 19, foot - 18, foot, 11, NAVY)
+    porthole(p, 24, 49, 5)
+
+    def floor(d, px):  # the balcony round the glass room
+        d.rectangle((5, 34, 43, 38), fill=METAL[1])
+        d.line((5, 34, 43, 34), fill=METAL[0])
+        d.rectangle((5, 39, 43, 41), fill=NAVY[1])
+        d.line((5, 41, 43, 41), fill=NAVY[2])
+    p.part(floor)
+
+    def glass(d, px):
+        d.rectangle((9, 21, 39, 34), fill=NAVY[1])
+        d.line((9, 21, 9, 34), fill=NAVY[0])
+        d.rectangle((11, 23, 37, 31), fill=GLASS[1])
+        d.rectangle((11, 30, 37, 31), fill=GLASS[2])
+        d.line((11, 23, 37, 23), fill=GLASS[2])
+        for x in (19, 28):
+            d.line((x, 23, x, 31), fill=NAVY[2])
+        for x in (13, 21, 30):
+            d.line((x, 27, x + 2, 25), fill=GLASS[0])
+    p.part(glass)
+    p.glow(11, 23, 37, 31)
+
+    def roof(d, px):
+        d.polygon([(6, 21), (12, 13), (36, 13), (42, 21)], fill=NAVY[1])
+        d.polygon([(6, 21), (12, 13), (15, 13), (11, 21)], fill=NAVY[0])
+        d.polygon([(42, 21), (36, 13), (33, 13), (38, 21)], fill=NAVY[2])
+        d.line((12, 13, 36, 13), fill=NAVY[0])
+        d.rectangle((6, 20, 42, 21), fill=NAVY[2])
+    p.part(roof)
+
+    def aerial(d, px):
+        d.rectangle((16, 3, 17, 13), fill=METAL[1])
+        d.line((13, 6, 20, 6), fill=METAL[1])
+        d.line((14, 9, 19, 9), fill=METAL[1])
+        d.point([(16, 2), (17, 2)], fill=RED[0])
+    p.part(aerial)
+
+    def lamp(d, px):
+        d.rectangle((29, 8, 33, 13), fill=METAL[2])
+        d.rectangle((30, 9, 32, 11), fill=GOLD)
+    p.part(lamp)
+    return p
+
+
+# --- The Polar Ocean ---
+
+def seal_mark(d, cx, cy):
+    """A ringed seal's face: big dark eyes, whiskers."""
+    stamp(d, cx, cy, ('...ggggggg...',
+                      '..ggGGGGGgg..',
+                      '.gGGGGGGGGGg.',
+                      '.gGkkGGGkkGg.',
+                      '.gGkkGGGkkGg.',
+                      '.gGGGkkkGGGg.',
+                      'w.gppkkkppg.w',
+                      '.wgpppkpppgw.',
+                      '...ppppppp...'), {'g': SLATE[1], 'G': SLATE[0], 'p': CREAM[1], 'k': GAP, 'w': SLATE[2]})
+
+
+def paw_mark(d, cx, cy):
+    stamp(d, cx, cy, ('...kk.kk...',
+                      '.k.kk.kk.k.',
+                      'kk.......kk',
+                      'k..kkkkk..k',
+                      '..kkkkkkk..',
+                      '..kkkkkkk..',
+                      '...kkkkk...'), {'k': SLATE[3]})
+
+
+def tern_mark(d, cx, cy):
+    """An Arctic tern: a black cap, a red bill, a long forked tail."""
+    stamp(d, cx, cy, ('ss..........',
+                      '.sss....kk..',
+                      '..ssssskkkk.',
+                      '...sssswwrrr',
+                      't.sswwwww...',
+                      '.ttwwww.....',
+                      't...........'), {'s': METAL[2], 'k': GAP, 'w': METAL[0], 'r': RED[0], 't': METAL[2]})
+
+
+def polar_station():
+    """On legs above the snow: white walls, an orange band, a mast and a dish."""
+    p = Pic(80, 82, mid=38)
+    foot, x0, x1, top, floor = 76, 6, 70, 34, 63
+
+    def under(d, px):
+        d.rectangle((x0 + 2, floor + 4, x1 - 2, foot - 4), fill=dark(SLATE[2]))
+    p.part(under)
+    for x in (x0 + 2, 33, x1 - 5):
+        def leg(d, px):
+            d.rectangle((x, floor + 3, x + 3, foot), fill=METAL[1])
+            d.line((x, floor + 3, x, foot), fill=METAL[0])
+            d.line((x + 3, floor + 3, x + 3, foot), fill=METAL[2])
+            d.rectangle((x - 1, foot - 1, x + 4, foot), fill=METAL[2])
+        p.part(leg)
+    wall(p, x0, top, x1, floor, CREAM, 'plain', posts=False)
+
+    def band(d, px):
+        d.rectangle((x0, floor - 9, x1, floor - 5), fill=ORANGE[1])
+        d.line((x0, floor - 9, x1, floor - 9), fill=ORANGE[0])
+        d.line((x0, floor - 5, x1, floor - 5), fill=ORANGE[2])
+        d.rectangle((x0, floor - 1, x1, floor), fill=METAL[2])
+        for x in (26, 48):
+            d.line((x, top + 3, x, floor - 10), fill=CREAM[2])
+    p.part(band, False)
+    window(p, 11, top + 7, 11, 8, ORANGE)
+    window(p, 30, top + 7, 11, 8, ORANGE)
+    door(p, 52, floor - 18, floor, 12, ORANGE, step=False)
+
+    def steps(d, px):
+        for i in range(4):
+            d.rectangle((50, floor + 2 + i * 3, 65, floor + 3 + i * 3), fill=METAL[0])
+            d.line((50, floor + 4 + i * 3, 65, floor + 4 + i * 3), fill=METAL[2])
+    p.part(steps)
+
+    def roof(d, px):  # rounded over, snow lying on it
+        d.rounded_rectangle((x0 - 2, top - 14, x1 + 2, top + 1), 4, fill=ORANGE[1])
+        d.rectangle((x0 - 2, top - 3, x1 + 2, top + 1), fill=ORANGE[1])
+        d.line((x0 - 2, top + 1, x1 + 2, top + 1), fill=ORANGE[2])
+        d.rounded_rectangle((x0, top - 14, x1, top - 5), 3, fill=SNOW[1])
+        d.line((x0 + 3, top - 14, x1 - 3, top - 14), fill=SNOW[0])
+        for x, w in ((x0 + 6, 9), (30, 6), (52, 10)):  # it hangs over the edge here and there
+            d.rectangle((x, top - 5, x + w, top - 3), fill=SNOW[1])
+            d.line((x + 1, top - 2, x + w - 1, top - 2), fill=SNOW[2])
+    p.part(roof)
+
+    def mast(d, px):
+        d.rectangle((15, 5, 16, 25), fill=METAL[1])
+        d.line((12, 8, 19, 8), fill=METAL[1])
+        d.rectangle((11, 6, 12, 8), fill=RED[1])
+        d.rectangle((19, 6, 20, 8), fill=RED[1])
+        d.line((13, 14, 18, 14), fill=METAL[1])
+    p.part(mast)
+
+    def dish(d, px):
+        d.rectangle((58, 19, 60, 26), fill=METAL[2])
+        d.ellipse((50, 6, 66, 21), fill=METAL[1])
+        d.ellipse((51, 7, 62, 17), fill=METAL[0])
+        d.line((58, 13, 65, 6), fill=METAL[3])
+        d.point((65, 6), fill=RED[0])
+    p.part(dish)
+    return p
+
+
+def polar_centre():
+    """A long rounded hut, dug in against the wind, with a big window on the ice."""
+    p = Pic(76, 66, mid=37)
+    foot, x0, x1, top = 60, 5, 69, 36
+
+    def hut_(d, px):  # its rounded roof comes right down over the sides
+        d.rounded_rectangle((x0, 18, x1, foot + 12), 14, fill=ORANGE[1])
+        d.rectangle((x0, foot + 1, x1, foot + 13), fill=(0, 0, 0, 0))
+        d.rounded_rectangle((x0 + 1, 18, x1 - 1, 40), 13, fill=ORANGE[0])
+        d.rounded_rectangle((x0 + 1, 24, x1 - 1, 60), 13, fill=ORANGE[1])
+        d.rectangle((x0 + 1, 48, x1 - 1, foot), fill=ORANGE[1])
+        for x in range(x0 + 11, x1 - 5, 11):
+            d.line((x, 19, x, foot), fill=ORANGE[2])
+        d.line((x1, 32, x1, foot), fill=ORANGE[2])
+    p.part(hut_)
+
+    def snow(d, px):
+        d.polygon([(x0 + 8, 23), (x0 + 13, 18), (x1 - 13, 18), (x1 - 8, 23), (x1 - 16, 25), (x1 - 23, 23), (x1 - 31, 26), (x0 + 28, 24), (x0 + 19, 27)], fill=SNOW[1])
+        d.line((x0 + 13, 18, x1 - 13, 18), fill=SNOW[0])
+    p.part(snow, False)
+
+    def front(d, px):
+        d.rectangle((13, top, 61, foot), fill=CREAM[1])
+        d.line((13, top, 61, top), fill=CREAM[2])
+        d.line((13, top + 1, 13, foot), fill=CREAM[0])
+        d.rectangle((13, foot - 2, 61, foot), fill=STONE[2])
+    p.part(front)
+
+    def pane(d, px):
+        d.rectangle((17, top + 5, 38, foot - 6), fill=dark(ORANGE[1]))
+        d.rectangle((18, top + 6, 37, foot - 7), fill=GLASS[1])
+        d.rectangle((18, foot - 9, 37, foot - 7), fill=GLASS[2])
+        d.line((27, top + 6, 27, foot - 7), fill=dark(ORANGE[1]))
+        for x in (20, 30):
+            d.line((x, top + 10, x + 3, top + 7), fill=GLASS[0])
+        d.line((17, foot - 5, 38, foot - 5), fill=ORANGE[0])
+    p.part(pane, False)
+    p.glow(18, top + 6, 37, foot - 7)
+    door(p, 45, foot - 18, foot, 12, NAVY)
+    sign(p, 27, 5, 21, 14, seal_mark)
+
+    def drift(d, px):  # snow blown up against it
+        d.pieslice((-3, foot - 9, 14, foot + 9), 180, 360, fill=SNOW[1])
+        d.pieslice((60, foot - 7, 75, foot + 7), 180, 360, fill=SNOW[1])
+        d.arc((-3, foot - 9, 14, foot + 9), 200, 300, fill=SNOW[0])
+        d.arc((60, foot - 7, 75, foot + 7), 200, 300, fill=SNOW[0])
+        d.rectangle((0, foot + 1, 75, foot + 5), fill=(0, 0, 0, 0))
+    p.part(drift)
+    return p
+
+
+def lair(p, x0, x1, y0, foot, hole=True):
+    """A mound of packed snow; its way in, in shadow."""
+    def mound(d, px):
+        w = x1 - x0
+        d.polygon([(x0, foot), (x0, foot - 5), (x0 + w * .12, y0 + 7), (x0 + w * .3, y0 + 1), (x0 + w * .55, y0), (x0 + w * .8, y0 + 4),
+                   (x1 - 1, foot - 7), (x1, foot)], fill=SNOW[1])
+        d.polygon([(x0 + w * .16, y0 + 8), (x0 + w * .32, y0 + 1), (x0 + w * .56, y0), (x0 + w * .7, y0 + 3), (x0 + w * .4, y0 + 6)], fill=SNOW[0])
+        d.polygon([(x1 - w * .2, y0 + 7), (x1 - 1, foot - 7), (x1, foot), (x1 - w * .3, foot)], fill=SNOW[2])
+        d.line((x0, foot, x1, foot), fill=SNOW[2])
+        for a, b in ((.2, .55), (.62, .38)):
+            d.line((x0 + w * a, y0 + (foot - y0) * b, x0 + w * a + 3, y0 + (foot - y0) * b), fill=SNOW[2])
+    p.part(mound)
+    if hole:
+        def way_in(d, px):
+            c = (x0 + x1) // 2
+            d.pieslice((c - 6, foot - 10, c + 6, foot + 8), 180, 360, fill=NAVY[3])
+            d.arc((c - 7, foot - 11, c + 7, foot + 9), 190, 350, fill=SNOW[3])
+            d.rectangle((c - 8, foot + 1, c + 8, foot + 9), fill=(0, 0, 0, 0))
+        p.part(way_in, False)
+
+
+def seal_zone(level=1):
+    p = Pic(56, 50, mid=27)
+    foot = 44
+    if level > 1:  # a fence of planks to break the wind
+        def fence(d, px):
+            for i in range(3 + 2 * (level == 3)):
+                x = 6 + i * 5
+                d.rectangle((x, 18 + i % 2, x + 3, 36), fill=WOOD[1])
+                d.line((x, 18 + i % 2, x, 36), fill=WOOD[0])
+            d.rectangle((5, 23, 10 + 5 * (2 + 2 * (level == 3)), 24), fill=WOOD[2])
+        p.part(fence)
+    if level == 3:
+        lair(p, 7, 27, 24, 40, hole=False)
+    if level == 1:
+        lair(p, 10, 40, 24, foot)
+    else:
+        lair(p, 8 if level == 2 else 16, 42 if level == 2 else 46, 22, foot)
+
+    def water(d, px):  # a breathing hole in the ice
+        x = 1 if level == 1 else 0
+        d.ellipse((x, foot - 5, x + 9, foot), fill=WATER[2])
+        d.arc((x, foot - 5, x + 9, foot), 180, 350, fill=SNOW[3])
+        d.line((x + 3, foot - 2, x + 6, foot - 2), fill=WATER[0])
+    p.part(water)
+
+    def post(d, px):
+        d.rectangle((44, 18, 46, foot - 1), fill=WOOD[1])
+        d.line((44, 18, 44, foot - 1), fill=WOOD[0])
+    p.part(post)
+    sign(p, 35, 6, 19, 13, seal_mark)
+    return p
+
+
+def den_area():
+    """A hollow among the rocks, snow lying over it, and a sign asking for quiet."""
+    p = Pic(54, 48, mid=25)
+    foot = 43
+
+    def rocks(d, px):
+        d.polygon([(4, foot), (4, 32), (9, 23), (17, 18), (28, 17), (36, 22), (41, 32), (41, foot)], fill=STONE[1])
+        d.polygon([(4, 32), (9, 23), (17, 18), (22, 24), (12, 30), (7, foot - 6)], fill=STONE[0])
+        d.polygon([(36, 22), (41, 32), (41, foot), (33, foot), (34, 31)], fill=STONE[2])
+        d.line((14, 33, 11, foot - 2), fill=STONE[2])
+        d.line((4, foot, 41, foot), fill=STONE[2])
+    p.part(rocks)
+
+    def cave(d, px):
+        d.pieslice((13, 26, 32, foot + 16), 180, 360, fill=GAP)
+        d.rectangle((12, foot + 1, 33, foot + 17), fill=(0, 0, 0, 0))
+    p.part(cave, False)
+
+    def snow(d, px):
+        d.polygon([(8, 25), (16, 18), (28, 16), (36, 21), (38, 26), (33, 24), (29, 26), (24, 22), (18, 25), (13, 24), (10, 28)], fill=SNOW[1])
+        d.line((16, 18, 28, 16), fill=SNOW[0])
+        d.line((11, 23, 16, 18), fill=SNOW[0])
+    p.part(snow)
+
+    def post(d, px):
+        d.rectangle((43, 18, 45, foot), fill=WOOD[1])
+        d.line((43, 18, 43, foot), fill=WOOD[0])
+    p.part(post)
+    sign(p, 35, 6, 17, 12, paw_mark)
+    return p
+
+
+def tern_area():
+    """Bare stones, two scrapes with eggs in them, and a sign."""
+    p = Pic(48, 44, mid=22)
+    foot = 38
+
+    def ground(d, px):
+        d.ellipse((3, 21, 41, foot + 1), fill=STONE[2])
+        d.ellipse((4, 21, 38, foot - 2), fill=STONE[1])
+        for x, y in ((9, 26), (30, 25), (21, 24), (34, 31), (13, 34)):
+            d.rectangle((x, y, x + 1, y), fill=STONE[0])
+    p.part(ground)
+
+    def nest(cx, cy, eggs):
+        def draw(d, px):
+            d.ellipse((cx - 7, cy - 3, cx + 7, cy + 4), fill=STONE[0])
+            d.ellipse((cx - 5, cy - 2, cx + 5, cy + 3), fill=MUD[2])
+            for i in range(8):
+                a = math.pi * i / 4 + .3
+                d.point((round(cx + 6 * math.cos(a)), round(cy + 3 * math.sin(a))), fill=STONE[2])
+            for i in range(eggs):
+                x = cx - 1 + (i - (eggs - 1) / 2) * 4
+                d.ellipse((x, cy - 2, x + 2, cy + 1), fill=SAND[0])
+                d.point((x + 1, cy), fill=MUD[1])
+        p.part(draw, False)
+    nest(14, 30, 2)
+    nest(29, 33, 1)
+
+    def post(d, px):
+        d.rectangle((35, 15, 37, 29), fill=WOOD[1])
+        d.line((35, 15, 35, 29), fill=WOOD[0])
+    p.part(post)
+    sign(p, 26, 4, 19, 12, tern_mark)
+    return p
+
+
+def core_drill():
+    """Three legs over a hole in the old ice; the cores it has brought up lie in their rack."""
+    p = Pic(56, 62, mid=26)
+    foot = 56
+
+    def hole(d, px):
+        d.ellipse((15, foot - 8, 37, foot), fill=SNOW[2])
+        d.ellipse((20, foot - 6, 32, foot - 2), fill=NAVY[2])
+    p.part(hole)
+
+    def far_leg(d, px):
+        d.line((26, 8, 26, foot - 10), fill=METAL[2], width=2)
+    p.part(far_leg)
+
+    def drill(d, px):
+        d.rectangle((24, 24, 28, foot - 5), fill=METAL[0])
+        for y in range(28, foot - 5, 4):
+            d.line((24, y + 1, 28, y - 1), fill=METAL[2])
+        d.rectangle((21, 18, 31, 27), fill=ORANGE[1])
+        d.line((21, 18, 31, 18), fill=ORANGE[0])
+        d.line((21, 27, 31, 27), fill=ORANGE[2])
+        d.rectangle((24, 21, 28, 24), fill=METAL[2])
+    p.part(drill)
+    for a, b in ((26, 10), (27, 43)):
+        def leg(d, px):
+            for x, y in line_of((a, 7), (b, foot - 1)):
+                d.rectangle((x - 1, y, x + 1, y), fill=METAL[1])
+                d.point((x - 1, y), fill=METAL[0])
+        p.part(leg)
+
+    def cap(d, px):
+        d.rectangle((23, 4, 30, 9), fill=METAL[1])
+        d.line((23, 4, 30, 4), fill=METAL[0])
+        d.rectangle((26, 1, 27, 3), fill=RED[0])
+    p.part(cap)
+
+    def rack(d, px):  # layer on layer of old ice
+        d.rectangle((38, foot - 14, 54, foot), fill=WOOD[1])
+        d.line((38, foot - 14, 54, foot - 14), fill=WOOD[0])
+        for y in (foot - 11, foot - 7, foot - 3):
+            d.rectangle((40, y - 1, 52, y + 1), fill=SNOW[0])
+            for x, c in ((42, 1), (45, 2), (47, 1), (50, 2)):
+                d.line((x, y - 1, x, y + 1), fill=(WATER[0], WATER[1])[c - 1])
+    p.part(rack)
+    return p
+
+
 HOME = {'tent': tent, 'house': house, 'house_2': lambda: house(2), 'house_3': lambda: house(3),
         'recycling_centre': recycling, 'recycling_centre_2': lambda: recycling(2), 'recycling_centre_3': lambda: recycling(3),
         'turtle_sanctuary/turtle_protection_area': turtle_area, 'turtle_sanctuary/turtle_protection_area_2': lambda: turtle_area(2),
@@ -1479,19 +2951,39 @@ HOME = {'tent': tent, 'house': house, 'house_2': lambda: house(2), 'house_3': la
         'people/field_camp': field_camp, 'people/lighthouse': lighthouse}
 KELP_FOREST = {'kelp_research_platform/kelp_research_platform': kelp_platform, 'kelp_discovery_centre/kelp_discovery_centre': kelp_centre,
                'kelp_restoration_site/kelp_restoration_site': kelp_site, 'otter_habitat/otter_habitat': otter_habitat,
-               'source/refill_bar': refill_stall, 'people/hut': hut, 'people/old_jetty': old_jetty}
+               'source/refill_bar': refill_stall, 'people/hut': hut}
 MANGROVE = {'eco_lodge/eco_lodge': eco_lodge, 'waterworks_station/waterworks_station': waterworks,
             'water_gate/water_gate_open': water_gate, 'water_gate/water_gate_closed': lambda: water_gate(True),
             'crab_habitat/crab_habitat': crab_habitat, 'crocodile_zone/crocodile_zone': croc_zone,
             'source/weaving_workshop': weaving}
-ALL = {**HOME, **KELP_FOREST, **MANGROVE}
+MENDING = {'people/lighthouse_out': lambda: lighthouse(True), 'mending/bucket': bucket,
+           **{'mending/%s%s' % (n, '' if ok else '_broken'): (lambda f=f, ok=ok: f(ok)) for n, f in
+              (('jetty', old_jetty), ('boardwalk', boardwalk), ('dive_raft', dive_raft)) for ok in (False, True)},
+           'mending/well': well,
+           'mending/weather_mast_broken': weather_mast, **{'mending/weather_mast_%d' % i: (lambda i=i: weather_mast(True, i)) for i in range(4)}}
+REEF = {'reef/coral_restoration_lab': coral_lab, 'reef/coral_restoration_site': coral_site, 'reef/reef_diving_centre': diving_centre,
+        'reef/glassworks': glassworks, 'reef/seagrass_protection_area': seagrass_area, 'reef/shark_protection_zone': shark_zone,
+        'reef/water_treatment_facility': water_works_clams, 'source/filter_workshop': filter_workshop}
+DEEP_SEA = {'deep/deep_camera': deep_camera, 'deep/deep_camera_baited': lambda: deep_camera(True), 'deep/hydrophone_buoy': hydrophone,
+            'deep/deep_sanctuary': deep_sanctuary, 'deep/deep_discovery_centre': deep_centre, 'deep/deep_ocean_outpost': deep_outpost,
+            'source/net_return_point': net_return, 'people/dive_control': dive_control}
+POLAR = {'polar/polar_research_station': polar_station, 'polar/polar_research_centre': polar_centre, 'polar/seal_pupping_zone': seal_zone,
+         'polar/seal_pupping_zone_2': lambda: seal_zone(2), 'polar/seal_pupping_zone_3': lambda: seal_zone(3), 'polar/quiet_den_area': den_area,
+         'polar/tern_nesting_area': tern_area, 'polar/ice_core_drill': core_drill}
+ALL = {**HOME, **KELP_FOREST, **MANGROVE, **MENDING, **REEF, **DEEP_SEA, **POLAR}
 
 # How far below the middle of its tiles each one's foot is, in game pixels (31: two tiles deep, less
 # a little ground in front). People's places stand on their picture's bottom edge instead.
 FEET = {'tent': 17, 'house': 22, 'house_2': 22, 'house_3': 22, 'dolphin_viewing_area': 29, 'source/box_return_depot': 21,
         'kelp_discovery_centre/kelp_discovery_centre': 27, 'kelp_restoration_site/kelp_restoration_site': 14, 'source/refill_bar': 21,
         'crab_habitat/crab_habitat': 15, 'crocodile_zone/crocodile_zone': 14, 'eco_lodge/eco_lodge': 24, 'source/weaving_workshop': 21,
-        'water_gate/water_gate_open': 14, 'water_gate/water_gate_closed': 14}
+        'water_gate/water_gate_open': 14, 'water_gate/water_gate_closed': 14, 'reef/coral_restoration_site': 15,
+        'reef/reef_diving_centre': 23, 'reef/glassworks': 23, 'reef/seagrass_protection_area': 29, 'reef/shark_protection_zone': 15,
+        'reef/water_treatment_facility': 23, 'source/filter_workshop': 23, 'deep/deep_camera': 15, 'deep/deep_camera_baited': 15,
+        'deep/hydrophone_buoy': 15, 'deep/deep_sanctuary': 15, 'deep/deep_discovery_centre': 18, 'deep/deep_ocean_outpost': 29,
+        'source/net_return_point': 21, 'polar/polar_research_station': 26, 'polar/polar_research_centre': 18, 'polar/seal_pupping_zone': 14,
+        'polar/seal_pupping_zone_2': 14, 'polar/seal_pupping_zone_3': 14, 'polar/quiet_den_area': 14, 'polar/tern_nesting_area': 14,
+        'polar/ice_core_drill': 15}
 DEEP = 31
 
 
@@ -1550,6 +3042,9 @@ def shut(pic):
 
 def save(name, pic, folder):
     """At twice the size, its foot and middle where they belong."""
+    if name.startswith('mending/'):  # (the whole canvas: broken and mended line up)
+        pic.im.resize((pic.im.width * 2, pic.im.height * 2), 0).save(os.path.join(folder, name + '.png'))
+        return 0, 0
     left, top, right, bottom = pic.im.getbbox()
     mid = pic.mid if pic.mid is not None else (left + right) / 2
     wide = math.ceil(max(mid - left, right - mid)) + 1

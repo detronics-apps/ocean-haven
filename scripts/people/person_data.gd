@@ -33,6 +33,9 @@ extends Resource
 ## Where the lamp is in the place's picture, in its own pixels (a lighthouse: LighthouseLamp shines
 ## there at night). Zero = no lamp.
 @export var lamp := Vector2.ZERO
+## Its picture while its lamp is out, until the ranger has mended this (a RepairData id): Bram's.
+@export var place_broken: Texture2D
+@export var mended_by: StringName
 ## Where its door is, in the picture's own pixels from its left (-1: the middle): they go in there
 ## for the night.
 @export var door := -1.0

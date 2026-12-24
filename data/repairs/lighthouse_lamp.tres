@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RepairData" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/repair_data.gd" id="1_r"]
+
+[resource]
+script = ExtResource("1_r")
+id = &"lighthouse_lamp"
+region = &"deep_sea"
+person = &"bram"
+display_name = "Lighthouse lamp"
+short_name = "lamp"
+spot = Vector2(15345, 636)
+offset = Vector2(0, -90)

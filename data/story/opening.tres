@@ -5,33 +5,24 @@
 
 [sub_resource type="Resource" id="Page_0"]
 script = ExtResource("2_p")
-picture = &"beach_then"
-text = "When Maya was six, she and her mum counted turtles on this beach until the lantern ran out."
-sound = &"open"
+picture = &"storm_film"
+film = 13.5
 
 [sub_resource type="Resource" id="Page_1"]
 script = ExtResource("2_p")
-picture = &"notebook"
-text = "Every spring, Mum wrote the number down.
-
-Every spring, it was smaller."
+picture = &"net_sinks"
+film = 5.0
 
 [sub_resource type="Resource" id="Page_2"]
 script = ExtResource("2_p")
-picture = &"beach_now"
-text = "Then they moved away.
-
-Years later, Maya came back to count again. It didn't take long."
-
-[sub_resource type="Resource" id="Page_3"]
-script = ExtResource("2_p")
 picture = &"letter"
-text = "So she wrote a letter, and she sent it a long way.
+text = "Years later, somebody wrote a letter.
 
 It was for you."
+cut = true
 
 [resource]
 script = ExtResource("1_s")
 id = &"opening"
 title = "How it began"
-pages = Array[ExtResource("2_p")]([SubResource("Page_0"), SubResource("Page_1"), SubResource("Page_2"), SubResource("Page_3")])
+pages = Array[ExtResource("2_p")]([SubResource("Page_0"), SubResource("Page_1"), SubResource("Page_2")])

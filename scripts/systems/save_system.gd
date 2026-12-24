@@ -558,6 +558,7 @@ func load_from(world: Node, path: String) -> bool:
 		get_tree().call_group("hud", "show_toast", "Some islands need your fleet's upgrades first. Explore them again once your fleet is ready!")
 	if "TurtleSanctuarySite" in state.get("built", []):  # saves from before free placement
 		build_mode.add_building(DataFiles.res("res://data/buildings/turtle_protection_area.tres"), Vector2i(8, -1))
+	get_tree().call_group("repairs", "show_state")  # what's been mended (the jetty's planks to stand on)
 	ControlledBody.water_until = float(state.get("water_until", -1.0))
 	ControlledBody.food_until = float(state.get("food_until", -1.0))
 	if _fishing(world):

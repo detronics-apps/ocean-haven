@@ -216,7 +216,7 @@ func _blocked(cell: Vector2i) -> bool:
 		for thing: Node2D in get_tree().get_nodes_in_group(group):
 			if Terrain.cell_of(thing.global_position) == cell:
 				return true
-	return false
+	return get_tree().get_nodes_in_group("repairs").any(func(r: RepairSpot) -> bool: return cell in r.cells())
 
 
 ## Outlines: green = sand to pick up, blue = water to fill; thick = selected.

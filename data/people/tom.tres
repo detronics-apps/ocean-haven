@@ -253,6 +253,23 @@ lines = PackedStringArray("Early night, I should think, {name}. No reason.")
 once = true
 aside = true
 
+[sub_resource type="Resource" id="Aside_mend"]
+script = ExtResource("2_t")
+id = &"mend_well"
+when = PackedStringArray("built:turtle_protection_area", "heard:rod", "!flag:mended_well")
+lines = PackedStringArray("Maya carries her water all the way from my tank. Both arms, every morning.", "That little pond just below her camp is good, sweet water. All these years, and nobody's ever put a well over it.", "> Could we build one? | I'm good with a hammer.", "< Should think so. It wants a bit of wood. | Are you, now? Then all it wants is a bit of wood.", "I've got the rope. I've had the rope for nine years.")
+once = true
+aside = true
+marks = &"asked_well"
+
+[sub_resource type="Resource" id="Aside_mended"]
+script = ExtResource("2_t")
+id = &"mended_well"
+when = PackedStringArray("flag:mended_well")
+lines = PackedStringArray("Went down to the well this morning. Maya had got there first, and she was singing.", "It's better water than mine. Don't tell her.")
+once = true
+aside = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"tom"
@@ -275,7 +292,7 @@ trousers = Color(0.23, 0.25, 0.28, 1)
 hat = 3
 hat_colour = Color(0.17, 0.24, 0.4, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_lantern"), SubResource("Aside_rod"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16"), SubResource("Topic_17"), SubResource("Aside_party_oil"), SubResource("Aside_party_star"), SubResource("Aside_spring_mothers"), SubResource("Aside_far_kelp"), SubResource("Aside_far_mud"), SubResource("Aside_party_shed"), SubResource("Aside_party_rope"), SubResource("Aside_party_soon")])
+topics = Array[ExtResource("2_t")]([SubResource("Aside_mended"), SubResource("Aside_mend"), SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_lantern"), SubResource("Aside_rod"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16"), SubResource("Topic_17"), SubResource("Aside_party_oil"), SubResource("Aside_party_star"), SubResource("Aside_spring_mothers"), SubResource("Aside_far_kelp"), SubResource("Aside_far_mud"), SubResource("Aside_party_shed"), SubResource("Aside_party_rope"), SubResource("Aside_party_soon")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2"), SubResource("Obs_3"), SubResource("Obs_4"), SubResource("Obs_let_go")])
 want = SubResource("Want")
 visit_line = "All that time pointing a light at the sea, {name}, and I'd never once been across it. So this is the {island}. {host}'s been showing me round."

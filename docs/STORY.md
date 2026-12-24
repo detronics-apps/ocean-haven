@@ -36,7 +36,10 @@ The plan the owner chose (version B, "The storybook"). Rules for anyone writing 
 - **The lantern.** Once six turtles are back, Tom lets slip that he watched a woman and a little
   girl with a lantern on his beach, years ago (`tom/lantern`). Then Maya can tell the rest
   (`maya/lantern_back`: "He used to bring us soup").
-- **Bram's net.** The net round the first turtle was his. When he's told, his scene plays.
+- **Bram's net.** The net round the first turtle was his. When he's told, his scene plays. The opening
+  shows that night without saying whose boat it was (the owner: suspense, and later empathy: the crew
+  had to get home, nobody could have gone back). Nobody is seen on board; the hook on the bow and on the
+  net's tag is there for whoever looks. Never name Bram or the Hook before he does.
 - **Everyone's want** comes true because of something the ranger did (`PersonData.want`).
 
 - **What they're all keeping quiet.** Ocean Day, when the season clock has gone all the way round. Nobody
@@ -44,7 +47,7 @@ The plan the owner chose (version B, "The storybook"). Rules for anyone writing 
   tip, one a day each), in winter it gets harder to hide, and things go up on the beach. Never say
   "Ocean Day", "party" or "badge" before the day (`tests/test_ocean_day.gd` checks).
 - **Somewhere further on.** Each hint-giver has noticed something from an island not found yet (Ines:
-  a light on the cold side; later, Bram's lighthouse). Never its name, never how many there are.
+  a light on the cold side; later, Bram's lighthouse, dark until the ranger mends its lamp). Never its name, never how many there are.
 
 A secret that can't wait is a topic with `aside` + `once`: said after whatever else they had to say,
 as soon as its `when` holds.
@@ -57,8 +60,8 @@ a minute each, one or two sentences a page, always skippable, all of them in the
 
 | Scene | When | Pages |
 |---|---|---|
-| `opening` | A new game, before the ranger is made | The beach by lantern · the notebook · the beach now · the letter |
-| `arrival` | After the ranger is made | Rowing in · Chapter One, The empty page |
+| `opening` | A new game, before the ranger is made | A film (`StoryPage.film`, 18 seconds, no words, plays by itself): a black sea and a lighthouse, its beam coming past · lightning, thunder and rain all at once · across to the boat, its net tearing loose · the net going down into the dark · (jump cut, `StoryPage.cut`) the letter, and from there on pages to read |
+| `arrival` | After the ranger is made | Rowing in · the beach by lantern · the notebook · the beach now · Chapter One, The empty page |
 | `chapter_<island>` | The first time an island is found | One page: chapter number (the order found), title, a line from someone there |
 | `ocean_day` | The full year, on the Starting Island | Friends coming ashore · the lanterns · Tom's speech · the lantern for the boat |
 | `bram_net` | After Bram hears about the tag (`TalkTopic.scene`) | The storm · the net in the dark · its way across the chart · the turtle freed |

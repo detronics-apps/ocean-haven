@@ -50,6 +50,14 @@ var _melody_at := 5
 var _call_wait := 6.0
 var _bird_players: Array[AudioStreamPlayer] = []
 var _bird_wait := 1.0
+## A film is playing (StoryScreen): the island's own tune, birds and sea keep quiet, only the film's
+## own loops (film_loop) are heard.
+var film := false:
+	set(value):
+		film = value
+		for id: StringName in _film_loops:
+			film_loop(id, -60.0, 0.8)
+var _film_loops: Dictionary[StringName, AudioStreamPlayer] = {}
 
 
 func _ready() -> void:
@@ -90,7 +98,7 @@ func _exit_tree() -> void:
 	_music = null
 	_tracks.clear()
 	_sfx.clear()
-	for player: AudioStreamPlayer in _sfx_players + _note_players + _ambient + _call_players + _bird_players:
+	for player: AudioStreamPlayer in _sfx_players + _note_players + _ambient + _call_players + _bird_players + _film_loops.values():
 		player.stop()
 		player.stream = null
 
@@ -119,6 +127,22 @@ func play(id: StringName, volume_db := 0.0, vary := 0.05) -> void:
 	player.volume_db = volume_db
 	player.pitch_scale = 1.0 + randf_range(-vary, vary)
 	player.play()
+
+
+## One of a film's loops of nature (audio/ambient/<id>.wav), brought to `volume_db` in `seconds`
+## (-60: away).
+func film_loop(id: StringName, volume_db: float, seconds := 1.0) -> void:
+	if not _film_loops.has(id):
+		_film_loops[id] = _player("Ambient")
+		_film_loops[id].stream = DataFiles.res("res://audio/ambient/%s.wav" % id)
+		_film_loops[id].volume_db = -60.0
+	var player := _film_loops[id]
+	if not player.playing:
+		player.play()
+	var fade := create_tween()
+	fade.tween_property(player, "volume_db", volume_db, seconds)
+	if volume_db <= -60.0:
+		fade.tween_callback(player.stop)
 
 
 ## Every button clicks softly when pressed (unless it has the "silent" meta).
@@ -190,6 +214,10 @@ func _process(delta: float) -> void:
 		var health := IslandHealth.of(get_tree(), Regions.nearest(ranger.global_position)) if ranger else 0.5
 		_health = health if health >= 0.0 else 0.5
 	if not _music:
+		return
+	if film:
+		for player in _ambient:
+			player.volume_db = move_toward(player.volume_db, -60.0, 60.0 * delta)
 		return
 	_beat_wait -= delta
 	if _beat_wait <= 0.0:

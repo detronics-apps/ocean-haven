@@ -2,7 +2,8 @@ class_name StoryScreen
 extends CanvasLayer
 ## The story scenes (data/story/, StoryData), like the pages of a picture book: a living picture
 ## (StoryStage) and a few words under it, or beside it on a wide screen. A tap turns the page, Back goes
-## back one, Skip leaves. The game waits meanwhile. Played by:
+## back one, Skip leaves. The game waits meanwhile. A film (StoryPage.film) fills the screen instead and
+## plays by itself: no words, only Skip, which goes on to the first page to read. Played by:
 ## - ocean_world on a new game: "opening" before the ranger is made (the letter is for them),
 ##   "arrival" after;
 ## - the HUD when an island is discovered: its "chapter_<region>";
@@ -10,6 +11,7 @@ extends CanvasLayer
 ## - the Journal's "The story so far", to read any of them again.
 
 signal finished(id: StringName)
+signal _tapped
 
 const PATH := "res://data/story/%s.tres"
 const NUMBERS := ["", "One", "Two", "Three", "Four", "Five", "Six"]
@@ -35,6 +37,10 @@ var _skip: Button
 ## The frame it opened or turned on (the press that did it doesn't turn another page).
 var _turned_at := -1
 var _fade: Tween
+var _night: ColorRect
+## The film playing now, if any: turns the page when it's over.
+var _reel: Tween
+var _waiting := false
 
 
 func _enter_tree() -> void:
@@ -50,6 +56,7 @@ func _ready() -> void:
 	night.set_anchors_preset(Control.PRESET_FULL_RECT)
 	night.gui_input.connect(_on_input)
 	add_child(night)
+	_night = night
 	_stage = StoryStage.new()
 	add_child(_stage)
 	_frame = Panel.new()  # (the picture's mount)
@@ -125,6 +132,32 @@ func tell(id: StringName) -> void:
 	_show_page()
 
 
+## Waits for a tap on a dark screen first: a browser plays no sound before the first one, and the
+## opening film starts with thunder.
+func tell_after_tap(id: StringName) -> void:
+	visible = true
+	get_tree().paused = true
+	_night.color = Color.BLACK
+	for part: CanvasItem in [_frame, _picture, _paper, _words, _back, _skip]:
+		part.hide()
+	var ask := Label.new()
+	ask.text = "Tap to start"
+	ask.add_theme_font_size_override("font_size", 24)
+	ask.add_theme_color_override("font_color", Color("9fb4c4"))
+	ask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ask.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(ask)
+	_waiting = true
+	await _tapped
+	_waiting = false
+	ask.queue_free()
+	for part: CanvasItem in [_frame, _picture, _paper, _words, _back, _skip]:
+		part.show()
+	tell(id)
+
+
 func is_open() -> bool:
 	return visible
 
@@ -145,16 +178,30 @@ func next() -> void:
 
 
 func back() -> void:
-	if visible and page > 0:
+	if visible and _can_go_back():
 		page -= 1
 		_show_page()
 
 
-## Leaves the scene (at its end, or before).
+## A page to read before this one (a film isn't gone back to).
+func _can_go_back() -> bool:
+	return page > 0 and scene.pages[page - 1].film <= 0.0
+
+
+## Leaves the scene (at its end, or before); out of a film, goes on to the first page to read.
 func skip() -> void:
-	if not visible:
+	if not visible or _waiting:
 		return
+	if page < scene.pages.size() and scene.pages[page].film > 0.0:
+		for i in range(page + 1, scene.pages.size()):
+			if scene.pages[i].film <= 0.0:
+				page = i
+				_show_page()
+				return
 	visible = false
+	if _reel:
+		_reel.kill()
+	Sound.film = false
 	_stage.show_picture(&"")
 	get_tree().paused = false
 	finished.emit(scene.id)
@@ -163,7 +210,22 @@ func skip() -> void:
 func _show_page() -> void:
 	_turned_at = Engine.get_process_frames()
 	var here := scene.pages[page]
-	Sound.play(here.sound)
+	var film := here.film > 0.0
+	if _reel:
+		_reel.kill()
+	if film:
+		_reel = create_tween()
+		_reel.tween_interval(here.film)
+		_reel.tween_callback(next)
+	else:
+		Sound.play(here.sound)
+	if Sound.film != film:
+		Sound.film = film
+	_night.color = Color.BLACK if film else NIGHT
+	for part: CanvasItem in [_frame, _paper, _words]:
+		part.visible = not film
+	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if film else TextureRect.STRETCH_SCALE
+	_skip.modulate.a = 0.55 if film else 1.0
 	_stage.show_picture(here.picture, here.look)
 	var chapter := String(here.picture).trim_prefix("chapter:") if String(here.picture).begins_with("chapter:") else ""
 	_number.text = "Chapter %s" % NUMBERS[clampi(Journal.chapter_number(StringName(chapter)), 1, 6)] if chapter != "" else ""
@@ -174,7 +236,7 @@ func _show_page() -> void:
 	_who.text = People.name_of(here.who) if here.who != &"" else ""
 	_who.visible = here.who != &""
 	_count.text = "Tap to turn the page" if page < scene.pages.size() - 1 else "Tap to go on"
-	_back.visible = page > 0
+	_back.visible = not film and _can_go_back()
 	_lay_out()
 	_lay_out.call_deferred()  # (wrapped words only know how tall they are once they've had their width)
 	if not get_tree().process_frame.is_connected(_lay_out):
@@ -182,7 +244,7 @@ func _show_page() -> void:
 	if _fade:
 		_fade.kill()
 	_fade = create_tween()  # (the page comes up out of the dark, then its words)
-	_picture.modulate = Color(0.05, 0.08, 0.12)
+	_picture.modulate = Color.WHITE if here.cut or film else Color(0.05, 0.08, 0.12)
 	_words.modulate.a = 0.0
 	_fade.tween_property(_picture, "modulate", Color.WHITE, FADE_SECONDS)
 	_fade.parallel().tween_property(_words, "modulate:a", 1.0, FADE_SECONDS).set_delay(0.2)
@@ -196,6 +258,12 @@ func _lay_out() -> void:
 	var view := get_viewport().get_visible_rect().size
 	var m := SafeArea.margins(get_viewport(), 16.0)
 	var room := Rect2(m.x, m.y, view.x - m.x - m.z, view.y - m.y - m.w)
+	if scene.pages[page].film > 0.0:  # (the whole screen; held upright, a square across the middle)
+		var tall := minf(view.y, maxf(view.x, view.x * StoryStage.SIZE.y / StoryStage.SIZE.x))
+		_picture.position = Vector2(0, (view.y - tall) / 2.0)
+		_picture.size = Vector2(view.x, tall)
+		_skip.position = Vector2(view.x - m.z, view.y - m.w) - _skip.custom_minimum_size
+		return
 	var shape := float(StoryStage.SIZE.x) / StoryStage.SIZE.y
 	var tall_screen := view.x <= view.y * 1.2
 	const BUTTONS := 60.0  # (Back and Skip, at the foot of the paper)
@@ -248,6 +316,13 @@ func _on_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT \
 			and Engine.get_process_frames() != _turned_at:
 		get_viewport().set_input_as_handled()
+		_tap()
+
+
+func _tap() -> void:
+	if _waiting:
+		_tapped.emit()
+	elif scene.pages[page].film <= 0.0:  # (a film plays by itself)
 		next()
 
 
@@ -256,7 +331,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("interact") or event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_right"):
 		get_viewport().set_input_as_handled()
-		next()
+		_tap()
+	elif _waiting:
+		return
 	elif event.is_action_pressed("ui_left"):
 		get_viewport().set_input_as_handled()
 		back()

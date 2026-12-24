@@ -264,6 +264,8 @@ func total_coral() -> float:
 func spot_free(point: Vector2, ignore: ReefPatch = null) -> bool:
 	if Terrain.at(get_tree(), point) != "water":
 		return false
+	if get_tree().get_nodes_in_group("repairs").any(func(r: RepairSpot) -> bool: return Terrain.cell_of(point) in r.cells()):
+		return false  # (Leilani's pontoon)
 	return patches().all(func(p: ReefPatch) -> bool: return p == ignore or p.global_position.distance_to(point) >= patch_gap)
 
 
@@ -551,7 +553,7 @@ func _occupied(cell: Vector2i) -> bool:
 	for thing: Node2D in get_tree().get_nodes_in_group("boat") + get_tree().get_nodes_in_group("reef_patches"):
 		if Terrain.cell_of(thing.global_position) == world_cell:
 			return true
-	return false
+	return get_tree().get_nodes_in_group("repairs").any(func(r: RepairSpot) -> bool: return world_cell in r.cells())
 
 
 ## A shark finds lost fishing gear on the reef and circles it, until the ranger comes close.

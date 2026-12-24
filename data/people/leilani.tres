@@ -111,6 +111,23 @@ lines = PackedStringArray("Feel that current? It's going your way. Home, I mean,
 once = true
 aside = true
 
+[sub_resource type="Resource" id="Aside_mend"]
+script = ExtResource("2_t")
+id = &"mend_dive_raft"
+when = PackedStringArray("!flag:mended_dive_raft")
+lines = PackedStringArray("Shh. See my raft, over by the bright coral? One end's gone down.", "I used to lie on it with my face in the water, and just look.", "> I could float it again. | Does anybody live in it now?", "< Could you? New planks, and empty the barrels. Slowly, so nobody gets a fright. | One small crab. It won't mind. New planks, empty the barrels, and up it comes.")
+once = true
+aside = true
+marks = &"asked_dive_raft"
+
+[sub_resource type="Resource" id="Aside_mended"]
+script = ExtResource("2_t")
+id = &"mended_dive_raft"
+when = PackedStringArray("flag:mended_dive_raft")
+lines = PackedStringArray("I lay on the raft all morning. A parrotfish looked at me, and I looked at it.", "Neither of us said a word. Shh.")
+once = true
+aside = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"leilani"
@@ -131,7 +148,7 @@ hair_colour = Color(0.15, 0.1, 0.08, 1)
 shirt = Color(0.2, 0.65, 0.7, 1)
 trousers = Color(0.95, 0.9, 0.8, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_trees"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Aside_party_song"), SubResource("Aside_far_whales"), SubResource("Aside_party_home")])
+topics = Array[ExtResource("2_t")]([SubResource("Aside_mended"), SubResource("Aside_mend"), SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_trees"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Aside_party_song"), SubResource("Aside_far_whales"), SubResource("Aside_party_home")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1")])
 want = SubResource("Want")
 visit_line = "I've had my head under the water all morning, {name}. {host} keeps having to pull me out. The {island} is beautiful."

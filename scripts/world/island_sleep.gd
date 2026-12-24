@@ -8,10 +8,10 @@ extends Node
 ## running (they do that pausing). A few things are looked at each frame; all of them at once when
 ## the ranger comes to another island.
 
-## What sleeps: animals, litter, buildings, people, trees, kelp beds, reef patches and dark areas
+## What sleeps: animals, litter, buildings, people, trees, kelp beds, reef patches, dark areas and what can be mended
 ## (not the ecosystems).
 const GROUPS: Array[StringName] = [&"animals", &"debris", &"buildings", &"people", &"plants",
-	&"kelp_beds", &"reef_patches", &"deep_sectors"]
+	&"kelp_beds", &"reef_patches", &"deep_sectors", &"repairs"]
 const PER_FRAME := 12
 
 var _here: RegionData

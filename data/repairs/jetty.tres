@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RepairData" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/repair_data.gd" id="1_r"]
+[ext_resource type="Texture2D" path="res://assets/buildings/mending/jetty_broken.png" id="p1"]
+[ext_resource type="Texture2D" path="res://assets/buildings/mending/jetty.png" id="p2"]
+
+[resource]
+script = ExtResource("1_r")
+id = &"jetty"
+region = &"kelp_forest"
+person = &"ines"
+display_name = "Old jetty"
+short_name = "jetty"
+wood = 3
+spot = Vector2(4544, -44)
+broken = ExtResource("p1")
+mended = Array[Texture2D]([ExtResource("p2")])
+offset = Vector2(-68, -26)
+layer = -1
+takes = Array[Vector2i]([Vector2i(140, -2), Vector2i(141, -2), Vector2i(142, -2)])
+deck = Array[Vector2i]([Vector2i(140, -2), Vector2i(141, -2)])

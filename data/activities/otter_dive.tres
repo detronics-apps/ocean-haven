@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/systems/activity_data.gd" id="1_a"]
 [ext_resource type="Resource" path="res://data/missions/urchin_pressure_survey.tres" id="2_m"]
-[ext_resource type="Texture2D" path="res://assets/buildings/people/old_jetty.png" id="3_j"]
 
 [resource]
 script = ExtResource("1_a")
@@ -18,7 +17,5 @@ levels = Array[Vector3i]([Vector3i(10, 2, 1), Vector3i(20, 3, 2), Vector3i(30, 4
 reward_mission = ExtResource("2_m")
 spot = Vector2(4560, -40)
 region = &"kelp_forest"
-place = ExtResource("3_j")
-place_offset = Vector2(-72, -13)
 place_name = "old jetty"
 closed_note = "An old jetty, its planks worn smooth by years of divers. Finn might know what it's for."

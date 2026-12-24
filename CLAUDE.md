@@ -789,15 +789,15 @@ The buildings are being redrawn, island by island, in the characters' style (the
 building, not touched-up old pictures): `tools/draw_buildings.py` draws them pixel by pixel (one even dark line
 round each part, flat tones, light from the top left, mostly from the front with a little of the top showing, no
 brighter than the ground), saves them at twice the size with each foot where it belongs (FEET), and makes their
-lit windows (Pic.glow) and night shutters (Pic.shutter); done: the Starting Island, the Kelp Forest and
-the Mangrove Coast (the hut is Leilani's and Erik's too). Their shadow sits at the foot
+lit windows (Pic.glow) and night shutters (Pic.shutter); done: all six islands' (still to do: the
+Exploration Ship's pictures, the patrol buoy). Their shadow sits at the foot
 of what's drawn (Shadow.drawn / tight), never lower: a gap there makes a building hover. The older ones below are
 still cut from the owner's sheets by tools that skip what's redrawn (draw_buildings.redrawn).
 Building art (the owner's buildings sheet, docs/buildings_sheet.webp, on magenta): cut by
 `tools/cut_building_sheet.py` into a PNG per building, beside each old picture's path, fitted into
 the box the old art filled (tools/building_sheet_targets.json: the owner, their original sizes).
 Everything outside each building's dark outline goes (specks, the pink fringe, grey fill between
-pillars), labels are dropped; the water gate (closed) and drawbridge (open) pictures aren't on it yet; the baited Deep Camera is its camera with a bait canister on an arm (tools/make_baited_camera.py).
+pillars), labels are dropped; the water gate (closed) and drawbridge (open) pictures aren't on it yet; the baited Deep Camera is its camera with a bait canister on an arm.
 Turtle protection areas: their label dropped (loose bits below a picture go) and the grey fill
 inside see-through (target "see_through"), so the sand shows. Docks and the drawbridge keep the
 game's own plank art (the sheet's were framed squares that didn't join into a jetty: targets null).
@@ -1099,6 +1099,21 @@ Island while it's due. People also let slip what they've heard of islands not fo
 topics), never a name or how many. Art: placeholders, `tools/make_ocean_day_art.py`.
 After a talk people add one thing at most: their island's news, else one tip (funding or wood).
 
+Things to mend (the owner: the ranger is "a little helper"; ISLAND_RULES 9f; `tests/test_repairs.gd`): one thing
+on every island starts out broken and is mended once, for good (the well is new, not broken: nothing but the pond is
+there until the ranger builds it: RepairData.new_thing, "Build well"; the owner). Data: `data/repairs/*.tres` (RepairData),
+each a RepairSpot (world child, group "repairs"): well (Starting Island, over the back of the little pond at
+(10,3)-(10,4), which stays water), jetty (Kelp), boardwalk (Mangrove, across the inlet by Rosa's boat),
+dive_raft (Reef), lighthouse_lamp (Bram's), weather_mast (Erik's). The hint-giver's aside "mend_<id>" marks
+Fleet flag "asked_<id>"; then one button, "Fix <short_name>" (2-3 wood + 20 funding), only while the ranger can
+pay and no boat's in the way (keep_clear); "mended_<id>" is kept, and they say thank you once ("mended_<id>").
+Never in the Make menu, never needed for anything else. RepairData.deck tiles can be walked on once mended
+(laid like a dock's planks; group call "show_state" after loading); `takes` can't be built on, dug or filled.
+Bram's lighthouse has its own picture while its lamp is out (PersonData.place_broken / mended_by: no light, no
+lit panes); Ines notices it's back. Maya and Tom fetch water at the mended well on some of their walks
+(Person._go_for_water: the bucket goes down, they carry a pail home). Pictures: the MENDING set in
+`tools/draw_buildings.py`, broken and mended on the same canvas (assets/buildings/mending/).
+
 Fishing (the owner; `Fishing`, a world child; `tests/test_fishing.gd`; docs/ISLAND_RULES.md 9d): small, out
 in the world on every island, no window and no button. With Tom's rod (his aside "rod" once a turtle area
 is built, Fleet flag "fishing_rod") the ranger walks up to the water, stands still and taps it (within 3.5
@@ -1149,7 +1164,12 @@ art's sizes in `docs/STORY.md`: read it before writing any line or scene. In sho
   (Rescues.call_from), an aside, fresh island news, their wish, a tip, then an observation.
 - Story scenes (data/story/, StoryData / StoryPage; StoryScreen in group "story_screen",
   `tell(id)`, `finished`; StoryStage paints them in a 480 x 300 SubViewport with the game's sprites):
-  `opening` before the avatar is made on a new game and `arrival` after, `chapter_<island>` when an
+  `opening` before the avatar is made on a new game (a film, the owner: StoryPage.film seconds, no words, the whole
+  screen, plays by itself: a black sea with a lighthouse, then lightning, thunder and rain at once, across to a boat
+  whose net tears loose, the net going down into the dark; then a jump cut to Maya's letter; never says whose boat.
+  Sound.film keeps the island's tune out of it, Sound.film_loop plays its rain and wind; on the web it waits for a
+  tap first, StoryScreen.tell_after_tap: browsers play no sound before one) and `arrival`
+  after (rowing in, little Maya counting turtles by lantern, the notebook, the beach now), `chapter_<island>` when an
   island is found (HUD.voyage, while the screen is black; numbered in the order found:
   Journal.chapter_number, saved "chapters"), `bram_net`. Tap turns the page, Back, Skip; the
   Journal's This island tab has them all again ("The story so far").

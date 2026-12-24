@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RepairData" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/repair_data.gd" id="1_r"]
+[ext_resource type="Texture2D" path="res://assets/buildings/mending/well.png" id="p2"]
+[ext_resource type="Texture2D" path="res://assets/buildings/mending/bucket.png" id="p3"]
+
+[resource]
+script = ExtResource("1_r")
+id = &"well"
+region = &"home_island"
+person = &"tom"
+display_name = "Well"
+short_name = "well"
+spot = Vector2(336, 120)
+new_thing = true
+mended = Array[Texture2D]([ExtResource("p2")])
+offset = Vector2(-28, -62)
+takes = Array[Vector2i]([Vector2i(10, 3), Vector2i(10, 4)])
+bucket = ExtResource("p3")
+bucket_at = Vector2(28, 33)
+fetch_from = Array[Vector2]([Vector2(372, 122), Vector2(300, 122)])

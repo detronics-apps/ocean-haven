@@ -27,6 +27,11 @@ const WAIT_FOR_RANGER := 56.0
 ## A jump in the clock longer than this (parts of a day: a night's sleep, a voyage, a loaded save):
 ## they're simply where they should be by now, without the walk.
 const JUMP := 0.01
+## Now and then the walk is to the island's well, once it's mended (RepairSpot), and back with a pail.
+const WATER_CHANCE := 0.35
+const DRAWING := 5.0
+const FURTHER := 8
+const PAIL := preload("res://assets/buildings/mending/bucket.png")
 
 @export var data: PersonData
 
@@ -40,6 +45,11 @@ var host: Person
 var _look: Avatar
 var _shadow: Shadow
 var _home: Building
+var _lamp: LighthouseLamp
+var _lights: HouseLights
+var _well: RepairSpot
+var _pail: Sprite2D
+var _has_water := false
 var _usual := Vector2.INF
 var _way := PackedVector2Array()
 var _going_in := false
@@ -70,19 +80,24 @@ func _ready() -> void:
 		var shadow := Shadow.under(_place, null, foot.size.x * 0.9, Vector2(foot.position.x + foot.size.x / 2.0, foot.end.y - Shadow.TUCK / data.place_scale))
 		shadow.scale.y = clampf(foot.size.x * data.place_scale * 0.27, 5.0, Shadow.TALL) / 64.0 / data.place_scale
 		if data.lamp != Vector2.ZERO:
-			var lamp := LighthouseLamp.new()
-			lamp.name = "Lamp"
-			lamp.top_level = true
-			lamp.global_position = _place.global_position + data.lamp * data.place_scale
-			add_child(lamp)
-		var lights := HouseLights.on(_place)
-		if lights:
-			lights.lamp = data.lamp != Vector2.ZERO
-			lights.waits_for = self
+			_lamp = LighthouseLamp.new()
+			_lamp.name = "Lamp"
+			_lamp.top_level = true
+			_lamp.global_position = _place.global_position + data.lamp * data.place_scale
+			add_child(_lamp)
+		_lights = HouseLights.on(_place)
+		if _lights:
+			_lights.waits_for = self
+		_show_lamp()
 	_look = look_of(data)
 	add_child(_look)
 	_shadow = Shadow.under(self, null, 22.0, Vector2(0, -2))  # (round the boots: lower, they seemed to float)
 	HandLantern.give(self, _look)
+	_pail = Sprite2D.new()
+	_pail.texture = PAIL
+	_pail.scale = Vector2.ONE * 0.4
+	_pail.visible = false
+	add_child(_pail)
 	_news = Label.new()
 	_news.text = "!"
 	_news.add_theme_font_size_override("font_size", 28)
@@ -101,9 +116,27 @@ func _process(delta: float) -> void:
 	if _check <= 0.0:
 		_check = 1.0
 		_settle()
+		_show_lamp()
 		_news.visible = not indoors and People.has_news(data)
 		_news.add_theme_color_override("font_color", Color("ff6a4d") if People.nervous(data) else Color("f6d36b"))  # (red: scared)
 	_walk(delta)
+	_pail.visible = _has_water and not indoors and not _way.is_empty()
+	if _pail.visible:  # (in the hand on the side they're walking to)
+		_pail.position = Vector2(8.0 * signf(_look.scale.x), -6.0) + Vector2(0, roundf(_look.position.y))
+
+
+## A lighthouse's lamp, out until it's been mended (PersonData.mended_by).
+func _show_lamp() -> void:
+	if not _lamp:
+		return
+	var works := data.mended_by == &"" or Fleet.has_flag(StringName("mended_%s" % data.mended_by))
+	var picture := data.place if works else data.place_broken
+	if _lamp.visible == works and _place.texture == picture and (not _lights or _lights.lamp == works):
+		return
+	_place.texture = picture
+	_lamp.visible = works
+	if _lights:
+		_lights.lamp = works
 
 
 # --- Their day ---
@@ -151,6 +184,8 @@ func _be_there() -> void:
 	_show(true)
 	_way.clear()
 	_going_in = false
+	_well = null
+	_has_water = false
 	_stops = 0
 	_stand = randf_range(STAND.x, STAND.y)
 	global_position = _usual
@@ -158,7 +193,7 @@ func _be_there() -> void:
 
 func _head_home() -> void:
 	_going_in = true
-	_way = _path_to(_usual) if global_position.distance_to(_usual) > 4.0 else PackedVector2Array([_usual])
+	_way = _path_to(_usual, FURTHER) if global_position.distance_to(_usual) > 4.0 else PackedVector2Array([_usual])
 	if _way.is_empty():  # (too far, or no way there on foot)
 		_go_in()
 		return
@@ -168,6 +203,8 @@ func _head_home() -> void:
 func _go_in(at_once := false) -> void:
 	_way.clear()
 	_going_in = false
+	_well = null
+	_has_water = false
 	if indoors:
 		return
 	if at_once:
@@ -209,9 +246,11 @@ func _stretch_legs() -> void:
 	if not People.has_met(data) or People.nervous(data) or People.party_place(data) != Vector2.INF or data.role == People.VISITOR:
 		return
 	if _stops <= 0 and global_position.distance_to(_usual) > 4.0:
-		_way = _path_to(_usual)
+		_way = _path_to(_usual, FURTHER)
 		if _way.is_empty():
 			_be_there()
+		return
+	if _stops <= 0 and randf() < WATER_CHANCE and _go_for_water():
 		return
 	_stops = randi_range(1, 2) if _stops <= 0 else _stops
 	var from := Terrain.cell_of(_usual)
@@ -225,6 +264,21 @@ func _stretch_legs() -> void:
 		_way = PackedVector2Array([_door()])
 	_stops -= 1
 	_stand = randf_range(STOP.x, STOP.y)
+
+
+## Off to the island's well, if it's mended, near enough to walk to and nobody else is there.
+func _go_for_water() -> bool:
+	for well: RepairSpot in get_tree().get_nodes_in_group("repairs"):
+		if well.data.region != data.region or not well.is_mended():
+			continue
+		for at in well.data.fetch_from:
+			if get_tree().get_nodes_in_group("people").any(func(p: Person) -> bool: return p != self and (p.global_position.distance_to(at) < 20.0 or p._well == well)):
+				continue
+			_way = _path_to(at, FURTHER)  # (Tom goes all the way round the lagoon)
+			if not _way.is_empty():
+				_well = well
+				return true
+	return false
 
 
 func _walk(delta: float) -> void:
@@ -247,7 +301,15 @@ func _walk(delta: float) -> void:
 	_look.stroll(Vector2.ZERO, delta)
 	if _going_in:
 		_go_in()
+	elif _well:  # (they turn to it and let the bucket down)
+		_look.scale.x = -1.0 if _well.global_position.x < global_position.x else 1.0
+		_look.set_view(Avatar.View.SIDE)
+		_well.draw_water()
+		_well = null
+		_has_water = true
+		_stand = DRAWING
 	elif global_position.distance_to(_usual) < 4.0:  # (home from the walk)
+		_has_water = false
 		_look.set_view(Avatar.View.FRONT)
 		_stops = 0
 		_stand = randf_range(STAND.x, STAND.y)
@@ -258,12 +320,13 @@ func _ranger_near() -> bool:
 	return ranger and ranger.global_position.distance_to(global_position) < WAIT_FOR_RANGER
 
 
-## The way there on foot, round water, buildings, trees and people's places (empty: none nearby).
-func _path_to(to: Vector2) -> PackedVector2Array:
+## The way there on foot, round water, buildings, trees and people's places, going at most `room` tiles
+## round (empty: none nearby).
+func _path_to(to: Vector2, room := 3) -> PackedVector2Array:
 	var from := Terrain.cell_of(global_position)
 	var goal := Terrain.cell_of(to)
-	var area := Rect2i(from, Vector2i.ONE).merge(Rect2i(goal, Vector2i.ONE)).grow(3)
-	if area.size.x > 24 or area.size.y > 24:
+	var area := Rect2i(from, Vector2i.ONE).merge(Rect2i(goal, Vector2i.ONE)).grow(room)
+	if area.size.x > 18 + 2 * room or area.size.y > 18 + 2 * room:
 		return PackedVector2Array()
 	var grid := AStarGrid2D.new()
 	grid.region = area

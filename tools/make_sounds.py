@@ -199,6 +199,21 @@ def sfx() -> None:
     write("sfx", "hatch", mix(*[(t, tone(700 + 200 * k, 0.08, ((1.0, 1.0),), decay=50, glide=0.5)) for k, t in enumerate((0, 0.11, 0.19, 0.33))]), peak=0.45)
     thunder = shape(lowpass(noise(2.8), lambda t: 120 + 500 * math.exp(-3 * t)), lambda t: min(1.0, t / 0.05) * math.exp(-1.3 * t) * (1.0 + 0.4 * math.sin(TAU * 3 * t)))
     write("sfx", "thunder", thunder, peak=0.7)
+    write("sfx", "thunder_crack", thunder_crack(), peak=0.95)
+
+
+def thunder_crack() -> list[float]:
+    """Right overhead (the opening film): the air tears, a hard crack, then it rolls away. Plenty of
+    middle tones: a phone's speaker has no low ones."""
+    dice = random.Random(41)
+    hiss = lambda seconds: [dice.uniform(-1, 1) for _ in range(n(seconds))]
+    tear = shape(bandpass(hiss(0.5), 900, 6500), lambda t: (0.35 if t < 0.09 else math.exp(-9 * (t - 0.09))) * (0.6 + 0.4 * dice.random()))
+    crack = shape(bandpass(hiss(0.9), 160, 2600), lambda t: min(1.0, t / 0.004) * math.exp(-5.5 * t))
+    claps = [(0.09 + at, shape(bandpass(hiss(0.5), 120, 1300), lambda t, k=k: k * min(1.0, t / 0.012) * math.exp(-7 * t))) for at, k in
+             ((0.22, 0.75), (0.41, 0.55), (0.78, 0.5), (1.15, 0.32))]
+    roll = shape(lowpass(hiss(4.2), lambda t: 170 + 700 * math.exp(-1.5 * t)),
+                 lambda t: 2.6 * min(1.0, t / 0.08) * math.exp(-0.85 * t) * (0.75 + 0.25 * math.sin(TAU * 2.3 * t) * math.sin(TAU * 0.9 * t + 1)))
+    return mix((0.0, tear), (0.09, crack), *claps, (0.1, roll))
 
 
 # ---------------------------------------------------------------- nature

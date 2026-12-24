@@ -65,7 +65,8 @@ func _initialize() -> void:
 	_expect(turtle.get("_state") != 2 and turtle.global_position.distance_to(player.global_position) <= 80.0,
 		"stays close to a calm ranger (started %.0f px away)" % calm_start)
 	_interact()
-	for i in 5:
+	for i in 5:  # (key presses are read once a drawn frame: a busy computer runs several steps in one)
+		await process_frame
 		await physics_frame
 	_expect(not turtle.tangled, "freed from the net")
 	_expect(inventory.count(&"ghost_net") == 1, "the net goes into the inventory")
@@ -81,10 +82,12 @@ func _initialize() -> void:
 	_expect(journal.has_observed(&"green_turtle"), "observed after watching quietly")
 	_interact()
 	for i in 5:
+		await process_frame
 		await physics_frame
 	_expect(journal.photos(&"green_turtle") == 1, "photo taken")
 	_interact()
 	for i in 5:
+		await process_frame
 		await physics_frame
 	_expect(journal.photos(&"green_turtle") == 1 and turtle.actions().is_empty(),
 		"one photo of each animal a day (%s)" % [turtle.actions().map(func(a: Dictionary) -> String: return a.label)])

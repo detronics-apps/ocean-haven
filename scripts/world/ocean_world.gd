@@ -31,6 +31,10 @@ func _ready() -> void:
 			var spot := ActivitySpot.new()
 			spot.activity = activity
 			add_child(spot)
+	for broken: RepairData in RepairData.all():  # what the ranger can mend (data/repairs/)
+		var repair := RepairSpot.new()
+		repair.data = broken
+		add_child(repair)
 	add_child(Fishing.new())
 	var sleep := IslandSleep.new()  # (islands the ranger isn't on stop their per-frame work)
 	sleep.name = "IslandSleep"
@@ -63,7 +67,10 @@ func _ready() -> void:
 	if not RangerProfile.created:
 		var is_new: bool = SaveGame.new_game
 		if is_new:  # (why they're coming: Maya's letter is for them, so the next thing is who they are)
-			_story.tell(&"opening")
+			if OS.has_feature("web"):
+				_story.tell_after_tap(&"opening")
+			else:
+				_story.tell(&"opening")
 			await _story.finished
 		$AvatarCreator.open()
 		await $AvatarCreator.closed

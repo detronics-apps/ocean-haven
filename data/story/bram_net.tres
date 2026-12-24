@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Page_0"]
 script = ExtResource("2_p")
 picture = &"storm"
-text = "\"It went around midnight. I watched it go.\""
+text = "\"It went around midnight. I had a crew to get home, so I watched it go.\""
 who = &"bram"
 sound = &"thunder"
 

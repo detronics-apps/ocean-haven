@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://erfdwl4hygi2"
-path="res://.godot/imported/old_jetty.png-e40e39089050436244634ce868881227.ctex"
+uid="uid://dxa1aqo0pncm5"
+path="res://.godot/imported/dive_raft.png-0bbd37b175ba43f46cb39d26dc14b2ea.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/buildings/people/old_jetty.png"
-dest_files=["res://.godot/imported/old_jetty.png-e40e39089050436244634ce868881227.ctex"]
+source_file="res://assets/buildings/mending/dive_raft.png"
+dest_files=["res://.godot/imported/dive_raft.png-0bbd37b175ba43f46cb39d26dc14b2ea.ctex"]
 
 [params]
 

@@ -426,6 +426,19 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
   the front with a little of the top showing (not flat, not 45 degrees), no brighter than the ground, the
   same on every island. One batch, a preview, then wait for the owner.
 
+## 9f. Things to mend (the owner: the ranger is a little helper)
+
+- **One thing on every island needs the ranger's hands** once, for good. Five start out broken: the old jetty (Ines), the boardwalk by Rosa's boat (Samuel), the dive raft (Leilani), Bram's
+  lamp, Erik's weather mast. The Starting Island's well (Tom) isn't broken but new: only the pond is there
+  until the ranger builds it (the owner: never a broken well).
+- **Never in the Make menu.** The island's hint-giver tells about it, the thing gets a "!", and next to
+  it there's one Fix (or Build) button, once (a little wood and funding; no button while the ranger can't pay:
+  the line above the buttons says what it needs).
+- **Being broken never holds anything back** (Otter Dive opens from the broken jetty too), and mending it
+  does something you can see: walk on it, fish from it, a light at night, people fetching water.
+- **Leave what's there alone**: the pond stays a pond, the well is only a wooden frame over its back
+  half (posts, cross beam, little roof, a bucket on a pulley), no stone ring.
+
 ## 10. Code habits that avoided bugs
 
 - New `class_name` scripts need `godot --headless --path . --import` before tests find them.

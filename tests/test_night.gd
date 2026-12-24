@@ -34,6 +34,9 @@ func _initialize() -> void:
 	await _at(12.0)
 	var spot: Vector2 = maya.usual_spot()
 	_expect(maya.global_position == spot and not maya.indoors and not tom.indoors, "by day they're at their usual spots")
+	for dark: String in ["recycling_centre", "recycling_centre_2", "recycling_centre_3", "source/box_return_depot", "source/net_return_point"]:
+		var at := "res://assets/buildings/%s" % dark
+		_expect(not ResourceLoader.exists(at + "_lit.png") and ResourceLoader.exists(at + "_shut.png"), "nobody there at night: shut, no lights (%s)" % dark)
 	_expect(not house.lights.is_lit() and not player.get_node("Lantern").visible, "no lights by day")
 	var furthest := 0.0
 	var off_land := 0

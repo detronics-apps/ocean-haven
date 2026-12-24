@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/people/talk_topic.gd" id="2_t"]
 [ext_resource type="Script" path="res://scripts/systems/objective_goal.gd" id="3_g"]
 [ext_resource type="Texture2D" path="res://assets/buildings/people/lighthouse.png" id="4_place"]
+[ext_resource type="Texture2D" path="res://assets/buildings/people/lighthouse_out.png" id="5_out"]
 
 [sub_resource type="Resource" id="Topic_0"]
 script = ExtResource("2_t")
@@ -101,7 +102,7 @@ outcome = "The nets come home now, {name}. I stood at the Net Return Point this 
 script = ExtResource("2_t")
 id = &"pup_quiet"
 when = PackedStringArray("built:deep_ocean_outpost", "quiet<70")
-lines = PackedStringArray("Some nights, when it's dead quiet, a young sixgill comes up near my light. Not lately. Too many lamps, too many engines.", "Let the water go quiet, and it might come again. I think it needs somebody.")
+lines = PackedStringArray("Some nights, when it's dead quiet, a young sixgill comes up near my rock. Not lately. Too many lamps, too many engines.", "Let the water go quiet, and it might come again. I think it needs somebody.")
 
 [sub_resource type="Resource" id="Topic_tag"]
 script = ExtResource("2_t")
@@ -137,6 +138,23 @@ lines = PackedStringArray("Go home for a few days. Don't ask.")
 once = true
 aside = true
 
+[sub_resource type="Resource" id="Aside_mend"]
+script = ExtResource("2_t")
+id = &"mend_lighthouse_lamp"
+when = PackedStringArray("!flag:mended_lighthouse_lamp")
+lines = PackedStringArray("Lamp's out. Has been for years.", "Nobody out there to see it, I thought. Then you came in, in the dark.", "> Let me fix it. | Why didn't you?", "< It wants a new frame, and glass. I'll hold the ladder. | Didn't think anyone was coming. It wants a new frame, and glass.")
+once = true
+aside = true
+marks = &"asked_lighthouse_lamp"
+
+[sub_resource type="Resource" id="Aside_mended"]
+script = ExtResource("2_t")
+id = &"mended_lighthouse_lamp"
+when = PackedStringArray("flag:mended_lighthouse_lamp")
+lines = PackedStringArray("It's going round again. I sat up all night and watched it.", "It shines on the water, not into it. Imani checked. They don't mind it down there.")
+once = true
+aside = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"bram"
@@ -151,6 +169,8 @@ spot = Vector2(15366, 624)
 where = "at his lighthouse"
 place_offset = Vector2(-41, 8)
 lamp = Vector2(36, 38)
+place_broken = ExtResource("5_out")
+mended_by = &"lighthouse_lamp"
 skin = Color(0.9, 0.72, 0.6, 1)
 hair = 8
 hair_colour = Color(0.85, 0.85, 0.85, 1)
@@ -159,7 +179,7 @@ trousers = Color(0.25, 0.25, 0.28, 1)
 hat = 2
 hat_colour = Color(0.15, 0.18, 0.3, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_tag"), SubResource("Topic_2"), SubResource("Quiet_0"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_nets"), SubResource("Topic_squid"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Aside_party_shirt"), SubResource("Aside_far_ice"), SubResource("Aside_party_home")])
+topics = Array[ExtResource("2_t")]([SubResource("Aside_mended"), SubResource("Aside_mend"), SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_tag"), SubResource("Topic_2"), SubResource("Quiet_0"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_nets"), SubResource("Topic_squid"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Aside_party_shirt"), SubResource("Aside_far_ice"), SubResource("Aside_party_home")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
 visit_line = "An old captain still likes a voyage, {name}. {host} and I have been swapping sea stories on the {island}. Some of mine are true."

@@ -76,7 +76,8 @@ func _scenes(story: Node) -> void:
 		story.tell(data.id)
 		_expect(story.is_open() and paused, "the game waits for " + file)
 		for i in data.pages.size():
-			_expect(story.page == i and data.pages[i].text != "", "page %d of %s" % [i + 1, file])
+			_expect(story.page == i, "page %d of %s" % [i + 1, file])
+			_expect((data.pages[i].text == "") == (data.pages[i].film > 0.0), "words to read, unless it's a film: page %d of %s" % [i + 1, file])
 			await process_frame
 			await process_frame
 			var picture: Node = story._stage
@@ -85,7 +86,8 @@ func _scenes(story: Node) -> void:
 			_expect(not "{" in story._text.text, "names filled in: " + story._text.text)
 			story.next()
 		_expect(not story.is_open() and not paused and ended == [data.id], "%s ends and the game goes on" % file)
-	story.tell(&"opening")
+	await _film(story)
+	story.tell(&"arrival")
 	story.next()
 	story.back()
 	_expect(story.page == 0 and story.is_open(), "Back turns back a page")
@@ -94,6 +96,38 @@ func _scenes(story: Node) -> void:
 	for region: Resource in load("res://scripts/world/regions.gd").all():
 		if region.direction != &"":
 			_expect(ResourceLoader.exists("res://data/story/chapter_%s.tres" % region.id), "a chapter for " + region.id)
+
+
+## The film a new game opens with: it plays by itself without words, a tap doesn't turn it, Skip goes to
+## the letter, and from there you can't go back into it. On the web it waits for a tap (sound needs one).
+func _film(story: Node) -> void:
+	var sound: Node = root.get_node("Sound")
+	story.tell_after_tap(&"opening")
+	_expect(paused and story.scene == null or not sound.film, "nothing plays before the tap")
+	story.skip()
+	_expect(paused and story.is_open(), "there's nothing to skip yet")
+	story._tap.call_deferred()
+	await process_frame
+	await process_frame
+	var pages: Array = story.scene.pages
+	_expect(story.scene.id == &"opening" and story.page == 0 and pages[0].film > 0.0, "the tap starts the film")
+	_expect(sound.film and not story._paper.visible and not story._words.visible and not story._back.visible, "a film has the screen to itself")
+	story._tap()
+	_expect(story.page == 0, "a tap doesn't turn it")
+	Engine.time_scale = 20.0
+	for i in 4000:
+		if pages[story.page].film <= 0.0:
+			break
+		await process_frame
+	Engine.time_scale = 1.0
+	_expect(pages[story.page].film <= 0.0 and story._paper.visible and not sound.film, "it runs on to the letter by itself")
+	_expect(not story._back.visible, "no way back into the film")
+	story.skip()
+	_expect(not story.is_open() and not paused, "Skip leaves the letter")
+	story.tell(&"opening")
+	story.skip()
+	_expect(story.is_open() and pages[story.page].film <= 0.0, "Skip in the film goes on to the letter")
+	story.skip()
 
 
 ## What they say back follows the reply that was picked.
