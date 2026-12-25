@@ -38,9 +38,9 @@ text = "Photograph an animal"
 [sub_resource type="Resource" id="Topic_4"]
 script = ExtResource("2_t")
 id = &"photos"
-lines = PackedStringArray("The people back home sent this ahead for you: 200, mostly in coins.", "And here, take my old camera. Could you photograph whoever still lives here? Walk up slowly, so they stay calm.", "Then go and see Tom at the lighthouse. He's been watching this beach for fifty years.")
+lines = PackedStringArray("The whole town chipped in for your boat ticket. There was 200 left over for you, mostly in coins.", "And here, take my old camera. Could you photograph whoever still lives here? Walk up slowly, so they stay calm.", "Then go and see Tom at the lighthouse. He's been watching this beach for fifty years.")
 instead_when = PackedStringArray("met:tom")
-instead = PackedStringArray("The people back home sent this ahead for you: 200, mostly in coins.", "And here, take my old camera. Could you photograph whoever still lives here? Walk up slowly, so they stay calm.")
+instead = PackedStringArray("The whole town chipped in for your boat ticket. There was 200 left over for you, mostly in coins.", "And here, take my old camera. Could you photograph whoever still lives here? Walk up slowly, so they stay calm.")
 objective = SubResource("Goal_4")
 marks = &"camera"
 thanks = PackedStringArray("Look at that, {name}, it's even in focus! Mine always come out as one flipper and some sky.", "Every animal here does something for this island. I want to know what changed for them.")

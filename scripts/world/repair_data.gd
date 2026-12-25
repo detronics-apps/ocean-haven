@@ -4,7 +4,7 @@ extends Resource
 ## or that's missing and can be built once (new_thing: the well)
 ## (data/repairs/; the owner's idea: the ranger is a little helper). Never in the Make menu: the
 ## island's hint-giver tells about it (a topic that `marks` asked_flag()), then the thing itself offers
-## one "Fix" (or "Build") button (RepairSpot). Being broken never holds anything back.
+## one "Fix" (or "Build") button (RepairSpot), also before anybody has told the ranger. Being broken never holds anything back.
 
 @export var id: StringName
 @export var region: StringName

@@ -49,10 +49,11 @@ lines = PackedStringArray("There's something caught out there. I saw it from the
 script = ExtResource("2_t")
 id = &"rod"
 when = PackedStringArray("built:turtle_protection_area")
-lines = PackedStringArray("Take my old rod, {name}. My knees don't like that rock any more.", "> Thank you! What do I do? | What will I catch?", "< Not much. That's the best part. | Rubbish, mostly. Fish, once the water's cleaner.", "Any water will do. Stand at the edge and throw it in. When the float goes under, pull.", "Eat what you need, and put the rest back. That was my grandmother's rule.")
+lines = PackedStringArray("That rod under the seat of your boat was mine, {name}. My knees don't like the rocks any more.", "> What do I do with it? | What will I catch?", "< Not much. That's the best part. | Supper, on a good day. Somebody's old bottle, on a bad one.", "Any water will do. Stand at the edge and throw it in. When the float goes under, pull.", "Eat what you need, and put the rest back. That was my grandmother's rule.")
+instead_when = PackedStringArray("flag:fishing_rod")
+instead = PackedStringArray("Saw you fishing, {name}. That was my old rod, under the seat of that boat. Good to see it wet again.", "> Any advice? | Is it all right if I keep it?", "< Pull when the float goes under. Not before. I've had sixty years to learn that. | Should think so. My knees don't like the rocks any more.", "Eat what you need, and put the rest back. That was my grandmother's rule.")
 once = true
 aside = true
-marks = &"fishing_rod"
 
 [sub_resource type="Resource" id="Obs_let_go"]
 script = ExtResource("2_t")

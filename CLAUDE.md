@@ -1105,8 +1105,9 @@ there until the ranger builds it: RepairData.new_thing, "Build well"; the owner)
 each a RepairSpot (world child, group "repairs"): well (Starting Island, over the back of the little pond at
 (10,3)-(10,4), which stays water), jetty (Kelp), boardwalk (Mangrove, across the inlet by Rosa's boat),
 dive_raft (the Reef's pontoon), lighthouse_lamp (Bram's), weather_mast (Erik's). The hint-giver's aside "mend_<id>" marks
-Fleet flag "asked_<id>"; then one button, "Fix <short_name>" (2-3 wood + 20 funding), only while the ranger can
-pay and no boat's in the way (keep_clear); "mended_<id>" is kept, and they say thank you once ("mended_<id>").
+Fleet flag "asked_<id>" (the "!" over it); the one button, "Fix <short_name>" (2-3 wood + 20 funding), is there from the
+start until it's done, told about it or not (the owner), and says what's missing when the ranger can't pay or a
+boat's in the way (keep_clear); "mended_<id>" is kept, and they say thank you once ("mended_<id>"; never asked for once done).
 Never in the Make menu, never needed for anything else. RepairData.deck tiles can be walked on once mended
 (laid like a dock's planks; group call "show_state" after loading); `takes` can't be built on, dug or filled.
 Bram's lighthouse has its own picture while its lamp is out (PersonData.place_broken / mended_by: no light, no
@@ -1123,8 +1124,9 @@ nudges empty ones aside, and litter and animals go underneath. Leilani and Kai n
 round (Person._go_for_a_ride: never with something to tell the ranger) and walk home. Its place is saved ("pontoons").
 
 Fishing (the owner; `Fishing`, a world child; `tests/test_fishing.gd`; docs/ISLAND_RULES.md 9d): small, out
-in the world on every island, no window and no button. With Tom's rod (his aside "rod" once a turtle area
-is built, Fleet flag "fishing_rod") the ranger walks up to the water, stands still and taps it (within 3.5
+in the world on every island, no window and no button, from the first minute (the owner: locked behind Tom's rod, a
+tap on the water did nothing and nothing said why; Tom's aside "rod" only teaches it, or says he saw them at it:
+Fleet flag "fishing_rod" = they've fished). The ranger walks up to the water, stands still and taps it (within 3.5
 tiles; further away is walking): out comes the rod, the float lands; bubbles and a shadow come to it through
 the water, it's pulled under, and a tap then pulls something out; a tap too early, or walking off, puts the rod
 away. A fish is held up with two buttons, "Eat" and "Let go" (walking off lets it go); let go, it drops in at
@@ -1174,13 +1176,15 @@ art's sizes in `docs/STORY.md`: read it before writing any line or scene. In sho
   `tell(id)`, `finished`; StoryStage paints them in a 480 x 300 SubViewport with the game's sprites):
   `opening` before the avatar is made on a new game (a film, the owner: StoryPage.film seconds, no words, the whole
   screen, plays by itself: a black sea with a lighthouse, then lightning, thunder and rain at once, across to a boat
-  whose net tears loose, the net going down into the dark; then a jump cut to Maya's letter; never says whose boat.
+  whose net tears loose, the net going down into the dark; then a jump cut to Maya's story, pages to read: little
+  Maya and her mum counting turtles by lantern, the notebook, the beach now, her letter; never says whose boat.
   Sound.film keeps the island's tune out of it, Sound.film_loop plays its rain and wind; on the web it waits for a
   tap first, StoryScreen.tell_after_tap: browsers play no sound before one) and `arrival`
-  after (rowing in, little Maya counting turtles by lantern, the notebook, the beach now), `chapter_<island>` when an
+  after (a film too: the ranger just made rows in at dawn; then Chapter One), `chapter_<island>` when an
   island is found (HUD.voyage, while the screen is black; numbered in the order found:
   Journal.chapter_number, saved "chapters"), `bram_net`. Tap turns the page, Back, Skip; the
-  Journal's This island tab has them all again ("The story so far").
+  Journal's This island tab has them all again ("The story so far"). Nobody ever stands in the sea and no boat lies
+  on the sand, in scenes or in the game (the owner; tests/test_story.gd and test_ocean_day.gd check).
 - Tom's and Bram's lighthouses have a lamp (PersonData.lamp, LighthouseLamp): on from dusk to dawn,
   two beams turning.
 - The end credits' final word is the owner's, cut from 890 to 297 words with every point kept.

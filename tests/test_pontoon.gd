@@ -76,7 +76,6 @@ func _initialize() -> void:
 	_expect(_pontoon.data.speed < _player.speed and _pontoon.data.speed * 2.0 < world.get_node("Boat").speed, "a boat is much faster")
 
 	# --- Fishing off it: the line comes along ---
-	fleet.mark(&"fishing_rod")
 	await _until(func() -> bool: return not _pontoon._route.is_empty(), 12.0)
 	await _steps(90)
 	var fishing := world.get_node("Fishing")

@@ -27,8 +27,8 @@ func _initialize() -> void:
 		await process_frame
 	var player: Node2D = world.get_node("Player")
 	player.global_position = Vector2(0, 40)  # (the Starting Island)
-	for id in ["maya", "tom", "finn", "ines", "rosa"]:
-		people._met[StringName(id)] = true
+	for person: Resource in people.all():
+		people._met[person.id] = true
 	rescues.restore({"done": {"home_turtle": {"name": "Milo", "day": 50, "met": true, "where": "", "seen": []},
 		"kelp_otter": {"name": "Pip", "day": 70, "met": true, "where": "", "seen": []}}})
 
@@ -75,7 +75,8 @@ func _initialize() -> void:
 	story.skip()
 	await process_frame
 	var guests: Array = get_nodes_in_group("visitors")
-	_expect(guests.size() == 3, "everyone the ranger has met from the other islands (Finn, Ines, Rosa): %d" % guests.size())
+	_expect(guests.size() == 10, "everyone the ranger has met from the other islands: %d" % guests.size())
+	_on_land("at the party")
 	_expect(guests.all(func(g: Node) -> bool: return g.data.topics[0].lines[0] == people.all().filter(func(p: Resource) -> bool:
 		return p.id == g.data.id)[0].year_line.replace("{island}", "Starting Island")), "the guests say their one-year lines")
 	_expect(rescues.done[&"home_turtle"].where == "home_island" and rescues.done[&"kelp_otter"].where == "kelp_forest",
@@ -94,6 +95,11 @@ func _initialize() -> void:
 	_expect(people.is_ocean_day(), "saved: still Ocean Day after loading")
 	clock.day += 1
 	_expect(not people.is_ocean_day(), "the next day it's over")
+	for host: Resource in people.all():  # (an ordinary day's visitor, beside anybody)
+		for old in get_nodes_in_group("visitors"):
+			old.free()
+		people.visit_by(maya if host.id != &"maya" else load("res://data/people/tom.tres"), host)
+		_on_land("visiting %s" % host.short_name)
 	party.put_up()
 	_expect(party.step == 0 and people.days_to_party() > 1000, "and it's all been taken down")
 
@@ -122,6 +128,17 @@ func _initialize() -> void:
 		return
 	print("PASS")
 	quit()
+
+
+## Nobody ever stands in the sea (the owner).
+func _on_land(when: String) -> void:
+	var terrain: GDScript = load("res://scripts/world/terrain.gd")
+	var everyone := get_nodes_in_group("people")
+	for guest in get_nodes_in_group("visitors"):
+		if not guest in everyone:
+			everyone.append(guest)
+	var wet := everyone.filter(func(p: Node) -> bool: return p.visible and not terrain.at(self, p.global_position) in ["sand", "grass", "mud", "rock", "ice"])
+	_expect(everyone.size() >= 12 and wet.is_empty(), "%s: all %d on dry land %s" % [when, everyone.size(), wet.map(func(p: Node) -> String: return "%s %s" % [p.data.id, p.global_position])])
 
 
 func _expect(ok: bool, what: String) -> void:

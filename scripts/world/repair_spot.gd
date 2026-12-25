@@ -1,7 +1,8 @@
 class_name RepairSpot
 extends Node2D
-## Something broken the ranger can mend once (RepairData): there from the start, a "!" over it once
-## somebody has told them about it, then one button, "Fix", while they can pay. Mended, it stays
+## Something broken the ranger can mend once (RepairData): there from the start, with one button beside
+## it, "Fix", until it's done, whether or not anybody has told them about it (the owner), a "!" over it
+## once somebody has. Without the wood or the funding the button says what it takes. Mended, it stays
 ## mended (a Fleet flag, saved) and does what it's for: a walkway is walked on, the well's bucket goes
 ## up and down for whoever fetches water, the weather mast turns. A new_thing (the well) isn't broken:
 ## there's nothing to see until the ranger builds it, the same way.
@@ -118,7 +119,7 @@ func _boat_in_the_way() -> bool:
 
 
 func actions() -> Array:
-	if is_mended() or not is_asked() or not _near() or not _can_pay() or _boat_in_the_way():
+	if is_mended() or not _near():
 		return []
 	return [{"label": "%s %s" % ["Build" if data.new_thing else "Fix", data.short_name], "helps": true, "do": mend}]
 
@@ -126,20 +127,16 @@ func actions() -> Array:
 func info_line() -> String:
 	if is_mended() or not _near():
 		return ""
-	if not is_asked():
-		if data.new_thing:
-			return ""  # (just the place)
-		for someone in People.on(data.region):
-			if someone.id == data.person:
-				return "%s. %s might know about it" % [data.display_name, someone.short_name]
-		return data.display_name
 	if _boat_in_the_way():
 		return "%s: a boat is in the way" % data.display_name
 	return "%s: %s%d wood + %d funding" % [data.display_name, "" if _can_pay() else "needs ", data.wood, data.funding]
 
 
 func mend() -> void:
-	if is_mended() or not _can_pay():
+	if is_mended():
+		return
+	if _boat_in_the_way() or not _can_pay():
+		get_tree().call_group("hud", "show_toast", info_line(), true)
 		return
 	Inventory.use(&"wood", data.wood)
 	Funding.spend(data.funding)

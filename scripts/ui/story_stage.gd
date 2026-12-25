@@ -202,30 +202,58 @@ func _letter() -> void:
 		words.queue_redraw())
 
 
-## The ranger, rowing in at sunrise.
-func _arrival() -> void:
-	_backdrop("arrival")
-	_tint.color = Color(1.0, 0.86, 0.76)
-	_glints(20, Color(1.0, 0.93, 0.75, 0.75))
-	_lamp(Vector2(138, 42)).modulate.a = 0.6
-	_item("plastic_bottle", Vector2(392, 176), 0.4)
+## The film after the ranger is made: them, as the player made them, rowing in out of the dark. The view
+## goes with the boat along the island's coast as the sun comes up, until Tom's lighthouse is there and
+## the bow touches the sand.
+const ROWING := 9.5
+const ROW_IN := [Vector2(1010, 470), Vector2(640, 372), Vector2(340, 330), Vector2(256, 236)]
+
+
+func _rowing_in() -> void:
+	_backdrop("arrival_wide")
+	_glints(46, Color(1.0, 0.93, 0.75, 0.75))
+	var lamp := _lamp(Vector2(138, 82))
+	for one: Array in [["plastic_bottle", Vector2(700, 330), 0.4], ["six_pack_rings", Vector2(470, 300), 0.2], ["plastic_bag", Vector2(360, 236), -0.3]]:
+		var piece := _item(one[0], one[1], one[2])
+		_moves.append(func(t: float, _d: float) -> void: piece.position.y = one[1].y + 2.0 * sin(t * 1.7 + one[1].x))
+	var way := Curve2D.new()
+	way.add_point(ROW_IN[0], Vector2.ZERO, Vector2(-140, -40))
+	way.add_point(ROW_IN[1], Vector2(120, 20), Vector2(-120, -20))
+	way.add_point(ROW_IN[2], Vector2(90, 6), Vector2(-50, -4))
+	way.add_point(ROW_IN[3], Vector2(20, 50))
 	var wake := _wake()
 	var boat := _rowboat()
+	boat.scale.x = -1.0  # (bow first)
+	var ranger: Avatar = boat.get_node("Ranger")
 	var gulls: Array[Sprite2D] = []
 	for i in 2:
 		var gull := _sprite("res://assets/animals/seabird/red_footed_booby.svg", Vector2.ZERO, 1.6)
 		gull.z_index = 9
 		gulls.append(gull)
+	Sound.film_loop(&"surf", -8.0, 1.5)
+	var heard := [0]  # (strokes)
 	_moves.append(func(t: float, _d: float) -> void:
-		var along := 1.0 - pow(1.0 - clampf(t / 8.0, 0.0, 1.0), 2.4)
-		boat.position = Vector2(470, 268).lerp(Vector2(304, 196), along) + Vector2(0, sin(t * 2.2) * 1.5)
+		var along := 1.0 - pow(1.0 - clampf(t / ROWING, 0.0, 1.0), 1.7)
+		var at := way.sample_baked(along * way.get_baked_length())
+		boat.position = at + Vector2(0, sin(t * 2.2) * 1.5)
 		boat.rotation = 0.03 * sin(t * 2.2 + 0.6)
-		boat.scale.x = -1.0  # (bow first)
+		ranger.set_view(Avatar.View.SIDE if t < ROWING - 0.4 else Avatar.View.FRONT)
 		wake.position = boat.position + Vector2(16, 6)
-		wake.modulate.a = 1.0 - along * 0.8
+		wake.modulate.a = 1.0 - along
+		# (the boat a little right of the middle, then lower down: the whole lighthouse comes into view)
+		_root.position = -(at - Vector2(300, lerpf(160.0, 236.0, smoothstep(0.55, 1.0, along)))).clamp(Vector2.ZERO, Vector2(480, 240)).round()
+		var day := smoothstep(0.0, ROWING * 0.8, t)
+		_tint.color = Color(0.42, 0.44, 0.68).lerp(Color(1.0, 0.89, 0.78), day)
+		lamp.modulate.a = 1.0 - 0.6 * day
+		if t < ROWING - 1.5 and int(t / 1.4) > heard[0]:
+			heard[0] = int(t / 1.4)
+			Sound.play(&"splash", -20.0)
+		if t >= ROWING and heard[0] < 100:
+			heard[0] = 100
+			Sound.play(&"arrive", -4.0)
 		for i in gulls.size():
-			var go := fmod(t * (34.0 + i * 5.0) + i * 90.0, 760.0)
-			gulls[i].position = Vector2(520.0 - go, 60.0 + i * 26.0 + go * 0.12)
+			var go := t * (74.0 + i * 9.0)
+			gulls[i].position = Vector2(900.0 + i * 70.0 - go, 210.0 + i * 34.0 - go * 0.1)
 			gulls[i].rotation = PI - 0.12  # (flying left)
 			gulls[i].scale = Vector2(1.6, 1.6 * (0.8 + 0.2 * sin(t * 9.0 + i))))
 
@@ -545,7 +573,7 @@ func _turtle_freed() -> void:
 		net.scale = Vector2.ONE * lerpf(0.62, 0.34, lift)
 		var swim := maxf(t - 3.2, 0.0)
 		var struggling := 1.0 - lift
-		turtle.position = Vector2(292.0 + sin(t * 14.0) * 1.2 * struggling, 214.0) + Vector2(-swim * 17.0, 6.0 * sin(swim * 1.3) + swim * 5.0)
+		turtle.position = Vector2(292.0 + sin(t * 14.0) * 1.2 * struggling, 214.0) + Vector2(-swim * 17.0, 4.0 * sin(swim * 1.3) + swim * 10.0)  # (round the point, not over it)
 		turtle.rotation = 0.1 * sin(t * (9.0 if struggling > 0.5 else 2.6))
 		turtle.flip_h = true
 		wake.position = turtle.position + Vector2(30, 4)
@@ -567,8 +595,9 @@ func _party_dusk() -> void:
 	_moves.append(func(t: float, _d: float) -> void:
 		for i in coming.size():  # (one after the other, up from the boats)
 			var walk := clampf((t - i * 0.7) / 3.4, 0.0, 1.0)
-			var to := Vector2(150 + (i % 5) * 42, 218 + (i / 5) * 38 + (i % 2) * 6)
-			coming[i].position = Vector2(110, 262).lerp(to, walk) - Vector2(0, absf(sin(t * 9.0 + i)) * 3.0 if walk > 0.0 and walk < 1.0 else 0.0)
+			var to := Vector2(156 + (i % 5) * 38, 212 + (i / 5) * 38 + (i % 2) * 6)
+			var on_sand := Vector2(300, 234)  # (round the corner of the beach, not through the water)
+			coming[i].position = (Vector2(300, 350).lerp(on_sand, walk / 0.45) if walk < 0.45 else on_sand.lerp(to, (walk - 0.45) / 0.55)) - Vector2(0, absf(sin(t * 9.0 + i)) * 3.0 if walk > 0.0 and walk < 1.0 else 0.0)
 			coming[i].visible = walk > 0.0
 			coming[i].set_view(Avatar.View.SIDE if walk < 1.0 else Avatar.View.FRONT))
 
@@ -604,14 +633,14 @@ func _party_boat() -> void:
 	boat.scale.x = -1.0
 	var lantern := _sprite("res://assets/environment/ocean_day/boat_lantern.png", Vector2(26, -18), 1.0, boat)
 	var glow := _light(Vector2(274, 190), 150.0, Color(1.0, 0.82, 0.48), 0.0)
-	var tom := _person(DataFiles.res("res://data/people/tom.tres"), Vector2(232, 122), 2.0)
-	_person(DataFiles.res("res://data/people/maya.tres"), Vector2(276, 116), 2.0)
+	var tom := _person(DataFiles.res("res://data/people/tom.tres"), Vector2(194, 176), 2.0)
+	_person(DataFiles.res("res://data/people/maya.tres"), Vector2(158, 214), 2.0)
 	_moves.append(func(t: float, _d: float) -> void:
 		boat.position.y = 206.0 + sin(t * 1.8) * 1.5
 		var lit := smoothstep(0.0, 1.0, clampf((t - 1.2) / 1.0, 0.0, 1.0))
 		lantern.modulate = Color(0.6, 0.6, 0.7).lerp(Color.WHITE, lit)
 		glow.energy = lit * (1.15 + 0.06 * sin(t * 7.0))
-		tom.position.y = 122.0 - (2.0 if fmod(t, 3.0) < 0.2 else 0.0))
+		tom.position.y = 176.0 - (2.0 if fmod(t, 3.0) < 0.2 else 0.0))
 
 
 ## The string of flags and lanterns across the beach; returns its lights.
@@ -619,9 +648,9 @@ func _party(lit: bool) -> Array[PointLight2D]:
 	const PARTY := "res://assets/environment/ocean_day/%s.png"
 	var lights: Array[PointLight2D] = []
 	for part: String in ["poles", "flags", "jars_lit" if lit else "jars"]:
-		_sprite(PARTY % part, Vector2(225, 164), 0.62)
+		_sprite(PARTY % part, Vector2(211, 164), 0.62)
 	if lit:
-		for x in [140, 225, 310]:
+		for x in [126, 211, 296]:
 			lights.append(_light(Vector2(x, 156), 100.0, Color(1.0, 0.82, 0.5), 0.9))
 	return lights
 
@@ -637,13 +666,13 @@ func _stand_about(lights: Array[PointLight2D], speech: bool) -> void:
 	var all: Array[Avatar] = []
 	var friends := _friends()
 	for i in friends.size():
-		var place: Vector2 = [Vector2(134, 222), Vector2(316, 222), Vector2(134, 258), Vector2(316, 262), Vector2(102, 226), Vector2(346, 232),
-			Vector2(420, 240), Vector2(346, 270), Vector2(104, 256), Vector2(420, 274)][i % 10]
+		var place: Vector2 = [Vector2(146, 200), Vector2(312, 214), Vector2(154, 262), Vector2(306, 276), Vector2(108, 194), Vector2(344, 284),
+			Vector2(386, 282), Vector2(432, 262), Vector2(172, 138), Vector2(434, 220)][i % 10]
 		var one := _person(friends[i], place, 1.7)
 		all.append(one)
 	var ranger := Avatar.new()  # (as the player made them, from behind)
 	ranger.scale = Vector2.ONE * 1.8
-	ranger.position = Vector2(225, 276)
+	ranger.position = Vector2(225, 266)
 	ranger.z_index = 6
 	_root.add_child(ranger)
 	ranger.set_view(Avatar.View.BACK)
@@ -733,10 +762,12 @@ func _someone(changes: Dictionary, at: Vector2, scale: float) -> Avatar:
 func _rowboat() -> Node2D:
 	const HULL := 32.0 / 56.0 * 2.0
 	var boat := Node2D.new()
+	boat.name = "Rowboat"
 	boat.z_index = 5
 	_root.add_child(boat)
 	_sprite("res://assets/boats/rowboat.png", Vector2.ZERO, HULL, boat)
 	var ranger := Avatar.new()
+	ranger.name = "Ranger"
 	ranger.position = Vector2(-8, -2)
 	ranger.scale = Vector2.ONE * 2.0
 	boat.add_child(ranger)
@@ -802,12 +833,13 @@ func _glints(count: int, colour: Color) -> void:
 	var sea := (_root.get_node("Backdrop") as Sprite2D).texture.get_image()
 	if sea.is_compressed():
 		sea.decompress()
+	var room := sea.get_size()
 	var spots: Array[Vector2] = []
 	for i in 400:
-		var at := Vector2i(randi_range(8, SIZE.x - 24), randi_range(4, SIZE.y - 6))
+		var at := Vector2i(randi_range(8, room.x - 24), randi_range(4, room.y - 6))
 		var wet := true
 		for corner: Vector2i in [Vector2i(-6, 0), Vector2i(20, 0), Vector2i(6, 4)]:
-			var c := sea.get_pixelv((at + corner).clamp(Vector2i.ZERO, SIZE - Vector2i.ONE))
+			var c := sea.get_pixelv((at + corner).clamp(Vector2i.ZERO, room - Vector2i.ONE))
 			wet = wet and c.b > c.r + 0.08
 		if wet:
 			spots.append(Vector2(at))

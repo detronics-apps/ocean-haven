@@ -20,7 +20,10 @@ func _initialize() -> void:
 	var people: Node = root.get_node("People")
 	var journal: Node = root.get_node("Journal")
 	var story: Node = world.get_node("StoryScreen")
+	for person: Resource in people.all():  # (everyone comes to the party)
+		people._met[person.id] = true
 	await _scenes(story)
+	people.restore({})
 	await _answers(people)
 	await _secrets(world, people, story)
 	_chapters(journal)
@@ -82,12 +85,13 @@ func _scenes(story: Node) -> void:
 			await process_frame
 			var picture: Node = story._stage
 			_expect(picture._root.get_child_count() > 0, "a picture for page %d of %s" % [i + 1, file])
+			_dry_feet(picture, "page %d of %s" % [i + 1, file])
 			_expect(ResourceLoader.exists("res://audio/sfx/%s.wav" % data.pages[i].sound), "its sound: " + data.pages[i].sound)
 			_expect(not "{" in story._text.text, "names filled in: " + story._text.text)
 			story.next()
 		_expect(not story.is_open() and not paused and ended == [data.id], "%s ends and the game goes on" % file)
 	await _film(story)
-	story.tell(&"arrival")
+	story.tell(&"bram_net")
 	story.next()
 	story.back()
 	_expect(story.page == 0 and story.is_open(), "Back turns back a page")
@@ -98,8 +102,34 @@ func _scenes(story: Node) -> void:
 			_expect(ResourceLoader.exists("res://data/story/chapter_%s.tres" % region.id), "a chapter for " + region.id)
 
 
+## Nobody ever stands in the sea, and no boat lies on the sand (the owner), at any moment of the picture.
+func _dry_feet(stage: Node, where: String) -> void:
+	var backdrop: Node = stage._root.get_node_or_null("Backdrop")
+	if not backdrop:
+		return
+	var ground: Image = backdrop.texture.get_image()
+	if ground.is_compressed():
+		ground.decompress()
+	var water := func(at: Vector2) -> bool:
+		var c := ground.get_pixelv(Vector2i(at))
+		return c.b > c.r + 0.08
+	var room := Rect2(Vector2.ZERO, ground.get_size())
+	var avatar: GDScript = load("res://scripts/player/avatar.gd")
+	for second in 14:
+		stage._time = second
+		for move: Callable in stage._moves:
+			move.call(float(second), 0.016)
+		for one: Node in stage._root.get_children():
+			if one.get_script() == avatar and one.visible and room.has_point(one.position):
+				_expect(not water.call(one.position), "%s, second %d: nobody stands in the sea %s" % [where, second, one.position])
+			elif one.name == "Rowboat":
+				for part: Vector2 in [Vector2(-26, 4), Vector2(26, 4), Vector2(0, 8)]:
+					_expect(not room.has_point(one.position + part) or water.call(one.position + part), "%s, second %d: the boat is on the water %s" % [where, second, one.position])
+
+
 ## The film a new game opens with: it plays by itself without words, a tap doesn't turn it, Skip goes to
-## the letter, and from there you can't go back into it. On the web it waits for a tap (sound needs one).
+## Maya's story, and from there you can't go back into it; her letter is the last page, then the ranger is
+## made, and rows in themselves. On the web it waits for a tap (sound needs one).
 func _film(story: Node) -> void:
 	var sound: Node = root.get_node("Sound")
 	story.tell_after_tap(&"opening")
@@ -120,16 +150,24 @@ func _film(story: Node) -> void:
 			break
 		await process_frame
 	Engine.time_scale = 1.0
-	_expect(pages[story.page].film <= 0.0 and story._paper.visible and not sound.film, "it runs on to the letter by itself")
+	_expect(pages[story.page].film <= 0.0 and story._paper.visible and not sound.film, "it runs on to Maya's story by itself")
+	_expect(pages[story.page].picture == &"beach_then" and pages[-1].picture == &"letter", "Maya as a child first, her letter last")
 	_expect(not story._back.visible, "no way back into the film")
 	story.skip()
-	_expect(not story.is_open() and not paused, "Skip leaves the letter")
+	_expect(not story.is_open() and not paused, "Skip leaves the pages")
 	story.tell(&"opening")
 	story.next()  # (the net going down: it comes in from above, never one frame in the middle of the screen)
 	var nets: Array = story._stage._root.get_children().filter(func(n: Node) -> bool: return n is Sprite2D and n.visible and n.modulate == Color.WHITE)
 	_expect(pages[story.page].picture == &"net_sinks" and nets.size() == 1 and nets[0].position.y < -60.0, "the sinking net starts above the picture")
 	story.skip()
-	_expect(story.is_open() and pages[story.page].film <= 0.0, "Skip in the film goes on to the letter")
+	_expect(story.is_open() and pages[story.page].film <= 0.0, "Skip in the film goes on to Maya's story")
+	story.skip()
+	story.tell(&"arrival")
+	pages = story.scene.pages
+	_expect(pages[0].picture == &"rowing_in" and pages[0].film > 0.0 and story._stage._root.get_node("Rowboat/Ranger").person == null,
+		"then the ranger rows in, as the player just made them")
+	story.skip()
+	_expect(story.is_open() and story._number.text == "Chapter One", "and Chapter One begins")
 	story.skip()
 
 

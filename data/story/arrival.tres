@@ -5,30 +5,10 @@
 
 [sub_resource type="Resource" id="Page_0"]
 script = ExtResource("2_p")
-picture = &"arrival"
-text = "The whole town chipped in for your boat ticket. There was 200 left over, mostly in coins."
-sound = &"splash"
+picture = &"rowing_in"
+film = 11.0
 
 [sub_resource type="Resource" id="Page_1"]
-script = ExtResource("2_p")
-picture = &"beach_then"
-text = "When Maya was six, she and her mum counted turtles on this beach until the lantern ran out."
-
-[sub_resource type="Resource" id="Page_2"]
-script = ExtResource("2_p")
-picture = &"notebook"
-text = "Every spring, Mum wrote the number down.
-
-Every spring, it was smaller."
-
-[sub_resource type="Resource" id="Page_3"]
-script = ExtResource("2_p")
-picture = &"beach_now"
-text = "Then they moved away.
-
-Now Maya's come back to count again. It didn't take long."
-
-[sub_resource type="Resource" id="Page_4"]
 script = ExtResource("2_p")
 picture = &"chapter:home_island"
 title = "The empty page"
@@ -40,4 +20,4 @@ Under the last number, Mum's notebook has one empty line."
 script = ExtResource("1_s")
 id = &"arrival"
 title = "The boat ticket"
-pages = Array[ExtResource("2_p")]([SubResource("Page_0"), SubResource("Page_1"), SubResource("Page_2"), SubResource("Page_3"), SubResource("Page_4")])
+pages = Array[ExtResource("2_p")]([SubResource("Page_0"), SubResource("Page_1")])

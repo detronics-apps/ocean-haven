@@ -3,7 +3,7 @@ extends Control
 ## Something that keeps the ranger quick, as a plain bar under the island's health bar: fish eaten
 ## (ControlledBody.food_level) or the clean water stored at home (water_level). It fills and empties;
 ## a little picture on its left corner says which it is, no words (the owner). Hidden until it's
-## unlocked: food with Tom's rod, water with the Tropical Reef's Marine Water Treatment Facility.
+## unlocked: food with the first throw of the fishing rod, water with the Tropical Reef's Marine Water Treatment Facility.
 
 const BAR := Rect2(12, 5, 208, 8)
 const REFRESH := 0.5

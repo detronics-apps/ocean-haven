@@ -1,6 +1,7 @@
 extends SceneTree
-## What the ranger can mend (data/repairs/): one thing an island, broken at first (the well: not there at all); its hint-giver tells
-## about it, then one Fix button while the ranger can pay (never while a boat is in the way); mended it
+## What the ranger can mend (data/repairs/): one thing an island, broken at first (the well: not there at all); one Fix button
+## beside it until it's done, whether or not its hint-giver has told about it (the owner); without the
+## wood, or with a boat in the way, the button says so; mended it
 ## stays mended, also after loading: walkways are walked on, Bram's lamp shines, people fetch water
 ## from the well (the Reef's pontoon goes round: test_pontoon.gd). The pond under the well stays water.
 ## Run: godot --headless --path . --script res://tests/test_repairs.gd --quit-after 200000
@@ -57,11 +58,11 @@ func _initialize() -> void:
 		player.global_position = spot.global_position
 		inventory.restore({}, {})
 		funding.restore({"balance": 500})
-		_expect(spot.actions().is_empty(), "%s: no button before anyone's told about it" % data.id)
+		var button := "%s %s" % ["Build" if data.new_thing else "Fix", data.short_name]
+		var offered := func() -> bool: return spot.actions().size() == 1 and spot.actions()[0].label == button
+		_expect(not spot.is_asked() and offered.call() and not spot._news.visible, "%s: the button is there before anyone's told about it" % data.id)
 		if data.new_thing:
-			_expect(spot.info_line() == "" and spot._picture.texture == null and not spot._bucket.visible, "no trace of the %s before it's built" % data.id)
-		else:
-			_expect(spot.info_line().contains(who.short_name) and spot.info_line().length() <= 60, "it says who to ask: %s" % spot.info_line())
+			_expect(spot._picture.texture == null and not spot._bucket.visible, "no trace of the %s before it's built" % data.id)
 		people.restore({"met": [who.id], "heard": ["tom/rod"]})
 		var topic: Resource
 		for one in who.topics:
@@ -70,7 +71,9 @@ func _initialize() -> void:
 		_expect(topic != null and topic.aside and topic.once and topic.marks == data.asked_flag(), "%s's ask gives the button" % who.short_name)
 		_expect(people._holds(topic, who, false) == (data.id != &"well"), "%s: the well waits for the first turtle area" % data.id)
 		people._told(who, topic)
-		_expect(spot.is_asked() and spot.actions().is_empty() and spot.info_line().contains("needs"), "without wood: no button, the line says what it needs: %s" % spot.info_line())
+		_expect(spot.is_asked() and offered.call() and spot.info_line().contains("needs") and spot.info_line().length() <= 60, "without wood: the line says what it needs: %s" % spot.info_line())
+		spot.mend()
+		_expect(not spot.is_mended() and funding.balance == 500, "%s: and nothing's fixed or paid" % data.id)
 		inventory.restore({"wood": data.wood}, {})
 		var actions: Array = spot.actions()
 		_expect(actions.size() == 1 and actions[0].label == "%s %s" % ["Build" if data.new_thing else "Fix", data.short_name], "one button for the %s" % data.short_name)
@@ -78,7 +81,8 @@ func _initialize() -> void:
 			var boat: Node2D = world.get_node("Boat")
 			var was := boat.global_position
 			boat.global_position = _terrain.centre_of(data.deck[0])
-			_expect(spot.actions().is_empty() and "boat" in spot.info_line(), "%s: not with a boat in the way" % data.id)
+			spot.mend()
+			_expect(offered.call() and "boat" in spot.info_line() and not spot.is_mended() and inventory.available(&"wood") == data.wood, "%s: not with a boat in the way" % data.id)
 			boat.global_position = was
 		(actions[0].do as Callable).call()
 		_expect(spot.is_mended() and inventory.available(&"wood") == 0 and funding.balance == 500 - data.funding, "%s is mended and paid for" % data.id)
@@ -91,6 +95,14 @@ func _initialize() -> void:
 				thanks = one
 		_expect(thanks != null and people._holds(thanks, who, false) and not people._holds(topic, who, false), "%s says what it means to them" % who.short_name)
 		await process_frame
+
+	# --- Mended without being asked: nobody asks for it afterwards, and they still notice ---
+	people.restore({"met": spots.map(func(s: Node) -> String: return String(s.data.person)), "heard": ["tom/rod"]})
+	for spot in spots:
+		for person in people.all():
+			if person.id == spot.data.person:
+				var said: Resource = people._aside(person)
+				_expect(said != null and said.id == StringName("mended_%s" % spot.data.id), "%s thanks the ranger, never asked (%s)" % [person.short_name, said.id if said else "-"])
 
 	# --- The pond stays a pond; nothing's built, dug or filled there ---
 	for cell in [Vector2i(10, 3), Vector2i(10, 4)]:

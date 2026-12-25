@@ -406,6 +406,9 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
   have always eaten, never a protected one.
 - **It stays small and in the world**: no window, no button, no decoration round the pond. Walk up to the
   water and tap it; too early just puts the rod away.
+- **It works from the first minute** (the owner tapped the water on their phone and nothing happened: the rod
+  was still Tom's, and nothing said so). Something you can try by just touching the world is never locked away
+  in silence; Tom only teaches it.
 - **You see it happen**: bubbles come to the float, then it's pulled under; a fish let go drops in from the
   shore and swims off.
 - **Food is a bonus, never a need**: fed is a bit faster, not fed is the usual pace. It shows as a plain
@@ -432,8 +435,11 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
   lamp, Erik's weather mast. The Starting Island's well (Tom) isn't broken but new: only the pond is there
   until the ranger builds it (the owner: never a broken well).
 - **Never in the Make menu.** The island's hint-giver tells about it, the thing gets a "!", and next to
-  it there's one Fix (or Build) button, once (a little wood and funding; no button while the ranger can't pay:
-  the line above the buttons says what it needs).
+  it there's one Fix (or Build) button, once (a little wood and funding).
+- **The button is always there until it's done** (the owner): whoever walks past, sees it's broken and wants to
+  mend it can, before anybody has said a word. The line above it says what it takes, and so does the button
+  without it. People still send the ranger there, and nobody has to: it stays optional. Whoever mended it
+  first is thanked, not asked.
 - **Being broken never holds anything back** (Otter Dive opens from the broken jetty too), and mending it
   does something you can see: walk on it, fish from it, a light at night, people fetching water.
 - **Leave what's there alone**: the pond stays a pond, the well is only a wooden frame over its back

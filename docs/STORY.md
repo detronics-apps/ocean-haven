@@ -60,8 +60,8 @@ a minute each, one or two sentences a page, always skippable, all of them in the
 
 | Scene | When | Pages |
 |---|---|---|
-| `opening` | A new game, before the ranger is made | A film (`StoryPage.film`, 18 seconds, no words, plays by itself): a black sea and a lighthouse, its beam coming past · lightning, thunder and rain all at once · across to the boat, its net tearing loose · the net going down into the dark · (jump cut, `StoryPage.cut`) the letter, and from there on pages to read |
-| `arrival` | After the ranger is made | Rowing in · the beach by lantern · the notebook · the beach now · Chapter One, The empty page |
+| `opening` | A new game, before the ranger is made | A film (`StoryPage.film`, 18 seconds, no words, plays by itself): a black sea and a lighthouse, its beam coming past · lightning, thunder and rain all at once · across to the boat, its net tearing loose · the net going down into the dark · (jump cut, `StoryPage.cut`) from there on pages to read, how Maya got the ranger here: the beach by lantern, Maya and her mum counting turtles · the notebook · the beach now · her letter |
+| `arrival` | After the ranger is made | A film (11 seconds, no words): the ranger the player just made rows in from the open sea at first light, past the litter, to the lighthouse · Chapter One, The empty page |
 | `chapter_<island>` | The first time an island is found | One page: chapter number (the order found), title, a line from someone there |
 | `ocean_day` | The full year, on the Starting Island | Friends coming ashore · the lanterns · Tom's speech · the lantern for the boat |
 | `bram_net` | After Bram hears about the tag (`TalkTopic.scene`) | The storm · the net in the dark · its way across the chart · the turtle freed |
@@ -70,12 +70,17 @@ A new page: a picture is a function `_name()` in `scripts/ui/story_stage.gd` (48
 sprites at twice their size), then a StoryPage with `picture = &"name"`. A chapter picture
 (`chapter:<island>`) needs nothing: it looks slowly over the island's start picture (`look` sets where).
 
+**Nobody stands in the sea, and no boat lies on the sand** (the owner), in a scene or in the game. A picture
+that puts people on a photographed beach (`_beach`, `Backdrop`) looks up where its sand is;
+`tests/test_story.gd` checks every page second by second with everyone invited, `tests/test_ocean_day.gd`
+the real party and every visitor.
+
 **The art is a placeholder**, made to be replaced by the owner's own at the same size, in
 `assets/ui/story/`:
 
 | Picture | Size | Made by |
 |---|---|---|
-| `beach`, `arrival` | 480 x 300 | `tools/make_story_pictures.gd` (the real island, photographed; run it with a window) |
+| `beach`, `arrival`, `arrival_wide` | 480 x 300, the wide one 960 x 540 (the view travels over it) | `tools/make_story_pictures.gd` (the real island, photographed at a fixed spot; run it with a window) |
 | `trawler` | 230 x 170 | `tools/make_story_art.py` |
 | `net` (with its tag) | 130 x 104 | same |
 | `desk`, `chart` | 480 x 300 | same |

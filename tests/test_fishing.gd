@@ -1,5 +1,5 @@
 extends SceneTree
-## Fishing (Fishing), on every island: Tom hands over his rod; the ranger walks up to the water
+## Fishing (Fishing), on every island, from the first minute: the ranger walks up to the water
 ## and taps it, bubbles come to the float, and it's tapped again when it goes under; too early puts the
 ## rod away. Mostly fish, then rubbish, then a hint for the Clue Board, very rarely a bag of coins.
 ## Eating keeps the ranger a bit faster, and once full a fish goes back by itself and swims off.
@@ -38,13 +38,12 @@ func _initialize() -> void:
 	var sea := shore + Vector2(60, 0)
 	player.global_position = shore
 
-	# Tom's rod.
-	_expect(not fishing.tap(sea), "before the rod: tapping the water is just an ordinary tap")
+	# Nothing to get first (the owner tapped the water on their phone and nothing happened).
+	_expect(fishing.can_cast(sea) and fishing.actions().is_empty() and not fleet.has_flag(&"fishing_rod"), "a new game: the ranger can fish straight away, with no button for it")
 	var tom: Resource = load("res://data/people/tom.tres")
 	people._met[&"tom"] = true
-	var rod: Array = tom.topics.filter(func(t: Resource) -> bool: return t.id == &"rod")
-	people._told(tom, rod[0])
-	_expect(fleet.has_flag(&"fishing_rod") and fishing.actions().is_empty(), "Tom's rod: no button for it")
+	var rod: Resource = tom.topics.filter(func(t: Resource) -> bool: return t.id == &"rod")[0]
+	_expect(people.spoken(rod, tom)[0].contains("under the seat"), "Tom tells whoever hasn't tried it yet")
 	_expect(fishing.can_cast(sea) and fishing.can_cast(shore + Vector2(50, 40)), "at the edge, tapping the water throws the line in")
 	_expect(not fishing.can_cast(shore + Vector2(200, 0)) and not fishing.can_cast(shore - Vector2(40, 0)), "far out, or on land, is walking")
 	player.global_position = shore - Vector2(64, 0)
@@ -66,6 +65,7 @@ func _initialize() -> void:
 	# Throw it in, pull it out.
 	fishing.trash_today = 99
 	_expect(fishing.tap(sea) and fishing.state == fishing.CASTING and player.facing == Vector2i.RIGHT, "a tap: the rod comes out, facing the water")
+	_expect(fleet.has_flag(&"fishing_rod") and people.spoken(rod, tom)[0].contains("Saw you fishing"), "Tom has seen it: he doesn't explain what they already know")
 	fishing.step(1.0)
 	_expect(fishing.state == fishing.WAITING, "the float is on the water")
 	fishing.put_away()

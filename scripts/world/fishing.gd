@@ -1,14 +1,16 @@
 class_name Fishing
 extends Node2D
-## Fishing, out in the world on every island (the owner: no window of its own, no button). With Tom's
-## rod (Fleet flag ROD) the ranger walks up to the water and taps it: out comes the rod and the float
+## Fishing, out in the world on every island, from the first minute (the owner: no window of its own, no
+## button, and nothing to get first: with the rod locked away a tap on the water did nothing at all, and
+## nothing said why). The ranger walks up to the water and taps it: out comes the rod and the float
 ## lands. A little trail of bubbles comes through the water to the float, it's pulled under: tap again
 ## and pull something out. Tap too early (or walk off) and the rod is put away. Mostly it's a fish
 ## (each island has its own kinds, never what its animals live on), then rubbish, then a hint for the
 ## Clue Board, and very rarely a little bag of coins. Fish are food (ControlledBody.eat_fish). There's
 ## no overfishing: a ranger who's full lets them go by themselves, and sees them swim off.
 
-const ROD := &"fishing_rod"
+## They've fished (a Fleet flag, set by the first throw): the food bar shows, and Tom has seen it.
+const FISHED := &"fishing_rod"
 const LET_GO := &"let_fish_go"
 const FLOAT := preload("res://assets/ui/fishing/float.png")
 
@@ -179,7 +181,7 @@ func tap(at: Vector2) -> bool:
 ## Whether a tap `at` throws the line in: water close by, with the ranger standing still at its edge.
 func can_cast(at: Vector2) -> bool:
 	var ranger := ControlledBody.active(get_tree()) as Player
-	if not ranger or ranger.walking or not Fleet.has_flag(ROD):
+	if not ranger or ranger.walking:
 		return false
 	var away := at - ranger.global_position
 	if away.length() > reach or _dry(at):
@@ -201,6 +203,7 @@ func _cast(at: Vector2) -> void:
 	_stood = ranger.global_position
 	_spot = at
 	_go(CASTING, CAST)
+	Fleet.mark(FISHED)
 	Sound.play(&"whoosh", -10.0)
 
 
