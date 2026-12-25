@@ -9,6 +9,13 @@ picture = &"party_dusk"
 text = "They'd all been keeping the same secret. Some of them had kept it quite badly."
 sound = &"open"
 
+[sub_resource type="Resource" id="Page_mum"]
+script = ExtResource("2_p")
+picture = &"party_mum"
+text = "There was one more person on the last boat.
+
+\"I've come to check the numbers,\" said Maya's mum."
+
 [sub_resource type="Resource" id="Page_1"]
 script = ExtResource("2_p")
 picture = &"party_lanterns"
@@ -34,4 +41,4 @@ text = "The last lantern was for your boat.
 script = ExtResource("1_s")
 id = &"ocean_day"
 title = "Ocean Day"
-pages = Array[ExtResource("2_p")]([SubResource("Page_0"), SubResource("Page_1"), SubResource("Page_2"), SubResource("Page_3")])
+pages = Array[ExtResource("2_p")]([SubResource("Page_0"), SubResource("Page_mum"), SubResource("Page_1"), SubResource("Page_2"), SubResource("Page_3")])

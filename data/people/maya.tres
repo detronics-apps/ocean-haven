@@ -239,6 +239,14 @@ lines = PackedStringArray("You haven't recycled ALL the glass, have you? I need 
 once = true
 aside = true
 
+[sub_resource type="Resource" id="Aside_party_bed"]
+script = ExtResource("2_t")
+id = &"party_bed"
+when = PackedStringArray("to_party<=7", "to_party>=4")
+lines = PackedStringArray("Tom's lent me his spare bed. No, I can't say who it's for.")
+once = true
+aside = true
+
 [sub_resource type="Resource" id="Aside_party_sleeps"]
 script = ExtResource("2_t")
 id = &"party_sleeps"
@@ -246,6 +254,15 @@ when = PackedStringArray("to_party<=3", "to_party>=2")
 lines = PackedStringArray("A couple more sleeps! I can't say what. Tom's watching.", "He's pretending to look at a gull.")
 once = true
 aside = true
+
+[sub_resource type="Resource" id="Aside_changed"]
+script = ExtResource("2_t")
+id = &"changed"
+when = PackedStringArray("installed>=1", "journal:ghost_crab")
+lines = PackedStringArray("When you came, you ran at everything. This morning a crab walked right past your boots and didn't look up.")
+once = true
+aside = true
+slip = true
 
 [resource]
 script = ExtResource("1_p")
@@ -269,7 +286,7 @@ hair_colour = Color(0.1, 0.07, 0.06, 1)
 shirt = Color(0.18, 0.56, 0.51, 1)
 trousers = Color(0.54, 0.48, 0.33, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_lantern_back"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16"), SubResource("Aside_party_bottles"), SubResource("Aside_party_sleeps")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_lantern_back"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16"), SubResource("Aside_party_bottles"), SubResource("Aside_party_bed"), SubResource("Aside_party_sleeps"), SubResource("Aside_changed")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2"), SubResource("Obs_3")])
 want = SubResource("Want")
 visit_line = "I had to see the {island} for myself, {name}. {host} and I have been comparing notebooks since breakfast. Mine's muddier."

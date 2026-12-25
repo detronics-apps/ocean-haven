@@ -52,8 +52,11 @@ func _enter_tree() -> void:
 
 
 func _how_to_play() -> String:
-	return "Ping all the clear water to finish: the number is how many things are hidden in the squares around it. Don't ping a hidden thing, the boat runs over it (%d hearts). Think you know where one is? Switch to Mark and tap it to put a buoy there. Each ping adds %d s." % [
-		HEARTS, roundi(activity.ping_seconds)]
+	return "Ping all the clear water. A number says how many things hide around it."
+
+
+func _steps() -> Array[String]:
+	return ["Tap the sea to ping it.", "The number says how many things hide around it.", "Something there? Mark it with a buoy, and don't ping it."]
 
 
 func _start_board(config: Vector3i) -> void:
@@ -198,8 +201,8 @@ func _run_over(cell: Vector2i) -> void:
 	if _hearts > 0:
 		_note = "Oops, the boat ran over %s: %d heart%s left. Ping only the clear water!" % [_things[cell][1], _hearts, "" if _hearts == 1 else "s"]
 		return
-	_stop(["The rescue boat ran over %s and needs a repair, so it's back to the station for now." % _things[cell][1],
-		"Tip: each number says how many hidden things touch it. Put a buoy on them with Mark, and ping only the clear water."])
+	_stop(["The boat ran over %s. Back to the station for a repair!" % _things[cell][1],
+		"Tip: a number says how many hidden things touch it. Mark those, and ping only the clear water."])
 
 
 ## All the clear water swept: everything hidden shows, found.
@@ -215,7 +218,7 @@ func _all_found() -> void:
 
 
 func _finish_line() -> String:
-	return "Well done! You swept all the clear water and found everything hidden in %.1f s!" % seconds
+	return "Everything found, in %.1f s!" % seconds
 
 
 ## How many hidden things are in the squares around `cell`.
@@ -269,6 +272,8 @@ func _process(delta: float) -> void:
 
 
 func _draw_arena() -> void:
+	if _arena.size.y < 100.0:
+		return  # (not laid out yet: its first frame)
 	var layout := _layout()
 	var cell: float = layout[0]
 	var origin: Vector2 = layout[1]
@@ -323,7 +328,8 @@ func _draw_arena() -> void:
 		_arena.draw_line(g + Vector2(-9, -flap), g, Color.WHITE, 2.0)
 		_arena.draw_line(g, g + Vector2(9, -flap), Color.WHITE, 2.0)
 	var mode := "Mark: tap to put a buoy where something is hidden" if _marking else "Ping: tap the clear water"
-	_arena.draw_string(ThemeDB.fallback_font, Vector2(16, 22), "Hidden: %d     Buoys: %d     %s" % [_things.size(), _marked.size(), mode], HORIZONTAL_ALIGNMENT_LEFT, _arena.size.x - 140.0, 16, Color.WHITE)
+	if _playing:
+		_arena.draw_string(ThemeDB.fallback_font, Vector2(16, 22), "Hidden: %d     Buoys: %d     %s" % [_things.size(), _marked.size(), mode], HORIZONTAL_ALIGNMENT_LEFT, _arena.size.x - 140.0, 16, Color.WHITE)
 	for i in _hearts:  # the boat's hearts, top right
 		draw_heart(_arena, Vector2(_arena.size.x - 28.0 - i * 34.0, 22.0))
 	if _note != "":

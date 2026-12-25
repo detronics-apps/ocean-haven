@@ -239,6 +239,12 @@ foundations the mechanics sit on, not the mechanics themselves.
 - **The Journal is pictures first** (the owner: "a lot of text, not planned out"): every line has a picture of the
   thing it's about, a bar instead of a sentence, and a page fits a phone. New Journal content is a card with a
   picture, never a paragraph. What's still to find is a dark shape: it can be seen that there's more, never what.
+- **Every other menu is made the same way** (the owner: "very text-based and blunt"; "do it for all the other menus"):
+  Make, Map, Explore, Missions, Recycle, Storage, the vet room, "What is this?", the six games' start and finish
+  pages and the Observatory. A tile with the real thing's picture first; the long text is one tap further on, on the
+  thing's own page with a Back. The words that stay are the ones a player acts on: a name, a cost, a button.
+- **A part that handles its own touches keeps them** (the Clue Board, the vet room): making a page slide must never
+  reach into it. The Clue Board's + once zoomed in and straight back out that way (tests/test_finger_scroll.gd).
 - **A finger slides a page from anywhere**, a card or a button too, and a trembling tap is still a tap.
 - **Touch comes first:**
   - a dead zone around action buttons, so near misses don't walk the ranger;
@@ -306,7 +312,11 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
 - **Story scenes are pages of a picture book:** a few pages of one or two sentences, always
   skippable, kept in the Journal. A new island opens with its chapter page, whose title never gives
   away an answer or another island. The game waits; no fact is only said there.
-- **The Build menu is short:** name, one line on what it does, cost.
+- **An island's chapter closes too**, not only opens: once, after a talk there, when the island is well and its
+  discovery is on the ships. Then and now side by side, one line from someone who lives there, no congratulations.
+- **People notice the ranger changing**, once each, in something small they saw ("a crab walked right past your
+  boots"), never as praise or a score.
+- **The Make menu is short:** a picture, a name and the cost; what it does, its levels and the fact are on its own page.
 - **No preaching.** Wonder carries the message; balance is the central concept. The greatest
   reward is seeing creation recover.
 - **The Clue Board (`docs/CLUE_BOARD.md`) only says what the player saw or did.**

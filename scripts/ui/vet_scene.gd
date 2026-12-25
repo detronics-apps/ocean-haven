@@ -56,6 +56,7 @@ func _ready() -> void:
 	name = "VetScene"
 	custom_minimum_size = Vector2(620, 360)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	clip_contents = true  # (the tiles on the wall stop at its edge)
 
 
 ## The skin colour above each eye on today's picture, for its eyelids (worked out once a stage).
@@ -480,7 +481,8 @@ func _draw_tank_glass() -> void:
 
 ## The things on the tray, drawn simply: food of each kind, a brush, a feather duster, a cloth,
 ## a twig, ice, a plaster, a dropper, a food shaker.
-func _draw_tool(kind: StringName, at: Vector2, alpha: float, placed := false) -> void:
+## Draws a tool on the room, or on a care button (`on`).
+func _draw_tool(kind: StringName, at: Vector2, alpha: float, placed := false, on: CanvasItem = self) -> void:
 	var c := func(hex: String) -> Color:
 		var colour := Color(hex)
 		colour.a = alpha
@@ -489,56 +491,56 @@ func _draw_tool(kind: StringName, at: Vector2, alpha: float, placed := false) ->
 		&"food_shrimp":
 			for i in 3:
 				var p := at + Vector2(-12 + i * 12, (i % 2) * 6)
-				draw_arc(p, 7.0, -0.5, PI + 0.5, 10, c.call("f28a6a"), 5.0)
+				on.draw_arc(p, 7.0, -0.5, PI + 0.5, 10, c.call("f28a6a"), 5.0)
 		&"food_fish":
-			draw_colored_polygon(PackedVector2Array([at + Vector2(-16, 0), at + Vector2(6, -8), at + Vector2(14, 0), at + Vector2(6, 8)]), c.call("9fb8c8"))
-			draw_colored_polygon(PackedVector2Array([at + Vector2(-16, 0), at + Vector2(-24, -8), at + Vector2(-24, 8)]), c.call("8aa4b4"))
-			draw_circle(at + Vector2(8, -2), 1.5, c.call("1a1a1a"))
+			on.draw_colored_polygon(PackedVector2Array([at + Vector2(-16, 0), at + Vector2(6, -8), at + Vector2(14, 0), at + Vector2(6, 8)]), c.call("9fb8c8"))
+			on.draw_colored_polygon(PackedVector2Array([at + Vector2(-16, 0), at + Vector2(-24, -8), at + Vector2(-24, 8)]), c.call("8aa4b4"))
+			on.draw_circle(at + Vector2(8, -2), 1.5, c.call("1a1a1a"))
 		&"food_squid":
-			draw_rect(Rect2(at - Vector2(12, 8), Vector2(24, 10)), c.call("f0d8e0"))
+			on.draw_rect(Rect2(at - Vector2(12, 8), Vector2(24, 10)), c.call("f0d8e0"))
 			for i in 4:
-				draw_line(at + Vector2(-9 + i * 6, 2), at + Vector2(-10 + i * 6, 14), c.call("e8c0d0"), 2.0)
+				on.draw_line(at + Vector2(-9 + i * 6, 2), at + Vector2(-10 + i * 6, 14), c.call("e8c0d0"), 2.0)
 		&"food_clam":
-			draw_arc(at + Vector2(0, 4), 14.0, PI, TAU, 12, c.call("d8c8a8"), 8.0)
-			draw_line(at + Vector2(-14, 4), at + Vector2(14, 4), c.call("8a7a5a"), 2.0)
+			on.draw_arc(at + Vector2(0, 4), 14.0, PI, TAU, 12, c.call("d8c8a8"), 8.0)
+			on.draw_line(at + Vector2(-14, 4), at + Vector2(14, 4), c.call("8a7a5a"), 2.0)
 		&"food_milk":
-			draw_rect(Rect2(at - Vector2(8, 16), Vector2(16, 28)), c.call("f4f4ee"))
-			draw_rect(Rect2(at - Vector2(4, 22), Vector2(8, 7)), c.call("f2a6b8"))
+			on.draw_rect(Rect2(at - Vector2(8, 16), Vector2(16, 28)), c.call("f4f4ee"))
+			on.draw_rect(Rect2(at - Vector2(4, 22), Vector2(8, 7)), c.call("f2a6b8"))
 		&"food_greens":
 			for i in 3:
-				draw_line(at + Vector2(-8 + i * 8, 12), at + Vector2(-6 + i * 6, -14), c.call("4f9a4a"), 5.0)
+				on.draw_line(at + Vector2(-8 + i * 8, 12), at + Vector2(-6 + i * 6, -14), c.call("4f9a4a"), 5.0)
 		&"shaker":
-			draw_rect(Rect2(at - Vector2(10, 16), Vector2(20, 30)), c.call("f2c94c"))
-			draw_rect(Rect2(at - Vector2(10, 20), Vector2(20, 6)), c.call("b8b8b8"))
+			on.draw_rect(Rect2(at - Vector2(10, 16), Vector2(20, 30)), c.call("f2c94c"))
+			on.draw_rect(Rect2(at - Vector2(10, 20), Vector2(20, 6)), c.call("b8b8b8"))
 			for i in 3:
-				draw_circle(at + Vector2(-5 + i * 5, -18), 1.2, c.call("4a4a4a"))
+				on.draw_circle(at + Vector2(-5 + i * 5, -18), 1.2, c.call("4a4a4a"))
 		&"brush":
-			draw_rect(Rect2(at + Vector2(-20, -4), Vector2(26, 8)), c.call("a0703a"))
-			draw_rect(Rect2(at + Vector2(6, -9), Vector2(16, 18)), c.call("6e4a2c"))
+			on.draw_rect(Rect2(at + Vector2(-20, -4), Vector2(26, 8)), c.call("a0703a"))
+			on.draw_rect(Rect2(at + Vector2(6, -9), Vector2(16, 18)), c.call("6e4a2c"))
 			for i in 5:
-				draw_line(at + Vector2(8 + i * 3, 9), at + Vector2(8 + i * 3, 15), c.call("e8dcc8"), 1.5)
+				on.draw_line(at + Vector2(8 + i * 3, 9), at + Vector2(8 + i * 3, 15), c.call("e8dcc8"), 1.5)
 		&"duster":
-			draw_line(at + Vector2(-18, 14), at + Vector2(0, 0), c.call("a0703a"), 4.0)
+			on.draw_line(at + Vector2(-18, 14), at + Vector2(0, 0), c.call("a0703a"), 4.0)
 			for i in 6:
-				draw_line(at, at + Vector2.from_angle(-1.2 + i * 0.4) * 20.0, c.call("f2a6b8"), 4.0)
+				on.draw_line(at, at + Vector2.from_angle(-1.2 + i * 0.4) * 20.0, c.call("f2a6b8"), 4.0)
 		&"cloth":
-			draw_rect(Rect2(at - Vector2(22, 12) if not placed else at - Vector2(_tank_rect().size.x / 2.0 if rescue.tank else 30.0, 10), Vector2(44, 24) if not placed else Vector2(_tank_rect().size.x if rescue.tank else 60.0, 14)), c.call("5a6a9a"))
+			on.draw_rect(Rect2(at - Vector2(22, 12) if not placed else at - Vector2(_tank_rect().size.x / 2.0 if rescue.tank else 30.0, 10), Vector2(44, 24) if not placed else Vector2(_tank_rect().size.x if rescue.tank else 60.0, 14)), c.call("5a6a9a"))
 		&"twig":
-			draw_line(at + Vector2(-16, 14), at + Vector2(14, -16), c.call("8a6a3a"), 5.0)
-			draw_line(at + Vector2(0, 0), at + Vector2(10, 6), c.call("8a6a3a"), 3.0)
+			on.draw_line(at + Vector2(-16, 14), at + Vector2(14, -16), c.call("8a6a3a"), 5.0)
+			on.draw_line(at + Vector2(0, 0), at + Vector2(10, 6), c.call("8a6a3a"), 3.0)
 		&"ice":
-			draw_rect(Rect2(at - Vector2(12, 10), Vector2(24, 20)), c.call("e6f6ff"))
-			draw_rect(Rect2(at - Vector2(12, 10), Vector2(24, 20)), c.call("9fd8f0"), false, 2.0)
+			on.draw_rect(Rect2(at - Vector2(12, 10), Vector2(24, 20)), c.call("e6f6ff"))
+			on.draw_rect(Rect2(at - Vector2(12, 10), Vector2(24, 20)), c.call("9fd8f0"), false, 2.0)
 		&"plaster":
-			draw_set_transform(at, -0.5, Vector2.ONE)
-			draw_rect(Rect2(-16, -6, 32, 12), c.call("f2d2b0"))
-			draw_rect(Rect2(-5, -6, 10, 12), c.call("e8b890"))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			on.draw_set_transform(at, -0.5, Vector2.ONE)
+			on.draw_rect(Rect2(-16, -6, 32, 12), c.call("f2d2b0"))
+			on.draw_rect(Rect2(-5, -6, 10, 12), c.call("e8b890"))
+			on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		&"dropper":
-			draw_rect(Rect2(at - Vector2(4, 10), Vector2(8, 22)), c.call("cfe8f5"))
-			draw_circle(at + Vector2(0, -14), 7.0, c.call("e05a5a"))
-			draw_line(at + Vector2(0, 12), at + Vector2(0, 18), c.call("cfe8f5"), 2.0)
+			on.draw_rect(Rect2(at - Vector2(4, 10), Vector2(8, 22)), c.call("cfe8f5"))
+			on.draw_circle(at + Vector2(0, -14), 7.0, c.call("e05a5a"))
+			on.draw_line(at + Vector2(0, 12), at + Vector2(0, 18), c.call("cfe8f5"), 2.0)
 		_:  # a hand
-			draw_circle(at, 12.0, c.call("f2c9a0"))
+			on.draw_circle(at, 12.0, c.call("f2c9a0"))
 			for i in 4:
-				draw_line(at + Vector2(-9 + i * 6, -8), at + Vector2(-9 + i * 6, -18), c.call("f2c9a0"), 5.0)
+				on.draw_line(at + Vector2(-9 + i * 6, -8), at + Vector2(-9 + i * 6, -18), c.call("f2c9a0"), 5.0)

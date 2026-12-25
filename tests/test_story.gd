@@ -2,7 +2,8 @@ extends SceneTree
 ## The storybook: people answer the reply the ranger picked, sound like themselves, and the story
 ## scenes (data/story/, StoryScreen) play, turn, skip and finish. Chapters are numbered in the order
 ## the ranger finds the islands (saved), Tom's secret about the lantern reaches Maya, and Bram's
-## scene follows the tag. Also: the lighthouse lamp's hours and the length of the credits.
+## scene follows the tag. An island's chapter closes once it's healthy and its discovery is fitted; the
+## Starting Island's on the empty line of Maya's notebook. Also: the lighthouse lamp's hours and the length of the credits.
 ## Run: godot --headless --path . --script res://tests/test_story.gd --quit-after 200000
 
 var _failed := false
@@ -28,6 +29,7 @@ func _initialize() -> void:
 	await _secrets(world, people, story)
 	_chapters(journal)
 	await _found(world, story)
+	await _closings(world, people, story)
 	_lamp(world)
 	var words := 0
 	for part: Variant in _texts(load("res://data/ending/final_word.tres")):
@@ -66,6 +68,7 @@ func _scripts() -> void:
 						said[line] = person.id
 			if topic.scene != &"":
 				_expect(ResourceLoader.exists("res://data/story/%s.tres" % topic.scene), "its scene exists: %s" % topic.scene)
+		_expect(_topic(person, &"changed") != null and _topic(person, &"changed").once, "%s has noticed a change in the ranger" % person.id)
 	_expect(said.size() > 200, "the people have plenty to say (%d lines)" % said.size())
 
 
@@ -99,7 +102,8 @@ func _scenes(story: Node) -> void:
 	_expect(not story.is_open() and not paused, "Skip leaves the story")
 	for region: Resource in load("res://scripts/world/regions.gd").all():
 		if region.direction != &"":
-			_expect(ResourceLoader.exists("res://data/story/chapter_%s.tres" % region.id), "a chapter for " + region.id)
+			for part: String in ["chapter", "healed"]:
+				_expect(ResourceLoader.exists("res://data/story/%s_%s.tres" % [part, region.id]), "how %s was found, and how it was left: %s" % [region.id, part])
 
 
 ## Nobody ever stands in the sea, and no boat lies on the sand (the owner), at any moment of the picture.
@@ -252,6 +256,55 @@ func _found(world: Node, story: Node) -> void:
 		again.pressed.emit()
 		_expect(story.is_open() and not screen.visible, "to read again")
 		story.skip()
+
+
+## After a talk on a healthy island with its discovery fitted, its closing page, once; and once Maya has told
+## her mum the number, the empty line of the notebook.
+func _closings(world: Node, people: Node, story: Node) -> void:
+	var fleet: Node = root.get_node("Fleet")
+	var kelp: Resource = load("res://data/regions/kelp_forest.tres")
+	var health: GDScript = load("res://scripts/systems/island_health.gd")
+	var player: Node2D = world.get_node("Player")
+	fleet.restore({})
+	player.global_position = kelp.center
+	await process_frame
+	people.finish_talk()
+	_expect(not story.is_open(), "nothing closes before the island's discovery is on the ships")
+	fleet.restore({"found": [String(kelp.discovery)], "installed": [String(kelp.discovery)]})
+	var well: bool = health.of(self, kelp) >= 0.7
+	people.finish_talk()
+	_expect(well or not story.is_open(), "nor while the island isn't well")
+	var factors: Array = kelp.health.duplicate()
+	kelp.health.assign(factors.filter(func(f: Resource) -> bool: return f.kind == &"clean"))  # (nothing wrong with it)
+	for piece in get_nodes_in_group("debris"):
+		piece.free()
+	_expect(health.of(self, kelp) >= 0.7, "the Kelp Forest is well (%.2f)" % health.of(self, kelp))
+	people.finish_talk()
+	_expect(story.is_open() and story.scene.id == &"healed_kelp_forest", "then its chapter closes")
+	_expect(story._number.text.begins_with("The end of Chapter"), "as the end of its chapter (%s)" % story._number.text)
+	story.skip()
+	people.finish_talk()
+	_expect(not story.is_open(), "once")
+	kelp.health.assign(factors)
+	var maya: Resource = load("res://data/people/maya.tres")
+	player.global_position = Vector2(0, 40)
+	await process_frame
+	people._talking = maya
+	people.finish_talk()
+	_expect(not story.is_open(), "the notebook's line stays empty until she's told her mum")
+	people._heard["maya/want/done"] = true
+	people._talking = load("res://data/people/tom.tres")
+	people.finish_talk()
+	_expect(not story.is_open(), "(it isn't Tom's to tell)")
+	people._talking = maya
+	people.finish_talk()
+	_expect(story.is_open() and story.scene.id == &"next_line" and fleet.has_flag(&"next_line"), "the number goes on the empty line")
+	story.skip()
+	people.finish_talk()
+	_expect(not story.is_open(), "once")
+	var strip: GDScript = load("res://scripts/ui/film_strip.gd")
+	_expect(strip.seen(&"next_line") and strip.seen(&"healed_kelp_forest") and not strip.seen(&"healed_deep_sea"), "the Journal's film has them")
+	_expect(strip.scenes().find(&"healed_kelp_forest") == strip.scenes().find(&"chapter_kelp_forest") + 1, "right after how it was found")
 
 
 ## The Journal's film strip: a frame for every scene, the ones to come blacked out, without a name.

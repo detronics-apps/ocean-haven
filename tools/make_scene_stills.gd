@@ -10,8 +10,15 @@ const STILLS := {
 	"arrival": [&"rowing_in", 10.4],
 	"bram_net": [&"net_dark", 5.0],
 	"ocean_day": [&"party_boat", 4.0],  # (a boat at night: a dark frame must not give the day away)
+	"next_line": [&"next_line", 1.0],  # (the line's still empty)
 	"chapter_deep_sea": [&"chapter:deep_sea", 9.5],
 	"chapter_tropical_reef": [&"chapter:tropical_reef", 9.0],
+	# (closing pages: from the other end than their opening)
+	"healed_kelp_forest": [&"healed:kelp_forest", 1.0],
+	"healed_mangrove_coast": [&"healed:mangrove_coast", 9.5],
+	"healed_tropical_reef": [&"healed:tropical_reef", 1.0],
+	"healed_deep_sea": [&"healed:deep_sea", 1.0],
+	"healed_arctic_ocean": [&"healed:arctic_ocean", 9.5],
 }
 const SIZE := Vector2i(240, 150)
 

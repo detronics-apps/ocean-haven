@@ -20,6 +20,7 @@ func _initialize() -> void:
 		await _slides(journal, "the Journal's %s page" % tab)
 	await _slides(world.find_child("BuildMenu", true, false), "the Make menu")
 	await _strip(journal, world.find_child("StoryScreen", true, false))
+	await _clue_zoom(journal)
 	if _ok:
 		print("PASS")
 	quit(0 if _ok else 1)
@@ -64,6 +65,33 @@ func _strip(journal: Node, story: Node) -> void:
 	await _frames(3)
 	await _finger(on_film, on_film + Vector2(3, 2))
 	_expect(story.is_open() and story.scene.id == &"opening" and not journal.visible, "a tap plays the scene, even with a trembling finger")
+	story.skip()  # (out of the film, then out of its pages: nothing left over the next page)
+	story.skip()
+	_expect(not story.is_open(), "and Skip leaves it")
+
+
+## The Clue Board's own buttons: + zooms in and stays there (the tap doesn't reach the cork under it).
+func _clue_zoom(journal: Node) -> void:
+	root.get_node("Fleet").mark(&"net_tag_found")
+	root.get_node("People").get("_met")[&"tom"] = true
+	root.get_node("Clues").check(true)
+	journal.tab = &"clues"
+	journal.open()
+	await _frames(8)
+	var board: Control = journal.find_child("ClueMap", true, false)
+	_expect(board != null, "there's a Clue Board to zoom")
+	if not board:
+		return
+	board.tap(Vector2(4, 4))  # (any pinned note away)
+	await _frames(3)
+	var plus: Control = board.find_child("ZoomIn", true, false)
+	var minus: Control = board.find_child("ZoomOut", true, false)
+	for i in 2:
+		await _finger(plus.get_global_rect().get_center(), plus.get_global_rect().get_center() + Vector2(1, 1))
+		_expect(board.step == i + 1, "+ on the Clue Board zooms in and stays there (step %d)" % board.step)
+	await _finger(minus.get_global_rect().get_center(), minus.get_global_rect().get_center() + Vector2(1, 1))
+	_expect(board.step == 1, "- goes back one step (%d)" % board.step)
+	journal.close()
 
 
 func _finger(from: Vector2, to: Vector2) -> void:

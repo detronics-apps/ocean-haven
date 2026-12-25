@@ -39,13 +39,13 @@ func _init() -> void:
 ## to come), Bram's net and the last one.
 static func scenes() -> Array[StringName]:
 	var list: Array[StringName] = [&"opening", &"arrival"]
-	for region_id in Journal.chapters():
-		list.append(StringName("chapter_%s" % region_id))
+	var islands := Journal.chapters()
 	for region: RegionData in Regions.all():
-		var chapter := StringName("chapter_%s" % region.id)
-		if not chapter in list:
-			list.append(chapter)
-	list.append_array([&"bram_net", &"ocean_day"])
+		if not region.id in islands:
+			islands.append(region.id)
+	for region_id in islands:  # (how it was found, how it was left)
+		list.append_array([StringName("chapter_%s" % region_id), StringName("healed_%s" % region_id)])
+	list.append_array([&"bram_net", &"next_line", &"ocean_day"])
 	return list.filter(func(id: StringName) -> bool: return StoryScreen.has(id))
 
 
@@ -58,6 +58,10 @@ static func seen(id: StringName) -> bool:
 			return People.has_heard(&"hook_tag")
 		&"ocean_day":
 			return Fleet.has_flag(People.PARTY_DONE)
+		&"next_line":
+			return Fleet.has_flag(id)
+	if String(id).begins_with("healed_"):
+		return Fleet.has_flag(id)
 	return StringName(String(id).trim_prefix("chapter_")) in Journal.chapters()
 
 
@@ -93,6 +97,9 @@ func _frame(id: StringName, picture: Vector2, font_size: int) -> Control:
 	frame.draw.connect(_draw_film.bind(frame, picture, is_seen))
 	var still := TextureRect.new()
 	still.texture = DataFiles.res(STILLS % id)
+	if is_seen and String(id).begins_with("healed_"):  # (the ranger's own island)
+		var own := Journal.healed_picture(StringName(String(id).trim_prefix("healed_")))
+		still.texture = own if own else still.texture
 	still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	still.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	still.position = Vector2((wide - picture.x) / 2.0, EDGE)

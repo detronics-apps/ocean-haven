@@ -371,6 +371,84 @@ def giant_kelp():
     return stack(*layers)
 
 
+# --- The Reef's own (the Journal's Plants tab): a patch of reef-building coral, and turtle grass ---
+CORAL_ROCK = [(170, 158, 138), (132, 122, 112), (96, 90, 90)]
+STAGHORN = [(226, 160, 142), (196, 118, 112), (148, 82, 90)]
+BRAIN = [(204, 178, 104), (168, 140, 80), (124, 100, 66)]
+PLATE = [(172, 146, 184), (134, 108, 152), (96, 76, 118)]
+SEAGRASS = [(142, 172, 92), (98, 136, 74), (66, 102, 62)]
+SEABED = [(222, 202, 152), (196, 172, 124), (160, 136, 98)]
+
+
+def mound(cx, top, half, bottom, tones):
+    """A rounded lump standing on the sea floor: lit from the top left."""
+    im, d = new()
+    d.ellipse((cx - half, top, cx + half, bottom + (bottom - top) * .7), fill=tones[1])
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            if not px[x, y][3]:
+                continue
+            if y > bottom:
+                px[x, y] = (0, 0, 0, 0)
+                continue
+            u, v = (x - cx) / half, (y - top) / (bottom - top)
+            px[x, y] = tones[0 if u + v * 1.5 < .05 else (2 if u + v * .9 > 1.15 else 1)]
+    return im
+
+
+def branch(d, x, y, angle, long, wide, tones):
+    """A finger of staghorn coral that forks, pale at its tips."""
+    ex, ey = x + math.cos(angle) * long, y - math.sin(angle) * long
+    d.line((x, y, ex, ey), fill=tones[1], width=wide)
+    d.line((x - wide / 2 + 1, y, ex - wide / 2 + 1, ey), fill=tones[0])
+    if long > 6:
+        for turn in (.62, -.5):
+            branch(d, x + (ex - x) * .72, y + (ey - y) * .72, angle + turn, long * .62, max(2, wide - 1), tones)
+    d.point([(round(ex), round(ey)), (round(ex) + 1, round(ey))], fill=(244, 216, 196))
+
+
+def reef_coral():
+    rock = mound(28, 50, 25, 68, CORAL_ROCK)
+    plates = []
+    for cx, y, half in ((44, 50, 8), (43, 42, 11), (45, 34, 9)):  # plates one over the other, seen a little from above
+        im, d = new()
+        d.rectangle((cx - 2, y + 2, cx + 1, y + 7), fill=PLATE[2])
+        d.ellipse((cx - half, y - 3, cx + half, y + 4), fill=PLATE[2])
+        d.ellipse((cx - half, y - 4, cx + half, y + 2), fill=PLATE[1])
+        d.ellipse((cx - half + 2, y - 3, cx + half - 5, y), fill=PLATE[0])
+        plates.append(lined(im))
+    stag, d = new()
+    for angle, long in ((2.2, 13), (1.8, 18), (1.35, 19), (.9, 13)):
+        branch(d, 23, 54, angle, long, 3, STAGHORN)
+    brain = mound(30, 47, 10, 63, BRAIN)
+    px = brain.load()
+    for y in range(brain.height):  # its winding grooves
+        for x in range(brain.width):
+            if px[x, y][3] and (y + round(1.6 * math.sin(x * .9))) % 4 == 0:
+                px[x, y] = BRAIN[2]
+    little = mound(12, 56, 7, 67, [(150, 172, 128), (112, 138, 102), (80, 104, 84)])
+    return stack(lined(rock), *plates, lined(stag), lined(brain), lined(little))
+
+
+def seagrass():
+    bed = mound(28, 60, 24, 68, SEABED)
+    layers = [lined(bed)]
+    rng = random.Random(4)
+    blades = [(8 + i * 2.3, 64 + (i % 3), 26 + rng.random() * 24, rng.uniform(-6, 12), i % 3) for i in range(18)]
+    for x, y, tall, lean, row in sorted(blades, key=lambda b: b[4]):  # flat ribbons, bending with the water
+        im, d = new()
+        tones = [SEAGRASS[1:] + SEAGRASS[2:], SEAGRASS, SEAGRASS][row]
+        for step in range(int(tall)):
+            t = step / tall
+            px = round(x + lean * t * t + 1.4 * math.sin(t * 5 + x))
+            d.point((px, y - step), fill=tones[0] if step % 7 else tones[1])
+            if step < tall - 3:
+                d.point((px + 1, y - step), fill=tones[1] if t > .3 else tones[2])
+        layers.append(lined(im))
+    return stack(*layers)
+
+
 PICTURES = {
     'palm_tree': (palm, palm_young, palm_sapling),
     'coastal_tree': (coastal, coastal_young, coastal_sapling),
@@ -388,3 +466,6 @@ if __name__ == '__main__':
             draw().save(os.path.join(out, name + end + '.png'))
     kelp = giant_kelp()
     kelp.crop(kelp.getbbox()).save(os.path.join(out, 'giant_kelp.png'))
+    for draw, name in ((reef_coral, 'reef_patch'), (seagrass, 'seagrass')):
+        picture = draw()
+        picture.crop(picture.getbbox()).save(os.path.join(out, '..', 'coral', name + '.png'))

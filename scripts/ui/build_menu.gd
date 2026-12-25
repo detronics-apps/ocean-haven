@@ -1,56 +1,58 @@
 extends OverlayScreen
-## Build menu: what can be built on the island the ranger is on (data/buildings/; a
-## building `only_on` another island isn't listed) — what you can build now (with its
-## cost), and what's coming later. Choosing one starts placing it.
+## The Make menu: what can be built on the island the ranger is on (data/buildings/; a
+## building `only_on` another island isn't listed), a tile each: its picture, what it does in one
+## short line and what it costs, red for what's still missing. Tap a tile for its own page (all it
+## does, what its levels look like and cost, a fact). Choosing one starts placing it.
+
+const TAB_NAMES := {&"all": "All", &"buildings": "Buildings", &"land": "Land", &"sea": "Sea"}  # (BuildingData.category)
+const TAB_COLOURS := {&"all": Color("c4694f"), &"buildings": Color("a87d38"), &"land": Color("5f8f4c"), &"sea": Color("3f86a3")}
+## Island facilities stand out: funding facilities earn (gold), the signature facility spends (violet).
+const FACILITY_COLOURS := {&"funding": Color("d9a326"), &"signature": Color("8d63c9")}
+
+var _tab := &"all"
+## The building whose page is open (null = the tiles).
+var _page_of: BuildingData = null
 
 
 func _enter_tree() -> void:
 	add_to_group("build_menu")
 
 
-## Tabs: label -> BuildingData.category ("" = everything).
-const TABS := {"All": &"", "Buildings": &"buildings", "Land": &"land", "Sea": &"sea"}
-
-## Island facilities stand out: funding facilities earn, the signature facility spends.
-const FACILITY_COLOURS := {&"funding": Color("f2c94c"), &"signature": Color("c9a4ff")}
-
-var _tab: StringName = &""
-## "You have: ..." next to the tabs.
-var _have: Label
-
-
 func _ready() -> void:
 	super()
-	_title.text = "Make"
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 8)
-	var group := ButtonGroup.new()
-	for label: String in TABS:
-		var tab := Button.new()
-		tab.name = "Tab" + label
-		tab.text = label
-		tab.toggle_mode = true
-		tab.button_group = group
-		tab.button_pressed = TABS[label] == _tab
-		tab.custom_minimum_size = Vector2(96, 44)
-		tab.pressed.connect(func() -> void:
-			_tab = TABS[label]
-			refresh())
-		tabs.add_child(tab)
-	_have = Label.new()
-	_have.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_have.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_have.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tabs.add_child(_have)
-	_page.add_child(tabs)
-	_page.move_child(tabs, 1)  # under the title
+	_head(DataFiles.res("res://assets/ui/menu/make.png"), "Make")
+	_add_tabs(TAB_NAMES, TAB_COLOURS, show_tab)
+
+
+func show_tab(id: StringName) -> void:
+	_tab = id
+	_page_of = null
+	(_content.get_parent() as ScrollContainer).scroll_vertical = 0
+	refresh()
+
+
+func open() -> void:
+	_page_of = null
+	super()
 
 
 func _fill() -> void:
 	Fleet.mark(&"build_menu_opened")  # (Maya then sends a ranger who hasn't built yet to Tom)
+	(_tab_buttons[_tab] as Button).set_pressed_no_signal(true)
+	if _page_of:
+		_building_page(_page_of)
+		return
 	# What you have, once, at the top (wood and saplings include what's stored).
-	_have.text = "You have: %d funding, %d litter, %d wood, %d saplings" % [
-		Funding.balance, Inventory.total(), Inventory.available(&"wood"), Inventory.available(&"sapling")]
+	var have := HFlowContainer.new()
+	have.name = "Have"
+	have.add_theme_constant_override("h_separation", 8)
+	have.add_theme_constant_override("v_separation", 8)
+	have.add_child(_picture_chip(null, "%d funding" % Funding.balance))
+	have.add_child(_picture_chip(_picture_in("items/plastic_bottle"), "%d litter" % Inventory.total()))
+	have.add_child(_picture_chip(_picture_in("items/wood"), "%d wood" % Inventory.available(&"wood")))
+	have.add_child(_picture_chip(_picture_in("items/sapling"), "%d saplings" % Inventory.available(&"sapling")))
+	_content.add_child(have)
+	var tiles := _grid(_content, 3, 2)
 	var all := DataFiles.load_all("res://data/buildings")
 	all.sort_custom(func(a: BuildingData, b: BuildingData) -> bool: return a.order < b.order)
 	var island := _island()
@@ -61,52 +63,121 @@ func _fill() -> void:
 			continue  # (grows by itself)
 		if data.needs_flag != &"" and not Fleet.has_flag(data.needs_flag):
 			continue  # not worked out yet
-		if _tab == &"" or data.category == _tab:
-			_content.add_child(_entry(data))
+		if _tab == &"all" or data.category == _tab:
+			tiles.add_child(_entry(data))
+	_even_out(tiles)
+
+
+## Why it can't be built here now ("" = nothing's in the way but what it costs).
+func _in_the_way(data: BuildingData) -> String:
+	if data.locked:
+		return "Coming later: " + data.unlock_hint
+	if data.tool:
+		return ""
+	if data.unique and _on_island(data.id):
+		return "Already built here."
+	if get_tree().get_first_node_in_group("build_mode").at_limit(data):
+		return "This island has as many as you can build (%d)." % data.max_count
+	if data.one_per_island and _on_island(data.id):
+		return "This island already has one."
+	if data.needs_objective and Fleet.ship_problem(_island()) != "":
+		return "Not yet: first help this island."
+	if data.requires and not _exists(data.requires):
+		return "Build a %s first." % data.requires
+	return ""
 
 
 func _entry(data: BuildingData) -> Control:
-	var status: String
-	var can_build := false
-	if data.tool:
-		status = "A tool: pick it up to use it, then tap Put shovel away."
-		can_build = true
-	elif data.locked:
-		status = "Coming later: " + data.unlock_hint
-	elif data.unique and _on_island(data.id):
-		status = "Already built here."
-	elif get_tree().get_first_node_in_group("build_mode").at_limit(data):
-		status = "This island has as many as you can build (%d)." % data.max_count
-	elif data.one_per_island and _on_island(data.id):
-		status = "This island already has one."
-	elif data.needs_objective and Fleet.ship_problem(_island()) != "":
-		status = "Not yet: first help this island."
-	elif data.requires and not _exists(data.requires):
-		status = "Build a %s first." % data.requires
-	else:
-		can_build = get_tree().get_first_node_in_group("build_mode").can_afford(data)
-		status = data.cost_text()
-	# Only the name, what it does (one short line) and what it costs.
-	var lines: Array[String] = [data.display_name, data.summary if data.summary != "" else data.description, status]
-	if data.max_tier > 1 and not data.locked:  # (what an upgrade costs: the building's button just says Upgrade)
-		var steps: Array[String] = []
-		for tier in range(1, data.max_tier):
-			steps.append(data.upgrade_cost_text(tier).trim_prefix("Needs ").trim_suffix("."))
-		lines.append("Upgrades: " + ", then ".join(steps) + ".")
-	var entry := card(data.menu_texture if data.menu_texture else data.texture, lines, data.locked)
-	entry.name = "Entry_" + data.id
+	var tile := PanelContainer.new()
+	tile.name = "Entry_" + data.id
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if FACILITY_COLOURS.has(data.facility):
-		var line: Label = entry.get_child(0).get_child(1).get_child(1)
-		line.add_theme_color_override("font_color", FACILITY_COLOURS[data.facility])
-	if can_build:
-		var build := Button.new()
-		build.name = "Build"
-		build.text = "Pick up" if data.tool else data.build_verb
-		build.custom_minimum_size = Vector2(96, 48)
-		build.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		build.pressed.connect(_choose.bind(data))
-		entry.get_child(0).add_child(build)
-	return entry
+		var frame := (_page.theme.get_stylebox("panel", "PanelContainer") as StyleBoxFlat).duplicate() as StyleBoxFlat
+		frame.border_color = FACILITY_COLOURS[data.facility]
+		frame.set_border_width_all(3)
+		tile.add_theme_stylebox_override("panel", frame)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	tile.add_child(box)
+	var top := _row(box)
+	top.add_theme_constant_override("separation", 10)
+	top.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var picture := light_tile(_picture(data.menu_texture if data.menu_texture else data.texture, 4.2, data.locked))
+	picture.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	top.add_child(picture)
+	var words := _stack(top)
+	words.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	words.add_child(_words(data.display_name, 1.05, HEAD_INK))
+	words.add_child(_words(data.summary if data.summary != "" else data.description, 0.85, SOFT_INK))
+	var problem := _in_the_way(data)
+	if problem != "":
+		box.add_child(_words(problem, 0.85, SOFT_INK))
+		tile.self_modulate = Color(1, 1, 1, 0.6)
+	else:
+		var bottom := _row(box)
+		var cost := _what_it_costs(data)
+		cost.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cost.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bottom.add_child(cost)
+		_add_build(bottom, data)
+	_tappable(tile, show_building.bind(data).call_deferred)
+	return tile
+
+
+func _what_it_costs(data: BuildingData) -> HFlowContainer:
+	var cost := _cost(data.funding_cost(), data.cost_litter, data.cost_items)
+	if data.tool:
+		cost.get_child(0).queue_free()
+		cost.add_child(_chip("A tool"))
+	if data.upkeep > 0:
+		cost.add_child(_chip("%d funding a day" % data.upkeep))
+	return cost
+
+
+## The Build button, when the ranger can pay.
+func _add_build(into: Container, data: BuildingData) -> void:
+	if not data.tool and not get_tree().get_first_node_in_group("build_mode").can_afford(data):
+		return
+	var build := _key("Pick up" if data.tool else data.build_verb)
+	build.name = "Build"
+	build.custom_minimum_size.x = _font * 4.6
+	build.size_flags_vertical = Control.SIZE_SHRINK_END
+	build.pressed.connect(_choose.bind(data))
+	into.add_child(build)
+
+
+## Opens a building's own page.
+func show_building(data: BuildingData) -> void:
+	_page_of = data
+	(_content.get_parent() as ScrollContainer).scroll_vertical = 0
+	refresh()
+
+
+func _building_page(data: BuildingData) -> void:
+	var names := _page_top("Back", data.menu_texture if data.menu_texture else data.texture, data.display_name, data.summary, func() -> void: _page_of = null)
+	var problem := _in_the_way(data)
+	if problem != "":
+		names.add_child(_words(problem, 0.95, SOFT_INK))
+	else:
+		var bottom := _row(names)
+		var cost := _what_it_costs(data)
+		cost.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cost.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bottom.add_child(cost)
+		_add_build(bottom, data)
+	var sides := _columns()
+	_section(sides[0], "About", "What it does").add_child(_words(data.description))
+	if data.max_tier > 1:
+		var levels := _section(sides[1], "Levels", "Its levels")
+		for tier in range(2, data.max_tier + 1):
+			var row := _row(levels)
+			if not data.tier_textures.is_empty():
+				row.add_child(light_tile(_picture(data.tier_textures[mini(tier, data.tier_textures.size()) - 1], 3.4)))
+			var lines := _stack(row)
+			lines.add_child(_words("Level %d" % tier, 1.05, HEAD_INK))
+			lines.add_child(_cost(data.upgrade_funding_at(tier - 1), data.upgrade_litter, data.upgrade_items))
+	if data.fact != "":
+		_section(sides[1], "Facts", "In real life").add_child(_words(data.fact, 0.95))
 
 
 func _choose(data: BuildingData) -> void:

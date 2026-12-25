@@ -21,6 +21,8 @@ extends Resource
 @export_multiline var story_done: String
 ## Shown before a play for fun.
 @export_multiline var practice_intro: String
+## What it looks like (assets/ui/activities/, tools/make_activity_pictures.gd): on its start and levels pages.
+@export var picture: Texture2D
 ## Levels, easiest first: (columns, rows, things to find) for grid activities.
 @export var levels: Array[Vector3i] = []
 ## The story play's first completion calls this method on this group (e.g. "wreck_sites" /

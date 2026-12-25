@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PersonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/people/person_data.gd" id="1_p"]
+
+[resource]
+script = ExtResource("1_p")
+id = &"mum"
+display_name = "Maya's mum"
+short_name = "Maya's mum"
+job = "Turtle counter"
+region = &"home_island"
+role = &"hint"
+skin = Color(0.55, 0.33, 0.14, 1)
+hair = 1
+hair_colour = Color(0.74, 0.72, 0.7, 1)
+shirt = Color(0.659, 0.333, 0.227, 1)
+trousers = Color(0.33, 0.38, 0.42, 1)
+visit_line = "I only came for one night. Then Tom made soup, so here I am."
+year_line = "So you're {name}. Maya's letters are mostly about you, and a bit about crabs.
+Forty-one, our first spring. I thought there'd always be forty-one.
+I've been down to the water already, and I make it {count:green_turtle}. I counted twice."

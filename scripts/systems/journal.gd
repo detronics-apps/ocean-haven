@@ -179,16 +179,42 @@ func now_day(region: RegionData) -> int:
 
 ## Takes `region`'s now picture (null without a screen).
 func take_now_picture(region: RegionData) -> Texture2D:
+	var picture: Texture2D = await _take(region, NOW_PICTURES)
+	if picture:
+		_now_days[region.id] = GameClock.day
+		_now_cache[region.id] = picture
+	return picture
+
+
+## `region` as it is now, in its start picture's frame, kept as `path` (null without a screen).
+func _take(region: RegionData, path: String) -> Texture2D:
 	if DisplayServer.get_name() == "headless" or region.start_frame.size.x <= 0.0:
 		return null
 	var image: Image = await _photograph(region.start_frame, NOW_PHOTO_MAX)
 	if not image or image.is_empty():
 		return null
-	DirAccess.make_dir_recursive_absolute(NOW_PICTURES.get_base_dir())
-	image.save_png(NOW_PICTURES % region.id)
-	_now_days[region.id] = GameClock.day
-	_now_cache[region.id] = ImageTexture.create_from_image(image)
-	return _now_cache[region.id]
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	image.save_png(path % region.id)
+	return ImageTexture.create_from_image(image)
+
+
+## The island as it was when its chapter closed (People.finish_talk, story scene "healed_<region>"):
+## the ranger's own, taken that moment.
+const HEALED_PICTURES := "user://healed/%s.png"
+var _healed_cache := {}
+
+
+func take_healed_picture(region: RegionData) -> void:
+	_healed_cache[region.id] = await _take(region, HEALED_PICTURES)
+
+
+## Null: none (a save carried over to another device has its flags, not its pictures).
+func healed_picture(region_id: StringName) -> Texture2D:
+	if not _healed_cache.has(region_id):
+		var path := HEALED_PICTURES % region_id
+		var image := Image.load_from_file(path) if FileAccess.file_exists(path) else null
+		_healed_cache[region_id] = ImageTexture.create_from_image(image) if image else null
+	return _healed_cache[region_id]
 
 
 ## `count` pieces of litter drawn on a first-visit picture: some on the beaches, the rest

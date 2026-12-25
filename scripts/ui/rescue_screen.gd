@@ -67,9 +67,6 @@ func open_rescue() -> void:
 
 func _ready_landscape() -> void:
 	(_content.get_parent() as Control).resized.connect(_fit_room)
-	get_viewport().size_changed.connect(func() -> void:
-		if visible:
-			refresh.call_deferred())  # (turned: the room fits the screen again)
 
 
 ## A phone on its side (or a wide screen): the room fills the screen, the bars inside it.
@@ -105,8 +102,10 @@ func _fill() -> void:
 	_title.text = "%s, the young %s" % [Rescues.pet_name(), species] if Rescues.is_named() else "A young %s" % species
 	var table := _vet_table(one)
 	_content.add_child(table)
+	if _tall:
+		(table.get_node("VetScene") as Control).custom_minimum_size.y = 520  # (there's room to spare)
 	if not Rescues.is_named():
-		_add_text(Rescues.intro())
+		_speech(_content, DataFiles.res("res://data/people/%s.tres" % one.person), ActivityScreen._said(Rescues.intro()))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		var field := LineEdit.new()
@@ -126,7 +125,7 @@ func _fill() -> void:
 		return
 	var day := Rescues.day_now()
 	if not Rescues.hatched():
-		_add_text("Watch: %s is hatching!" % Rescues.pet_name(), 22, Color("f2d58a"))
+		_add_text("Watch: %s is hatching!" % Rescues.pet_name(), 22, HEAD_INK)
 		return
 	var in_room := _wide() and not Rescues.is_ready()
 	var room_panel: VBoxContainer = null
@@ -150,7 +149,7 @@ func _fill() -> void:
 	if Rescues.is_ready():
 		_add_text(one.ready_text.replace("{name}", Rescues.pet_name()))
 		_add_text("%s is %s: the better its shape, the more often you'll see it again." % [
-			Rescues.pet_name(), Rescues.shape_text(Rescues.shape())], 18, Color("f2d58a"))
+			Rescues.pet_name(), Rescues.shape_text(Rescues.shape())], 18, HEAD_INK)
 		var go := _button("Take %s home" % Rescues.pet_name(), func() -> void:
 			var text := one.release_text.replace("{name}", Rescues.pet_name())
 			Rescues.release()
@@ -162,7 +161,7 @@ func _fill() -> void:
 		var tip := Label.new()
 		tip.name = "Hint"
 		tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		tip.add_theme_color_override("font_color", Color("9fe3ff"))
+		tip.add_theme_color_override("font_color", SOFT_INK)
 		tip.text = "Care for %s with your hands: drag the things on the counter to %s (or use the buttons)." % [Rescues.pet_name(), "the tank" if one.tank else "it"]
 		if in_room:
 			tip.text = "Drag the things to %s." % ("the tank" if one.tank else "it")
@@ -172,7 +171,7 @@ func _fill() -> void:
 			_content.add_child(tip)
 		var grid := GridContainer.new()
 		grid.name = "Care"
-		grid.columns = 4
+		grid.columns = 2 if _tall else 4
 		grid.add_theme_constant_override("h_separation", 12)
 		grid.add_theme_constant_override("v_separation", 12)
 		for action: StringName in Rescues.ACTIONS:
@@ -192,12 +191,24 @@ func _fill() -> void:
 			pick.name = String(action).capitalize()
 			pick.disabled = not Rescues.can_do(action)
 			pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			# The thing it's done with, on a light tile, over the words.
+			pick.custom_minimum_size.y = _font * 7.0
+			pick.add_theme_font_size_override("font_size", _font)
+			for state: String in ["normal", "hover", "pressed", "disabled"]:
+				var style := (pick.get_theme_stylebox(state) as StyleBoxFlat).duplicate() as StyleBoxFlat
+				style.content_margin_top = _font * 3.7
+				pick.add_theme_stylebox_override(state, style)
+			var vet_room := table.get_node("VetScene") as VetScene
+			pick.draw.connect(func() -> void:
+				var at := Vector2(pick.size.x / 2.0, _font * 1.8 + 4.0)
+				pick.draw_circle(at, _font * 1.6, Color("dcebf0"))
+				vet_room._draw_tool(vet_room._tool_kind(action), at, 0.4 if pick.disabled else 1.0, false, pick))
 			grid.add_child(pick)
 		_content.add_child(grid)
 		var mood := Label.new()
 		mood.name = "Mood"
 		mood.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		mood.add_theme_color_override("font_color", Color("f2d58a"))
+		mood.add_theme_color_override("font_color", HEAD_INK)
 		mood.text = _mood_text()
 		if in_room:
 			mood.add_theme_font_size_override("font_size", 13)
@@ -206,7 +217,7 @@ func _fill() -> void:
 		else:
 			_content.add_child(mood)
 	if _feedback != "":
-		_add_text(_feedback, 20, Color("f2d58a"))
+		_add_text(_feedback, 20, HEAD_INK)
 
 
 ## The vet room: the animal on the counter or in its tank, and the things to care for it with.
@@ -245,7 +256,7 @@ func _room_panel(scene: Control) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.name = "RoomPanel"
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.16, 0.22, 0.78)
+	style.bg_color = Color(CARD, 0.9)
 	style.set_corner_radius_all(10)
 	style.set_content_margin_all(6)
 	panel.add_theme_stylebox_override("panel", style)
@@ -288,16 +299,20 @@ func _bars(compact := false) -> Control:
 		if compact:
 			bar.add_theme_font_size_override("font_size", 11)
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = BAR_COLOURS[name]
-		fill.set_corner_radius_all(6)
-		bar.add_theme_stylebox_override("fill", fill)
+		for part: Array in [["fill", BAR_COLOURS[name]], ["background", Color("cdbf9c")]]:
+			var look := StyleBoxFlat.new()
+			look.bg_color = part[1]
+			look.set_corner_radius_all(4)
+			look.border_color = Color("4a3f2c")
+			look.set_border_width_all(1)
+			bar.add_theme_stylebox_override(part[0], look)
+		bar.add_theme_color_override("font_color", INK)
 		row.add_child(bar)
 		box.add_child(row)
 	return box
 
 
-func _add_text(text: String, size := 18, colour := Color.WHITE) -> void:
+func _add_text(text: String, size := 18, colour := INK) -> void:
 	var label := Label.new()
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.text = text
@@ -307,10 +322,8 @@ func _add_text(text: String, size := 18, colour := Color.WHITE) -> void:
 
 
 func _button(text: String, action: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
+	var button := _key(text)
 	button.custom_minimum_size = Vector2(180, 64)
-	button.add_theme_font_size_override("font_size", 20)
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.pressed.connect(action)
 	return button

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/systems/activity_data.gd" id="1_a"]
 [ext_resource type="Resource" path="res://data/missions/drill_planning.tres" id="2_m"]
+[ext_resource type="Texture2D" path="res://assets/ui/activities/floe_fit.png" id="pic"]
 
 [resource]
 script = ExtResource("1_a")
@@ -13,7 +14,8 @@ person = &"sanna"
 unlock_any = PackedStringArray("asked:core", "flag:ice_core_drilled")
 story_intro = "Sanna: \"This is the station's ice map. Swap the pieces to make rows of three. Every block of old ice you clear shows us thick ice that will still be there in three days.\""
 story_done = "Sanna: \"That's it. I've marked the oldest, thickest ice on your map. Build the Ice Core Drill Site there. I'll sharpen my pencil.\""
-practice_intro = "Ice Match for fun: each level has a bigger map and more kinds of piece. Can you beat your best time?"
+practice_intro = "More ice, more kinds of piece. How fast can you be?"
+picture = ExtResource("pic")
 levels = Array[Vector3i]([Vector3i(6, 4, 9), Vector3i(6, 5, 12), Vector3i(7, 5, 15), Vector3i(7, 6, 18), Vector3i(8, 6, 21)])
 reward_mission = ExtResource("2_m")
 region = &"arctic_ocean"

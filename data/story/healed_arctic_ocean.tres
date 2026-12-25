@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/story_data.gd" id="1_s"]
+[ext_resource type="Script" path="res://scripts/systems/story_page.gd" id="2_p"]
+
+[sub_resource type="Resource" id="Page_0"]
+script = ExtResource("2_p")
+picture = &"healed:arctic_ocean"
+look = PackedVector2Array(25136, 16, 25400, -20)
+title = "Page ten"
+text = "\"Page ten says: seals. I've underlined it, which I never do.\""
+who = &"sanna"
+sound = &"arrive"
+
+[resource]
+script = ExtResource("1_s")
+id = &"healed_arctic_ocean"
+title = "Page ten"
+pages = Array[ExtResource("2_p")]([SubResource("Page_0")])

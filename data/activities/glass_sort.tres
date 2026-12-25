@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActivityData" format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/activity_data.gd" id="1_a"]
+[ext_resource type="Texture2D" path="res://assets/ui/activities/glass_sort.png" id="pic"]
 
 [resource]
 script = ExtResource("1_a")
@@ -12,7 +13,8 @@ person = &"kai"
 unlock_any = PackedStringArray("flag:glassworks_firing", "flag:glass_made")
 story_intro = "Kai: \"Sort it by colour, jar by jar. Mix them up and you get murky glass. I've got a whole shelf of murky glass.\""
 story_done = "Kai: \"Clear, green, brown, all sorted! It's melting clear. Look at that! Real glass recycling sorts by colour too, you know.\""
-practice_intro = "Sort the jars for fun: each level has more colours. Can you beat your best time?"
+practice_intro = "More colours, more jars. How fast can you be?"
+picture = ExtResource("pic")
 levels = Array[Vector3i]([Vector3i(3, 2, 4), Vector3i(4, 2, 4), Vector3i(5, 2, 4), Vector3i(5, 2, 5), Vector3i(6, 2, 5)])
 reward_group = &"buildings"
 reward_method = &"finish_firing"

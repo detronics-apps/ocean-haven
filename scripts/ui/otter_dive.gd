@@ -64,9 +64,11 @@ func _enter_tree() -> void:
 
 
 func _how_to_play() -> String:
-	if _story():
-		return "Hold to dive, let go to float up. Grab %d urchins on the sea floor, and come up for air before it runs out. Kelp slows you down; keep clear of litter: it catches you (3 hearts)." % _goal
-	return "Hold to dive, let go to float up. Grab %d urchins as fast as you can! Come up for air in time: running out under water costs a heart, and so does litter. 3 hearts." % _goal
+	return "Grab %d urchins, and come up for air in time." % _goal
+
+
+func _steps() -> Array[String]:
+	return ["Hold to dive, let go to float up.", "Grab the urchins on the sea floor.", "Come up for air, and keep clear of the litter."]
 
 
 func _story() -> bool:
@@ -246,17 +248,15 @@ func _lose_heart(what: String) -> void:
 		_note = "%s: %d heart%s left." % [what, _hearts, "" if _hearts == 1 else "s"]
 		return
 	if _story():
-		_stop(["The otter needs a rest after all that. Let's try again: %d urchins for Finn!" % _goal])
+		_stop(["The otter needs a rest. Try again: %d urchins for Finn!" % _goal])
 		return
 	var more := Activities.record_most(activity, level, "urchins", _got)
-	var lines: Array[String] = ["The otter is tired out and floats up for a rest.",
-		"You collected %d of %d urchins.%s" % [_got, _goal, " New record!" if more else ""],
-		"Your most: %d urchins. Collect all %d to set a time and open the next level." % [roundi(Activities.most(activity, level, "urchins")), _goal]]
+	var lines: Array[String] = ["%d of %d urchins.%s" % [_got, _goal, " Your most yet!" if more else ""],
+		"The otter floats up for a rest.",
+		"Your most: %d. Collect all %d to open the next level." % [roundi(Activities.most(activity, level, "urchins")), _goal]]
 	if Activities.best(activity, level) < INF:
 		lines[2] = "Your best time for %d urchins: %.1f s." % [_goal, Activities.best(activity, level)]
 	_stop(lines)
-	if Activities.cleared(activity, level) and level + 1 < activity.levels.size():
-		_add_button("Next level", _show_start.bind(level + 1, ""), "Next")
 
 
 func _story_sets_time() -> bool:

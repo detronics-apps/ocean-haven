@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/story_data.gd" id="1_s"]
+[ext_resource type="Script" path="res://scripts/systems/story_page.gd" id="2_p"]
+
+[sub_resource type="Resource" id="Page_0"]
+script = ExtResource("2_p")
+picture = &"healed:deep_sea"
+look = PackedVector2Array(15640, 640, 15429, 615)
+title = "Somebody down there"
+text = "\"Sat up here last night and listened. They were talking down there till it got light.\""
+who = &"bram"
+sound = &"arrive"
+
+[resource]
+script = ExtResource("1_s")
+id = &"healed_deep_sea"
+title = "Somebody down there"
+pages = Array[ExtResource("2_p")]([SubResource("Page_0")])

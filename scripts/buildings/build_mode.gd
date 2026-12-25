@@ -468,10 +468,7 @@ static func _big_button(text: String, colour: Color) -> Button:
 	b.text = text
 	b.custom_minimum_size = Vector2(160, 64)
 	b.add_theme_font_size_override("font_size", 24)
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		var box := StyleBoxFlat.new()
-		box.set_corner_radius_all(10)
-		box.bg_color = {"normal": colour, "hover": colour.lightened(0.15),
-			"pressed": colour.darkened(0.15), "disabled": Color(0.3, 0.3, 0.3, 0.6)}[state]
-		b.add_theme_stylebox_override(state, box)
+	var styles := OverlayScreen.key_styles(colour)
+	for state: String in styles:
+		b.add_theme_stylebox_override(state, styles[state])
 	return b

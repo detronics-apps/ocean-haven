@@ -118,6 +118,15 @@ lines = PackedStringArray("Wind: four, from the north. Measured. Thank you, {nam
 once = true
 aside = true
 
+[sub_resource type="Resource" id="Aside_changed"]
+script = ExtResource("2_t")
+id = &"changed"
+when = PackedStringArray("health>=60", "installed>=4")
+lines = PackedStringArray("From my notebook. Ranger, first day: talks, points. Ranger, today: stops, listens. Outlook: fair.")
+once = true
+aside = true
+slip = true
+
 [resource]
 script = ExtResource("1_p")
 scared_line = "Stay by me, {name}, there's a bear about. Thirty years, and they still make my pencil shake. It's the rubbish it's after. Clear that, and it'll leave."
@@ -141,7 +150,7 @@ trousers = Color(0.2, 0.25, 0.4, 1)
 hat = 2
 hat_colour = Color(0.6, 0.2, 0.2, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Aside_mended"), SubResource("Aside_mend"), SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Aside_party_page"), SubResource("Aside_party_home")])
+topics = Array[ExtResource("2_t")]([SubResource("Aside_mended"), SubResource("Aside_mend"), SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Aside_party_page"), SubResource("Aside_party_home"), SubResource("Aside_changed")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2"), SubResource("Obs_3"), SubResource("Obs_storm")])
 want = SubResource("Want")
 visit_line = "Plus twenty-four, {name}. Plus! I've written it down twice. {host} says the {island}'s always like this."

@@ -5,14 +5,18 @@ extends OverlayScreen
 ## the ranger has made), every island's health, and, once every kind of litter has been
 ## stopped at its source too, the reflection: "You've helped every island. What have you
 ## learned?", told from the ranger's own game, and the people at their work. Not "You won":
-## the world stays open afterwards.
+## the world stays open afterwards. Under the islands is a row of pictures; a tap on one opens its own page.
 
 const FULL_SET := 6
 const HEALTHY := 0.7
 const POSTER: Texture2D = preload("res://assets/ui/poster/ocean_poster.jpg")
+const GLOBE: Texture2D = preload("res://assets/ui/globe/globe.png")
 const POSTER_FILE := "BlueHaven_ocean_poster.jpg"
 
 var _panorama: Panorama
+var _tap_hint: Label
+## The whole ocean's health: beside the title, or on the page when the phone is held upright.
+var _ocean: Control
 var _credits: EndCredits
 
 
@@ -29,11 +33,11 @@ func _ready() -> void:
 	_panorama.tapped.connect(show_island)
 	_page.add_child(_panorama)
 	_page.move_child(_panorama, 1)
-	var tap_hint := _line("Tap an island to see how it looked when you first arrived.", 16, Color("f2d58a"))
-	tap_hint.name = "TapHint"  # (the owner: not everyone finds the pictures on their own)
-	tap_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_page.add_child(tap_hint)
-	_page.move_child(tap_hint, 2)
+	_tap_hint = _line("Tap an island to see how it looked when you first arrived.", 16, Color("f2d58a"))
+	_tap_hint.name = "TapHint"  # (the owner: not everyone finds the pictures on their own)
+	_tap_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_page.add_child(_tap_hint)
+	_page.move_child(_tap_hint, 2)
 	_credits = EndCredits.new()
 	_credits.name = "EndCredits"
 	_credits.finished.connect(func() -> void: get_tree().paused = visible)
@@ -54,6 +58,7 @@ static func final_chapter() -> bool:
 
 
 func open() -> void:
+	_open = ""
 	super()
 	if final_chapter():
 		Fleet.mark(&"observatory_opened")
@@ -65,9 +70,9 @@ func open() -> void:
 ## The first time (the last discovery just fitted: ExploreMenu.install), it opens by itself and
 ## shows round, a step at a time (the owner: the ending fell apart without it).
 const TOUR := [
-	"This is the Global Ocean Observatory: every island you've found, as they lie, joined by the ways they now help each other. The number under each is its health.",
+	"Every island you've found, side by side. The lines are how they help each other now.",
 	"Tap an island to see how it looked on the day you first arrived.",
-	"Below: the whole ocean's health, and sections that open when you tap them.",
+	"Tap a picture below to see more.",
 	"Open the Observatory any time from the Map.",
 ]
 
@@ -80,27 +85,35 @@ func open_with_tour() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	panel.add_child(row)
-	var words := _line(TOUR[0], 18, Color("f2d58a"))
+	var words := _line(TOUR[0], 18, HEAD_INK)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(words)
-	var next := Button.new()
+	var next := _key("Next")
 	next.name = "Next"
-	next.text = "Next"
-	next.custom_minimum_size = Vector2(96, 48)
 	row.add_child(next)
 	var step := [0]
 	next.pressed.connect(func() -> void:
 		step[0] += 1
 		if step[0] >= TOUR.size():
-			panel.queue_free()
+			_end_tour()
 			return
 		words.text = TOUR[step[0]]
 		next.text = "Done" if step[0] == TOUR.size() - 1 else "Next")
 	_page.add_child(panel)
 	_page.move_child(panel, 1)
+	_reopen()
+
+
+func _end_tour() -> void:
+	var tour := _page.get_node_or_null("Tour")
+	if tour:
+		_page.remove_child(tour)
+		tour.queue_free()
+		_reopen()
 
 
 func close() -> void:
+	_end_tour()
 	var view := get_node_or_null("IslandView")
 	if view:
 		view.free()
@@ -118,72 +131,94 @@ func credits() -> EndCredits:
 
 func _fill() -> void:
 	var regions := Regions.coldest_first()  # as they lie, colder to warmer
-	var whole := Label.new()
-	whole.name = "OceanHealth"
-	whole.text = "The whole ocean: %d %% healthy" % roundi(ocean_health() * 100.0)
-	whole.add_theme_font_size_override("font_size", 22)
-	whole.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_content.add_child(whole)
+	if is_instance_valid(_ocean):
+		_ocean.free()
+	_ocean = _whole_ocean()
+	_title.size_flags_stretch_ratio = 1.3
+	if not _tall:
+		_title.add_sibling(_ocean)
+	_panorama.custom_minimum_size.y = 230 if _tall else 165
 	_panorama.regions = regions
 	_panorama.links = links()
 	_panorama.healths.clear()
 	for region in regions:
 		var found := Regions.is_discovered(region)
 		_panorama.healths.append("%d %%" % roundi(IslandHealth.of(get_tree(), region) * 100.0) if found and not region.health.is_empty() else "")
+	_home = VBoxContainer.new()
+	_home.name = "Home"
+	_home.add_theme_constant_override("separation", 12)
+	_content.add_child(_home)
+	if _tall:
+		_section(_home, "Whole").add_child(_ocean)
+	var home: Container = _home
+	if not _tall and not final_chapter():
+		home = _row(_home)
+	_tiles = _grid(home, 7 if final_chapter() else 1, 2)
 	# 1. How the islands help each other (the routes drawn on the islands above).
-	var connected := _section("How the islands help each other", "Links")
+	var connected := _fold("All connected", "How the islands help each other", "Links", GLOBE, 2)
 	for link in _panorama.links:
-		connected.add_child(_line("- " + link.text))
+		connected.add_child(_link_row(link))
 	if _panorama.links.is_empty():
-		connected.add_child(_line("Nothing joins them yet that the Observatory can see."))
+		connected.add_child(_words("Nothing joins them yet that the Observatory can see."))
 	if not final_chapter():
-		_content.add_child(card(null, ["Still watching",
-			"Some kinds of litter still start somewhere. Ask the islands' people where they come from.",
-			"Once the whole ocean is connected, the rest of the Observatory opens here, with a poster to keep."]))
+		var waiting := _row(_section(home, "Waiting"))
+		(waiting.get_parent().get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		(waiting.get_parent().get_parent() as Control).size_flags_stretch_ratio = 3.0
+		_tiles.columns = 1
+		waiting.add_child(_picture(POSTER, 4.5, true))
+		var why := _stack(waiting)
+		why.add_child(_words("Something to keep waits here", 1.15, HEAD_INK))
+		why.add_child(_words("Some litter still starts somewhere. Ask the islands' people where it comes from.", 0.95, SOFT_INK))
+		_reopen()
 		return
 	# 2. You've helped every island: what the ranger did, and what they saw happen.
-	var helped := _section("You've helped every island", "Helped")
-	for line in helped_stats():
-		helped.add_child(_line(line))
-	helped.add_child(_line("What you saw happen:", 20, Color("f2d58a")))
-	for line in observations():
-		helped.add_child(_line("- " + line))
+	var helped := _fold("What you did", "You've helped every island", "Helped", DataFiles.res("res://assets/ui/menu/journal.png"))
+	var stats := _grid(helped, 4, 2)
+	for one: Array in helped_stats():
+		stats.add_child(_stat(one))
+	_even_out(stats)
+	helped.add_child(_words("What you saw happen", 1.2, HEAD_INK))
+	for one: Array in observations():
+		var row := _row(helped)
+		row.add_child(light_tile(_picture(_picture_in(one[0]), 2.4)))
+		row.add_child(_words(one[1], 0.95))
 	# 3. What we hope you have learned.
-	var learned := _section("What we hope you have learned", "Learned")
-	for line in LEARNED:
-		learned.add_child(_line(line))
-	var motto := _line("One ocean. Many places. Everything connected.", 26, Color("f2d58a"))
+	var learned := _fold("What you learned", "What we hope you have learned", "Learned", _picture_in("items/sapling"))
+	for i in LEARNED.size():
+		var row := _row(learned)
+		row.add_child(light_tile(_picture(_picture_in(LEARNED_PICTURES[i]), 3.2)))
+		row.add_child(_words(LEARNED[i]))
+	var motto := _words("One ocean. Many places. Everything connected.", 1.5, HEAD_INK)
 	motto.name = "Motto"
 	motto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	learned.add_child(motto)
 	# The Clue Board's last card: a question left open for the player (never answered, by anyone).
-	var question := _line("Who created all of this?", 22, Color("f6e7b8"))
+	var question := _words("Who created all of this?", 1.25, SOFT_INK)
 	question.name = "FinalQuestion"
 	question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	learned.add_child(question)
 	# 4. Who you have met: everyone, with what they most want the ranger to take away.
-	var met := _section("Who you have met", "Met")
+	var met := _fold("Who you met", "Who you have met", "Met", DataFiles.res("res://assets/ui/menu/people.png"), 2)
 	for person: PersonData in People.all():
 		met.add_child(_person_card(person))
 	# 5. The poster, 6. the end credits, 7. donations.
-	_section("Your ocean poster", "PosterSection").add_child(_poster_card())
-	var credits_box := _section("End credits", "Credits")
-	credits_box.add_child(_line("\"A Final Word\": the story of the ocean you've helped, rolling by. Tap to make it faster."))
-	var again := Button.new()
+	_fold("Your poster", "Your ocean poster", "PosterSection", POSTER).add_child(_poster_card())
+	var credits_box := _fold("End credits", "End credits", "Credits", DataFiles.res("res://assets/ui/story/stills/arrival.png"))
+	credits_box.add_child(_words("\"A Final Word\": the story of the ocean you've helped, rolling by. Tap to make it faster."))
+	var again := _key("Play the end credits")
 	again.name = "EndCreditsButton"
-	again.text = "Play the end credits"
-	again.custom_minimum_size = Vector2(0, 64)
-	again.add_theme_font_size_override("font_size", 20)
 	again.pressed.connect(play_credits)
 	credits_box.add_child(again)
-	var donate := _section("Donations", "Donations")
-	donate.add_child(_line(DONATE_TEXT))
+	var donate := _fold("Donations", "Donations", "Donations", DataFiles.res("res://assets/ui/menu/coffee.png"))
+	donate.add_child(_words(DONATE_TEXT))
 	donate.add_child(_link_button("buymeacoffee.com/detronics", DONATE_URL))
-	donate.add_child(_line("Or look for more projects at:"))
+	donate.add_child(_words("Or look for more projects at:"))
 	donate.add_child(_link_button("www.detronics.co.za", PROJECTS_URL))
-	var open_note := _line("The ocean goes on. Your islands are still there, and so are their animals.")
+	var open_note := _words("The ocean goes on. Your islands are still there, and so are their animals.", 1.0, SOFT_INK)
 	open_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_content.add_child(open_note)
+	_home.add_child(open_note)
+	_even_out(_tiles)
+	_reopen()
 
 
 const DONATE_URL := "https://buymeacoffee.com/detronics"
@@ -198,35 +233,120 @@ const LEARNED: Array[String] = [
 ]
 
 
-## A section that drops down when its title is tapped (the open one folds away). Returns
-## the box to fill; it starts folded.
-func _section(title: String, body_name: String) -> VBoxContainer:
-	var header := Button.new()
-	header.name = body_name + "Header"
-	header.text = "+  " + title
-	header.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	header.custom_minimum_size = Vector2(0, 60)
-	header.add_theme_font_size_override("font_size", 22)
-	_content.add_child(header)
-	var body := VBoxContainer.new()
+## A picture for each of them.
+const LEARNED_PICTURES := ["plants/reef_coral", "animals/sea_otter", "items/sapling"]
+
+
+## The whole ocean's health: a globe, a few words and a bar.
+func _whole_ocean() -> Control:
+	var whole := HBoxContainer.new()
+	whole.name = "Ocean"
+	whole.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	whole.add_theme_constant_override("separation", 10)
+	whole.add_child(_picture(GLOBE, 2.6))
+	var lines := _stack(whole)
+	lines.add_theme_constant_override("separation", 2)
+	var said := _words("The whole ocean: %d %%" % roundi(ocean_health() * 100.0), 1.1, HEAD_INK if _tall else Color.WHITE)
+	said.name = "OceanHealth"
+	lines.add_child(said)
+	lines.add_child(_bar(ocean_health(), 0.8))
+	return whole
+
+
+## The first page: the pictures to tap (the islands are above it). And the section whose page is open
+## ("" = the first page; it stays open when the phone is turned).
+var _home: VBoxContainer
+var _tiles: GridContainer
+var _open := ""
+
+
+## A picture on the first page (`short`: the words under it) that opens a page of its own with a way back.
+## Returns what goes on that page, `across` side by side on a wide screen.
+func _fold(short: String, title: String, body_name: String, picture: Texture2D, across := 1) -> GridContainer:
+	var tile := PanelContainer.new()
+	tile.name = body_name + "Header"
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	tile.add_child(box)
+	var shown := _picture(picture, 4.0 if _tall else 3.0)
+	shown.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(shown)
+	var words := _words(short, 1.0 if _tall else 0.95, HEAD_INK)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(words)
+	_tappable(tile, open_section.bind(body_name))
+	_tiles.add_child(tile)
+	var page := VBoxContainer.new()
+	page.name = body_name + "Page"
+	page.visible = false
+	page.add_theme_constant_override("separation", 12)
+	_content.add_child(page)
+	var top := _row(page)
+	var back := _key("‹  Back", SAIL)
+	back.name = "SectionBack"
+	back.pressed.connect(open_section.bind(""))
+	top.add_child(back)
+	top.add_child(_words(title, 1.4, HEAD_INK))
+	var body := GridContainer.new()
 	body.name = body_name
-	body.visible = false
-	body.add_theme_constant_override("separation", 10)
-	_content.add_child(body)
-	header.pressed.connect(func() -> void: open_section(body_name))
+	body.columns = 1 if _tall else across
+	body.add_theme_constant_override("h_separation", 16)
+	body.add_theme_constant_override("v_separation", 12)
+	body.child_entered_tree.connect(func(part: Node) -> void: (part as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL)
+	page.add_child(body)
 	return body
 
 
-## Opens section `body_name` (closing the others), or folds it if it's open.
+## Opens the page of section `body_name` ("": back to the pictures).
 func open_section(body_name: String) -> void:
+	_open = body_name
+	_reopen()
+	(_content.get_parent() as ScrollContainer).scroll_vertical = 0
+
+
+func _reopen() -> void:
+	_home.visible = _open == ""
 	for child in _content.get_children():
-		if child is Button and child.name.ends_with("Header"):
-			var body := _content.get_node_or_null(String(child.name).trim_suffix("Header")) as Control
-			if not body:
-				continue
-			var show := body.name == body_name and not body.visible
-			body.visible = show
-			child.text = ("-  " if show else "+  ") + child.text.substr(3)
+		if child.name.ends_with("Page"):
+			child.visible = child.name == _open + "Page"
+	# (upright there's room for the islands over their links)
+	_panorama.visible = _open == "" or (_tall and _open == "Links")
+	_tap_hint.visible = _open == "" and not _page.has_node("Tour")
+
+
+## Two islands and what goes from one to the other (the globe: everywhere, or far away).
+func _link_row(link: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	for end: StringName in [link.from, link.to]:
+		if end == link.to:
+			var arrow := Control.new()
+			arrow.custom_minimum_size = Vector2(_font * 1.6, _font)
+			arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			arrow.draw.connect(func() -> void:
+				var y := arrow.size.y / 2.0
+				arrow.draw_line(Vector2(0, y), Vector2(arrow.size.x - 6.0, y), HEAD_INK, 3.0)
+				arrow.draw_colored_polygon(PackedVector2Array([Vector2(arrow.size.x, y), Vector2(arrow.size.x - 9.0, y - 7.0), Vector2(arrow.size.x - 9.0, y + 7.0)]), HEAD_INK))
+			row.add_child(arrow)
+		row.add_child(_picture((DataFiles.res("res://data/regions/%s.tres" % end) as RegionData).map_icon if end != &"" else GLOBE, 2.5))
+	row.add_child(_words(link.text, 0.95))
+	return row
+
+
+## One thing the ranger did: a picture, a big number and a few words.
+func _stat(one: Array) -> Control:
+	var tile := PanelContainer.new()
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	tile.add_child(box)
+	var top := _row(box)
+	top.add_child(_picture(_picture_in(one[0]), 2.4))
+	top.add_child(_words(str(one[1]), 1.8, HEAD_INK))
+	box.add_child(_words(one[2], 0.85, SOFT_INK))
+	return tile
 
 
 func _line(text: String, size := 18, colour := Color.WHITE) -> Label:
@@ -239,17 +359,13 @@ func _line(text: String, size := 18, colour := Color.WHITE) -> Label:
 
 
 func _link_button(text: String, url: String) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.custom_minimum_size = Vector2(0, 56)
-	button.add_theme_font_size_override("font_size", 20)
+	var button := _key(text, SAIL)
 	button.pressed.connect(func() -> void: OS.shell_open(url))
 	return button
 
 
-## What the ranger did for the ocean, from their own game (section 2).
-func helped_stats() -> Array[String]:
-	var lines: Array[String] = []
+## What the ranger did for the ocean, from their own game (section 2): [picture, number, words].
+func helped_stats() -> Array:
 	var litter := 0
 	for id in Inventory.picked:
 		litter += Inventory.picked[id]
@@ -261,47 +377,32 @@ func helped_stats() -> Array[String]:
 	var trees := get_tree().get_nodes_in_group("buildings").filter(func(b: Node) -> bool:
 		return b.get_children().any(func(c: Node) -> bool: return c is PalmTree)).size()
 	var built := get_tree().get_nodes_in_group("buildings").size() - trees
-	lines.append("%d days looking after six islands." % GameClock.day)
-	lines.append("%d pieces of litter picked up, and %d of 6 kinds stopped where they start." % [litter, stopped])
-	lines.append("%d animals freed or helped when they were caught, hurt or trapped." % Journal.total_helped())
-	lines.append("%d animals living on your islands now, %d young hatched." % [living, Journal.total_hatched()])
-	lines.append("%d kinds of animal found, %d photo moments caught." % [Journal.found_count(), Journal.moments_caught()])
-	lines.append("%d things built for the islands, %d trees planted and still growing." % [built, trees])
-	var raised: Array[String] = []
+	var list := [["items/plastic_bottle", litter, "pieces of litter picked up"],
+		["buildings/recycling_centre", "%d of 6" % stopped, "kinds of litter stopped where they start"],
+		["items/ghost_net", Journal.total_helped(), "animals freed or helped"],
+		["animals/green_turtle", living, "animals on your islands now, %d hatched" % Journal.total_hatched()],
+		["animals/bottlenose_dolphin", Journal.found_count(), "kinds of animal found"],
+		["res://assets/ui/menu/journal.png", Journal.moments_caught(), "photo moments caught"],
+		["buildings/house", built, "things built"],
+		["items/sapling", trees, "trees planted and still growing"]]
 	for id in Rescues.done:
 		var rescue := Rescues.rescue(id)
 		if rescue:
-			raised.append("%s the %s" % [Rescues.done[id].get("name", ""), rescue.species.display_name.to_lower()])
-	if not raised.is_empty():
-		lines.append("Raised in your care and taken home: %s." % ", ".join(raised))
-	var guesses := 0
-	for region: RegionData in Regions.all():
-		guesses += People.predictions(region.id).size()
-	if guesses > 0:
-		lines.append("%d predictions made, and watched to see what really happened." % guesses)
-	return lines
+			list.append(["animals/%s" % rescue.species.id, Rescues.done[id].get("name", ""), "raised in your care and taken home"])
+	return list
 
 
-## A person: their picture, full name, job, and what they most want the ranger to take away.
+## A person: their face, full name, job, and what they most want the ranger to take away.
 func _person_card(person: PersonData) -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	var frame := Control.new()
-	frame.custom_minimum_size = Vector2(80, 104)
-	var look := Person.look_of(person)
-	look.scale = Vector2(2.8, 2.8)
-	look.position = Vector2(40, 100)
-	frame.add_child(look)
-	row.add_child(frame)
-	var words := VBoxContainer.new()
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.add_child(_line(person.display_name, 20, Color("f2d58a")))
-	words.add_child(_line(person.job, 16, Color("9fe3ff")))
-	var line := closing_line(person)
-	if line != "":
-		words.add_child(_line("\"%s\"" % line.replace("{name}", RangerProfile.call_name())))
-	row.add_child(words)
-	return row
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	var names := _row(box)
+	names.add_child(_words(person.display_name, 1.15, HEAD_INK))
+	var job := _words(person.job, 0.9, SOFT_INK)
+	job.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	names.add_child(job)
+	_speech(box, person, closing_line(person).replace("{name}", RangerProfile.call_name()))
+	return box
 
 
 ## One island as it was when the ranger first got there (litter and all): the whole island,
@@ -323,6 +424,7 @@ func show_island(region: RegionData) -> void:
 	view.add_child(margin)
 	SafeArea.apply(margin, 24.0)
 	var page := VBoxContainer.new()
+	page.theme = _look()
 	page.add_theme_constant_override("separation", 10)
 	margin.add_child(page)
 	var header := HBoxContainer.new()
@@ -332,6 +434,7 @@ func show_island(region: RegionData) -> void:
 	var day := Journal.arrived_day(region)
 	title.text = "%s, when you first arrived%s" % [region.display_name, ", " + GameClock.when_text(day) if day > 0 else ""]
 	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", Color.WHITE)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
@@ -412,6 +515,7 @@ func show_island(region: RegionData) -> void:
 	else:
 		var note := Label.new()
 		note.text = "There's no picture of this island yet."
+		note.add_theme_color_override("font_color", Color.WHITE)
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		page.add_child(note)
@@ -494,30 +598,23 @@ class IslandPicture extends Control:
 
 ## The prize for the final chapter: the poster of the whole ocean, to download and keep.
 func _poster_card() -> Control:
-	var box := VBoxContainer.new()
+	var box := BoxContainer.new()
 	box.name = "Poster"
-	box.add_theme_constant_override("separation", 10)
-	var note := Label.new()
-	note.name = "PosterNote"
-	note.text = "Every ship fitted and the whole ocean connected: here's your ocean poster to keep."
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note.add_theme_color_override("font_color", Color("f2d58a"))
-	box.add_child(note)
-	var picture := TextureRect.new()
-	picture.texture = POSTER
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.custom_minimum_size = Vector2(0, 460)
-	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # a painted poster, shown small
+	box.vertical = _tall
+	box.add_theme_constant_override("separation", 16)
+	var picture := _picture(POSTER, 1.0)
+	picture.custom_minimum_size = Vector2(0, _font * (26 if _tall else 13))
+	picture.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(picture)
-	var button := Button.new()
+	var side := _stack(box)
+	side.add_theme_constant_override("separation", 12)
+	var note := _words("Every ship fitted and the whole ocean connected: here's your ocean poster to keep.", 1.1)
+	note.name = "PosterNote"
+	side.add_child(note)
+	var button := _key("Download your ocean poster")
 	button.name = "DownloadPoster"
-	button.text = "Download your ocean poster"
-	button.custom_minimum_size = Vector2(0, 64)
-	button.add_theme_font_size_override("font_size", 20)
 	button.pressed.connect(func() -> void: note.text = download_poster())
-	box.add_child(button)
+	side.add_child(button)
 	return box
 
 
@@ -615,30 +712,30 @@ static func plural(name: String) -> String:
 	return name + "s"
 
 
-## What the ranger saw happen, island by island, from their own game.
-func observations() -> Array[String]:
-	var list: Array[String] = []
+## What the ranger saw happen, island by island, from their own game: [picture, words].
+func observations() -> Array:
+	var list := []
 	var count := func(species: StringName) -> int:
 		return get_tree().get_nodes_in_group("animals").filter(func(a: Node) -> bool:
 			return a.data.id == species and not a.leaving and not a.visiting).size()
 	if Fleet.is_installed(&"salvaged_sonar_core"):
-		list.append("Turtles came back because their beach was quiet and the water clean. Green turtles now: %d." % count.call(&"green_turtle"))
+		list.append(["animals/green_turtle", "Turtles came back because their beach was quiet and the water clean. Green turtles now: %d." % count.call(&"green_turtle")])
 	if Fleet.has_flag(&"kelp_balanced"):
-		list.append("The kelp recovered because the otters came back and ate the urchins. Sea otters now: %d." % count.call(&"sea_otter"))
+		list.append(["animals/sea_otter", "The kelp recovered because the otters came back and ate the urchins. Sea otters now: %d." % count.call(&"sea_otter")])
 	if Fleet.has_flag(&"mangrove_flowing"):
-		list.append("Fish came back because the nursery pools were joined to the sea again. Young snappers now: %d." % count.call(&"juvenile_snapper"))
+		list.append(["animals/juvenile_snapper", "Fish came back because the nursery pools were joined to the sea again. Young snappers now: %d." % count.call(&"juvenile_snapper")])
 	if Fleet.has_flag(&"reef_restored"):
-		list.append("The reef grew back because parrotfish kept the algae down and giant clams cleaned the water.")
+		list.append(["animals/parrotfish", "The reef grew back because parrotfish kept the algae down and giant clams cleaned the water."])
 	if Fleet.has_flag(&"deep_mapped"):
-		list.append("The deep showed its life because you listened first and kept the water quiet. Sperm whales now: %d." % count.call(&"sperm_whale"))
+		list.append(["animals/sperm_whale", "The deep showed its life because you listened first and kept the water quiet. Sperm whales now: %d." % count.call(&"sperm_whale")])
 	if Fleet.has_flag(&"polar_balanced"):
-		list.append("Seal pups grew up because they were born on old ice that lasts. Ringed seals now: %d." % count.call(&"ringed_seal"))
+		list.append(["animals/ringed_seal", "Seal pups grew up because they were born on old ice that lasts. Ringed seals now: %d." % count.call(&"ringed_seal")])
 	var guesses := 0
 	for region: RegionData in Regions.all():
 		guesses += People.predictions(region.id).size()
 	if guesses > 0:
-		list.append("You made %d predictions, and watched what really happened." % guesses)
-	list.append("Cleaning up helped. Stopping litter where it starts helped more.")
+		list.append(["res://assets/ui/menu/journal.png", "You made %d predictions, and watched what really happened." % guesses])
+	list.append(["items/plastic_bottle", "Cleaning up helped. Stopping litter where it starts helped more."])
 	return list
 
 
@@ -663,6 +760,7 @@ class Panorama extends Control:
 
 	func _ready() -> void:
 		custom_minimum_size = Vector2(0, 220)
+		clip_contents = true
 		process_mode = Node.PROCESS_MODE_ALWAYS
 
 	func _process(delta: float) -> void:
@@ -683,11 +781,11 @@ class Panorama extends Control:
 
 	func _centre(i: int) -> Vector2:
 		var step := size.x / maxf(regions.size(), 1)
-		return Vector2(step * (i + 0.5), size.y * 0.5)
+		return Vector2(step * (i + 0.5), size.y * 0.47)
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color("2a7fa0"))
-		var tile := minf(size.x / maxf(regions.size(), 1) * 0.8, size.y * 0.5)
+		draw_rect(Rect2(Vector2.ZERO, size), Color("2b4a5e"))  # (the open water round the little maps)
+		var tile := minf(size.x / maxf(regions.size(), 1) * 0.86, size.y * 0.55)
 		var font := get_theme_default_font()
 		for i in regions.size():
 			var region := regions[i]
@@ -697,9 +795,14 @@ class Panorama extends Control:
 					Color.WHITE if Regions.is_discovered(region) else Color(0.5, 0.55, 0.6, 0.6))
 			if i < healths.size() and healths[i] != "":  # its health under it
 				var width := size.x / maxf(regions.size(), 1)
-				draw_string(font, Vector2(width * i, at.y + tile + 24.0), healths[i], HORIZONTAL_ALIGNMENT_CENTER,
+				var bar := Rect2(width * (i + 0.5) - tile * 0.45, at.y + tile + 4.0, tile * 0.9, 10.0)
+				draw_rect(bar, Color("4a3f2c"))
+				draw_rect(bar.grow(-2), Color("cdbf9c"))
+				var full := clampf(healths[i].to_float() / 100.0, 0.0, 1.0)
+				draw_rect(Rect2(bar.position + Vector2(2, 2), Vector2((bar.size.x - 4.0) * full, bar.size.y - 4.0)), HealthGauge.colour_at(full))
+				draw_string(font, Vector2(width * i, at.y + tile + 34.0), healths[i], HORIZONTAL_ALIGNMENT_CENTER,
 					width, 18, Color("ffffff"))
-		var top := size.y * 0.5 - tile / 2.0
+		var top := size.y * 0.47 - tile / 2.0
 		for link in links:
 			var targets: Array[StringName] = []
 			if link.has("to_many"):

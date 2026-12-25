@@ -50,8 +50,8 @@ func show_picture(id: StringName, look: PackedVector2Array = []) -> void:
 	if id == &"":
 		return
 	var kind := String(id).get_slice(":", 0)
-	if kind == "chapter":
-		_chapter(StringName(String(id).get_slice(":", 1)), look)
+	if kind in ["chapter", "healed"]:
+		_chapter(StringName(String(id).get_slice(":", 1)), look, kind == "healed")
 	elif has_method("_" + kind):
 		call("_" + kind)
 	else:
@@ -72,20 +72,56 @@ func _process(delta: float) -> void:
 
 ## Maya at six and her mum, counting turtles by lantern light under Tom's lighthouse.
 func _beach_then() -> void:
+	_counting()
+	_someone(MUM, Vector2(252, 190), 2.0)
+	var small := _someone(LITTLE_MAYA, Vector2(210, 196), 1.45)
+	_moves.append(func(t: float, _d: float) -> void:
+		# She can't stand still: she hops, and turns to see who else is coming.
+		small.position.y = 196.0 - absf(sin(t * 4.2)) * (5.0 if fmod(t, 3.2) < 1.5 else 0.0)
+		small.set_view(Avatar.View.SIDE if fmod(t, 3.2) > 2.0 else Avatar.View.FRONT)
+		small.scale.x = -1.45 if fmod(t, 3.2) > 2.0 else 1.45)
+
+
+## The same beach, the same lantern, all those years later: Maya has the notebook now, the ranger has the
+## lantern, and Tom has soup.
+func _beach_again() -> void:
+	_counting()
+	_person(DataFiles.res("res://data/people/maya.tres"), Vector2(252, 190), 2.0)
+	var ranger := _person(null, Vector2(210, 196), 2.0)
+	var tom := _person(DataFiles.res("res://data/people/tom.tres"), Vector2(330, 330), 2.0)
+	var soup := _paint(func(on: Node2D) -> void:
+		on.draw_rect(Rect2(-8, -7, 16, 9), Color("2a2430"))
+		on.draw_rect(Rect2(-7, -6, 14, 7), Color("8a939c"))
+		on.draw_rect(Rect2(-6, -6, 12, 2), Color("d08a3c"))
+		for i in 3:
+			var up := fmod(_time * 7.0 + i * 5.0, 15.0)
+			on.draw_rect(Rect2(-5 + i * 4 + roundf(sin(_time * 2.0 + i)), -9 - up, 2, 2), Color(1, 1, 1, 0.5 * (1.0 - up / 15.0))))
+	soup.z_index = 6
+	soup.scale = Vector2(1.5, 1.5)
+	_moves.append(func(t: float, _d: float) -> void:
+		var along := clampf((t - 1.0) / 3.0, 0.0, 1.0)
+		tom.position = (Vector2(324, 330).lerp(Vector2(318, 214), along)
+			- Vector2(0, absf(sin(t * 8.0)) * 2.0 if along > 0.0 and along < 1.0 else 0.0))
+		soup.position = tom.position + Vector2(0, -20)
+		ranger.set_view(Avatar.View.SIDE if fmod(t, 5.0) > 3.2 else Avatar.View.FRONT)
+		ranger.scale.x = -2.0 if fmod(t, 5.0) > 3.2 else 2.0
+		soup.queue_redraw())
+
+
+## The beach at night with the turtles coming up it, a lantern, and a notebook where whoever writes stands.
+func _counting() -> void:
 	_backdrop("beach")
 	_tint.color = Color(0.36, 0.42, 0.72)
 	_glints(14, Color(0.75, 0.85, 1.0, 0.5))
 	for one: Array in [[Vector2(96, 112), -24.0], [Vector2(150, 176), -32.0], [Vector2(118, 40), 196.0], [Vector2(184, 104), 188.0],
 			[Vector2(176, 240), -52.0], [Vector2(292, 236), -64.0]]:
 		_turtle(one[0], one[1])
-	var mum := _someone(MUM, Vector2(252, 190), 2.0)
 	var book := _paint(func(on: Node2D) -> void:
 		on.draw_rect(Rect2(-7, -5, 14, 9), Color("4a2c22"))
 		on.draw_rect(Rect2(-6, -4, 12, 7), Color("f0e8d0"))
 		on.draw_line(Vector2(0, -4), Vector2(0, 3), Color("b0a080")))
 	book.position = Vector2(252, 172)
 	book.z_index = 6
-	var small := _someone(LITTLE_MAYA, Vector2(210, 196), 1.45)
 	var lantern := _paint(func(on: Node2D) -> void:
 		on.draw_rect(Rect2(-5, -12, 10, 12), Color("2a2430"))
 		on.draw_rect(Rect2(-3, -10, 6, 8), Color(1.0, 0.86, 0.5))
@@ -96,12 +132,7 @@ func _beach_then() -> void:
 	_lamp(Vector2(378, 138))
 	_moves.append(func(t: float, _d: float) -> void:
 		glow.energy = 1.05 + 0.08 * sin(t * 7.0) + 0.06 * sin(t * 17.3)
-		book.position.y = 172.0 + roundf(sin(t * 5.0)) * 0.5
-		mum.position.y = 190.0
-		# She can't stand still: she hops, and turns to see who else is coming.
-		small.position.y = 196.0 - absf(sin(t * 4.2)) * (5.0 if fmod(t, 3.2) < 1.5 else 0.0)
-		small.set_view(Avatar.View.SIDE if fmod(t, 3.2) > 2.0 else Avatar.View.FRONT)
-		small.scale.x = -1.45 if fmod(t, 3.2) > 2.0 else 1.45)
+		book.position.y = 172.0 + roundf(sin(t * 5.0)) * 0.5)
 
 
 ## The same beach by day, years later: litter, no turtles, and Maya where she stood as a child.
@@ -128,6 +159,20 @@ func _beach_now() -> void:
 
 ## Mum's notebook by lamplight: the turtles of five springs, in fives, fewer every time.
 func _notebook() -> void:
+	_tallies(COUNTS.map(func(one: Array) -> Array: return ["Maya is %d" % one[0], one[1]]), 0)
+
+
+## The line under the last one, empty since she was ten: the ranger's turtles go on it.
+func _next_line() -> void:
+	var lines := COUNTS.map(func(one: Array) -> Array: return ["Maya is %d" % one[0], one[1]])
+	lines.append(["With %s" % RangerProfile.call_name(), maxi(Fleet.count_of(&"next_line"), 10)])
+	_tallies(lines, COUNTS.size())
+
+
+## The notebook with `lines` [whose, how many], the first `written` there already.
+func _tallies(lines: Array, written: int) -> void:
+	var from := 1.6 if written else 0.5  # (the empty line is there to see first)
+	var gap := 176.0 / (lines.size() - 1)
 	_backdrop("desk")
 	_picture("notebook", Vector2(240, 152))
 	_tint.color = Color(0.70, 0.66, 0.72)
@@ -137,16 +182,17 @@ func _notebook() -> void:
 	var words := _paint(func(on: Node2D) -> void:
 		var font := ThemeDB.fallback_font
 		_write(on, font, Vector2(94, 50), "Turtles, by Mum and Maya", 11, INK)
-		for i in COUNTS.size():
-			var done := clampf((_time - 0.5 - i * 0.8) / 0.7, 0.0, 1.0)
+		for i in lines.size():
+			var done := clampf((_time - from - (i - written) * 0.8) / 0.7, 0.0, 1.0)
 			if done <= 0.0:
 				break
-			var y := 78.0 + i * 44.0 - 16.0
-			_write(on, font, Vector2(96, y + 12), "Maya is %d" % COUNTS[i][0], 13, INK)
+			var y := 60.0 + i * gap
+			_write(on, font, Vector2(96, y + 12), lines[i][0], 13, INK)
 			if done >= 1.0:
-				_write(on, font, Vector2(196, y + 14), str(COUNTS[i][1]), 19, Color("b8432f"))
+				var past := 108.0 + font.get_string_size(lines[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+				_write(on, font, Vector2(maxf(196.0, past), y + 14), str(lines[i][1]), 19, Color("b8432f") if i < COUNTS.size() else Color("3c7a48"))
 			on.draw_set_transform(Vector2.ZERO)
-			for n in int(COUNTS[i][1] * done):
+			for n in int(lines[i][1] * done):
 				var x := 92.0 + floorf(n / 5.0) * 15.0 + (n % 5) * 3.0
 				if n % 5 == 4:
 					on.draw_line(Vector2(x - 13.5, y + 32), Vector2(x - 1.0, y + 21), INK, 1.0)
@@ -155,9 +201,9 @@ func _notebook() -> void:
 	words.z_index = 4
 	_moves.append(func(t: float, _d: float) -> void:
 		glow.energy = 0.45 + 0.02 * sin(t * 6.0) + 0.02 * sin(t * 15.0)
-		var row := clampf(floorf((t - 0.5) / 0.8), 0.0, COUNTS.size() - 1.0)
-		if t < 4.7:
-			pencil.position = Vector2(118.0 + fmod(maxf(t - 0.5, 0.0), 0.8) * 140.0, 92.0 + row * 44.0 + 2.0 * sin(t * 30.0))
+		var row := clampf(written + floorf((t - from) / 0.8), written, lines.size() - 1.0)
+		if t < from + (lines.size() - written) * 0.8 + 0.2:
+			pencil.position = Vector2(118.0 + fmod(maxf(t - from, 0.0), 0.8) * 140.0, 90.0 + row * gap + (2.0 * sin(t * 30.0) if t > from else 0.0))
 			pencil.rotation = -0.9
 		else:  # put down
 			pencil.position = pencil.position.lerp(Vector2(330, 262), 0.12)
@@ -259,8 +305,9 @@ func _rowing_in() -> void:
 
 
 ## An island as the ranger finds it (its start picture), looked over slowly: from where they land
-## to where one of its people lives.
-func _chapter(region_id: StringName, look: PackedVector2Array) -> void:
+## to where one of its people lives. `healed`: the same look over it when its chapter closes, turning into
+## the ranger's own island as it was that day (Journal.healed_picture).
+func _chapter(region_id: StringName, look: PackedVector2Array, healed := false) -> void:
 	var path := "res://assets/ui/islands/%s_start.png" % region_id
 	var region: RegionData = DataFiles.res("res://data/regions/%s.tres" % region_id)
 	if not region or not ResourceLoader.exists(path):
@@ -281,6 +328,16 @@ func _chapter(region_id: StringName, look: PackedVector2Array) -> void:
 	_moves.append(func(t: float, _d: float) -> void:
 		var along := smoothstep(0.0, 1.0, clampf(t / 9.0, 0.0, 1.0))
 		island.position = -from.lerp(to, along).round())
+	if healed:
+		var now := Sprite2D.new()
+		now.texture = Journal.healed_picture(region_id)
+		now.centered = false
+		if not now.texture:  # (no picture of theirs here: the same one, out of the grey)
+			now.texture = island.texture
+			now.self_modulate = Color(1.3, 1.28, 1.16)
+		now.scale = island.texture.get_size() / now.texture.get_size()
+		island.add_child(now)
+		_moves.append(func(t: float, _d: float) -> void: now.modulate.a = smoothstep(1.4, 4.2, t))
 
 
 ## The night the net went: the Hook in a storm.
@@ -602,6 +659,25 @@ func _party_dusk() -> void:
 			coming[i].set_view(Avatar.View.SIDE if walk < 1.0 else Avatar.View.FRONT))
 
 
+## One more off the last boat: Maya's mum, and Maya's there before she's up the beach.
+func _party_mum() -> void:
+	_backdrop("beach")
+	_tint.color = Color(0.80, 0.62, 0.70)
+	_glints(14, Color(1.0, 0.85, 0.7, 0.6))
+	_lamp(Vector2(378, 138)).modulate.a = 0.8
+	_party(false)
+	var maya := _person(DataFiles.res("res://data/people/maya.tres"), Vector2(236, 214), 2.0)
+	var mum := _person(People.mum(), Vector2(300, 350), 2.0)
+	_moves.append(func(t: float, _d: float) -> void:
+		var walk := clampf((t - 0.3) / 3.2, 0.0, 1.0)
+		var run := clampf((t - 2.6) / 0.8, 0.0, 1.0)
+		mum.position = Vector2(300, 350).lerp(Vector2(292, 224), walk) - Vector2(0, absf(sin(t * 8.0)) * 2.0 if walk > 0.0 and walk < 1.0 else 0.0)
+		mum.set_view(Avatar.View.SIDE if walk >= 1.0 else Avatar.View.FRONT)
+		mum.scale.x = -2.0 if walk >= 1.0 else 2.0
+		maya.position = Vector2(236, 214).lerp(Vector2(268, 222), run) - Vector2(0, absf(sin(t * 9.0)) * 4.0 if t > 1.2 and run < 1.0 else 0.0)
+		maya.set_view(Avatar.View.SIDE if t > 1.2 else Avatar.View.FRONT))
+
+
 ## The lanterns are lit: everyone looks up.
 func _party_lanterns() -> void:
 	_backdrop("beach")
@@ -670,6 +746,8 @@ func _stand_about(lights: Array[PointLight2D], speech: bool) -> void:
 			Vector2(386, 282), Vector2(432, 262), Vector2(172, 138), Vector2(434, 220)][i % 10]
 		var one := _person(friends[i], place, 1.7)
 		all.append(one)
+	all.append(_person(People.mum(), Vector2(277, 206), 1.8))
+	all[-1].z_index = 1
 	var ranger := Avatar.new()  # (as the player made them, from behind)
 	ranger.scale = Vector2.ONE * 1.8
 	ranger.position = Vector2(225, 266)
@@ -691,6 +769,7 @@ func _friends() -> Array:
 		return p.region != People.OCEAN_DAY_ISLAND and People.has_met(p))
 
 
+## `who` with their feet at `at` (null: the ranger, as the player made them).
 func _person(who: PersonData, at: Vector2, scale: float) -> Avatar:
 	var one := Avatar.new()
 	one.person = who

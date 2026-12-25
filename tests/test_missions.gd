@@ -59,7 +59,7 @@ func _initialize() -> void:
 	_expect(no_icon.is_empty(), "every mission has its own picture (%s)" % [no_icon])
 	var pic: TextureRect = menu.find_child("Mission_rescue_boat", true, false).find_children("*", "TextureRect", true, false)[0]
 	_expect(pic.texture != null, "shown on the left of its card")
-	_expect(_card_text(menu, "rescue_boat").contains("Not run yet."), "each card says how often it has been run: not yet")
+	_expect(_card_text(menu, "rescue_boat").contains("Not run yet"), "each card says how often it has been run: not yet")
 
 	# --- The rescue boat: finds the tangled dolphin (and the turtle and crab) ---
 	clock.day = 1
@@ -79,7 +79,7 @@ func _initialize() -> void:
 	await process_frame
 	var marked: Array = missions.marked()
 	menu.open()
-	_expect(_card_text(menu, "rescue_boat").contains("Run once so far.") and _card_text(menu, "pollution_survey").contains("Not run yet."),
+	_expect(_card_text(menu, "rescue_boat").contains("Run once") and _card_text(menu, "pollution_survey").contains("Not run yet"),
 		"once it's back: 'Run once so far' (per mission)")
 	menu.close()
 	_expect(missions.active == null and marked.size() == 4 and marked.all(func(a: Node) -> bool: return a.tangled),

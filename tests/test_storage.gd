@@ -50,10 +50,10 @@ func _initialize() -> void:
 	house.actions().filter(func(a: Dictionary) -> bool: return a.label == "Storage")[0].do.call()
 	_expect(menu.visible, "'Look in storage' opens the menu")
 	var content: Node = menu.get("_content")
-	_expect(content.has_node("wood") and content.has_node("sapling") and content.has_node("sand"),
+	_expect(["wood", "sapling", "sand"].all(func(id: String) -> bool: return content.find_child(id, true, false) != null),
 		"the house menu lists wood, saplings, and the sand left over from before")
 	_expect(content.find_child("Take", true, false) == null, "no Take buttons")
-	content.get_node("StoreAll").pressed.emit()
+	content.find_child("StoreAll", true, false).pressed.emit()
 	await process_frame
 	_expect(inventory.count(&"wood") == 0 and inventory.stored(&"wood") == 3, "'Store everything' put the 3 wood away")
 	_expect(inventory.available(&"sand") == 5, "the stored sand can still be used (shovel and building take it from storage)")
@@ -70,9 +70,9 @@ func _initialize() -> void:
 	_expect(ship.actions().any(func(a: Dictionary) -> bool: return a.label == "Storage"), "the ship offers its storage")
 	ship.actions().filter(func(a: Dictionary) -> bool: return a.label == "Storage")[0].do.call()
 	content = menu.get("_content")
-	_expect(content.has_node("sand") and content.has_node("mud") and content.has_node("wood"),
+	_expect(["sand", "mud", "wood"].all(func(id: String) -> bool: return content.find_child(id, true, false) != null),
 		"the ship's menu lists everything")
-	content.get_node("StoreAll").pressed.emit()
+	content.find_child("StoreAll", true, false).pressed.emit()
 	await process_frame
 	_expect(inventory.count(&"sand") == 0 and inventory.stored(&"sand") == 8, "sand stored in the ship")
 	_expect(inventory.available(&"sand") == 8, "stored sand can be used for building anywhere")

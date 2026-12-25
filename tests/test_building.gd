@@ -145,9 +145,12 @@ func _initialize() -> void:
 	_expect(paused, "menu pauses the game")
 	_expect(menu.find_child("Entry_dock", true, false).find_child("Build", true, false) != null,
 		"affordable building offers Build")
-	_expect(_entry_text(menu, "Entry_recycling_centre").contains("Upgrades:") and _entry_text(menu, "Entry_recycling_centre").contains(", then "),
-		"the Make menu says what an upgrade costs (%s)" % _entry_text(menu, "Entry_recycling_centre"))
-	_expect(not _entry_text(menu, "Entry_dock").contains("Upgrades"), "(nothing to upgrade: no upgrade line)")
+	menu.show_building(load("res://data/buildings/recycling_centre.tres"))
+	_expect(_entry_text(menu, "Levels").contains("Level 2") and _entry_text(menu, "Levels").contains("Level 3"),
+		"a building's own page: what each level costs (%s)" % _entry_text(menu, "Levels"))
+	menu.show_building(load("res://data/buildings/dock.tres"))
+	_expect(menu.find_child("About", true, false) != null and menu.find_child("Levels", true, false) == null, "(nothing to upgrade: no levels)")
+	menu.show_tab(&"all")
 	_expect(_entry_text(menu, "Entry_turtle_protection_area").contains("as many as you can"),
 		"protection areas at their limit say so")
 	_expect(menu.find_child("Entry_house", true, false).find_child("Build", true, false) == null,
@@ -156,11 +159,11 @@ func _initialize() -> void:
 		"only one tent")
 	_expect(menu.find_child("Entry_coral_restoration_lab", true, false) == null and menu.find_child("Entry_marine_rescue_station", true, false) != null,
 		"only what can be built on this island is listed (no Coral Restoration Lab here)")
-	(menu.find_child("TabLand", true, false) as Button).pressed.emit()
+	(menu.find_child("Tab_land", true, false) as Button).pressed.emit()
 	var shown: Array = menu.find_children("Entry_*", "", true, false).map(func(e: Node) -> String: return e.name)
 	shown.sort()
 	_expect(shown == ["Entry_palm_tree", "Entry_shovel"], "Land tab: trees and the shovel (%s)" % [shown])
-	(menu.find_child("TabAll", true, false) as Button).pressed.emit()
+	(menu.find_child("Tab_all", true, false) as Button).pressed.emit()
 	menu.close()
 	_expect(not paused, "closing unpauses")
 

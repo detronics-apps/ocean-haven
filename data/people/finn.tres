@@ -156,6 +156,15 @@ lines = PackedStringArray("I promised my little sister I'd show her the forest, 
 outcome_when = PackedStringArray("health>=70")
 outcome = "I took my sister diving today, {name}. She held my hand the whole way through the kelp. She hasn't stopped talking about the otters since, and it's been six hours."
 
+[sub_resource type="Resource" id="Aside_changed"]
+script = ExtResource("2_t")
+id = &"changed"
+when = PackedStringArray("health>=70", "installed>=2")
+lines = PackedStringArray("You know what you just did? You looked at the water before you looked at me! Took me ten years to learn that, and my sister still can't.")
+once = true
+aside = true
+slip = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"finn"
@@ -178,7 +187,7 @@ hair_colour = Color(0.85, 0.72, 0.42, 1)
 shirt = Color(0.2, 0.28, 0.35, 1)
 trousers = Color(0.15, 0.17, 0.2, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Aside_changed")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
 visit_line = "The water's different here, {name}! {host} took me down, and I don't know the names of anything. I love the {island}."

@@ -13,13 +13,6 @@ const CLUES := &"clues"
 const TAB_NAMES := {ISLAND: "This island", ANIMALS: "Animals", PLANTS: "Plants", CLUES: "Clues"}
 const TAB_COLOURS := {ISLAND: Color("c4694f"), ANIMALS: Color("3f86a3"), PLANTS: Color("5f8f4c"), CLUES: Color("a87d38")}
 
-## The notebook's page, the cards on it, and the ink.
-const PAPER := Color("e9dcbc")
-const CARD := Color("f8f1de")
-const EDGE := Color("c5b183")
-const INK := Color("2a2a30")
-const SOFT_INK := Color("6a5f4d")
-const HEAD_INK := Color("1d4f63")
 const SEASON_COLOURS := {&"spring": Color("6fae5a"), &"summer": Color("d9574a"), &"autumn": Color("e0b13e"), &"winter": Color("4f86b8")}
 ## A picture for what an island's ecosystem scores itself (HealthFactor kind "eco"): data/<this>.tres.
 const ECO_PICTURES := {&"corridor": "animals/polar_bear", &"terns": "animals/arctic_tern", &"planning": "buildings/seal_pupping_zone",
@@ -35,15 +28,10 @@ const WAYS := [["buildings/dolphin_viewing_area", "Visitors: they pay at viewing
 
 ## The tab showing (kept between visits).
 var tab := ISLAND
-var _tab_buttons := {}
-var _tabs: HBoxContainer
 ## Animals / Plants: only what's been found (a toggle, kept between visits).
 var only_found := false
 ## The animal or plant whose page is open (null = the tiles).
 var page: Resource = null
-## Held upright: one column, bigger words.
-var _tall := false
-var _font := 17
 
 
 func _enter_tree() -> void:
@@ -52,83 +40,9 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	super()
-	_tabs = HBoxContainer.new()
-	_tabs.name = "Tabs"
-	_tabs.add_theme_constant_override("separation", 4)
-	var group := ButtonGroup.new()
-	for id: StringName in [ISLAND, ANIMALS, PLANTS, CLUES]:
-		var button := Button.new()
-		button.name = "Tab_" + id
-		button.text = TAB_NAMES[id]
-		button.toggle_mode = true
-		button.button_group = group
-		button.focus_mode = Control.FOCUS_NONE
-		for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-			var flap := StyleBoxFlat.new()  # (a paper tab sticking out of the page; the open one is part of it)
-			flap.bg_color = PAPER if "pressed" in state else (TAB_COLOURS[id] as Color).lightened(0.12 if state == "hover" else 0.0)
-			flap.corner_radius_top_left = 10
-			flap.corner_radius_top_right = 10
-			flap.content_margin_left = 14
-			flap.content_margin_right = 14
-			button.add_theme_stylebox_override(state, flap)
-		for state: String in ["font_pressed_color", "font_hover_pressed_color"]:
-			button.add_theme_color_override(state, INK)
-		button.pressed.connect(show_tab.bind(id))
-		_tabs.add_child(button)
-		_tab_buttons[id] = button
-		if id == CLUES:
-			ClueMap.notice_dot(button)
 	_title.text = "Ocean Journal"
-	var sheet := StyleBoxFlat.new()
-	sheet.bg_color = PAPER
-	sheet.set_corner_radius_all(10)
-	sheet.set_content_margin_all(14)
-	var scroll := _content.get_parent() as ScrollContainer
-	scroll.add_theme_stylebox_override("panel", sheet)
-	scroll.scroll_deadzone = 12  # (a finger that trembles on a picture still taps it)
-	var bar := scroll.get_v_scroll_bar()
-	for state: String in ["scroll", "grabber", "grabber_highlight", "grabber_pressed"]:
-		(bar.get_theme_stylebox(state) as StyleBoxFlat).bg_color = Color(0.35, 0.27, 0.14, 0.12 if state == "scroll" else (0.45 if state == "grabber" else 0.65))
-	_page.add_theme_constant_override("separation", 0)
-	_lay_out()
-	get_viewport().size_changed.connect(func() -> void:
-		_lay_out()
-		if visible:
-			refresh())
-
-
-## Fits the page to the screen: on its side the tabs share the title's line, upright they're under it.
-func _lay_out() -> void:
-	var view := get_viewport().get_visible_rect().size
-	_tall = view.y > view.x
-	_font = 23 if _tall else 17
-	var look := Theme.new()
-	look.default_font_size = _font
-	look.set_color("font_color", "Label", INK)
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-		look.set_color(state, "CheckButton", INK)
-	var paper := StyleBoxFlat.new()
-	paper.bg_color = CARD
-	paper.border_color = EDGE
-	paper.set_border_width_all(2)
-	paper.set_corner_radius_all(6)
-	paper.set_content_margin_all(12)
-	look.set_stylebox("panel", "PanelContainer", paper)
-	(_content.get_parent() as Control).theme = look
-	var header := _title.get_parent()
-	if _tabs.get_parent():
-		_tabs.get_parent().remove_child(_tabs)
-	if _tall:
-		_page.add_child(_tabs)
-		_page.move_child(_tabs, 1)  # under the title
-	else:
-		header.add_child(_tabs)
-		header.move_child(_tabs, 1)
-	_tabs.size_flags_vertical = Control.SIZE_SHRINK_END
-	_close.add_theme_font_size_override("font_size", _font)
-	for button: Button in _tab_buttons.values():
-		button.custom_minimum_size.y = 56 if _tall else 46
-		button.add_theme_font_size_override("font_size", _font + 1)
+	_add_tabs(TAB_NAMES, TAB_COLOURS, show_tab)
+	ClueMap.notice_dot(_tab_buttons[CLUES])
 
 
 ## Switches to the Island or Animals tab.
@@ -583,18 +497,10 @@ func _all_tiles(all: Array, is_found: Callable, tile: Callable) -> void:
 		var got := _words("%d of %d" % [here.filter(func(one: Resource) -> bool: return is_found.call(one.id)).size(), here.size()], 1.0, SOFT_INK)
 		got.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		heading.add_child(got)
-		var tiles := GridContainer.new()
-		tiles.columns = 3 if _tall else 5
-		tiles.add_theme_constant_override("h_separation", 10)
-		tiles.add_theme_constant_override("v_separation", 10)
-		_content.add_child(tiles)
+		var tiles := _grid(_content, 5, 3)
 		for one: Resource in shown:
 			tiles.add_child(tile.call(one, true))
-		for i in tiles.columns - shown.size():  # (a short row's tiles stay as wide as the others)
-			var gap := Control.new()
-			gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE  # (a finger here still slides the page)
-			tiles.add_child(gap)
+		_even_out(tiles)
 	if unknown.get_child_count() > 0:
 		_content.add_child(_words("Further away, still to find", 1.25, HEAD_INK))
 		_content.add_child(unknown)
@@ -673,42 +579,9 @@ func _dots(animal: AnimalData) -> Control:
 	return dots
 
 
-## Calls `action` when `control` is tapped (not when the list is dragged to scroll).
-func _tappable(control: Control, action: Callable) -> void:
-	control.mouse_filter = Control.MOUSE_FILTER_PASS
-	control.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var pressed_at := [Vector2.INF]
-	control.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				pressed_at[0] = event.global_position
-			elif pressed_at[0].distance_to(event.global_position) < 16.0:
-				action.call())
-
-
-## The top of an animal's or a plant's page: back, its picture, its name and what it does.
-func _page_top(back_text: String, picture: Texture2D, title: String, role: String) -> VBoxContainer:
-	var back := BuildMode._big_button("‹  " + back_text, Color("2a78a8"))
-	back.name = "Back"
-	back.custom_minimum_size = Vector2(_font * 9.0, 48)
-	back.add_theme_font_size_override("font_size", _font + 1)
-	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	back.pressed.connect(func() -> void:
-		page = null
-		refresh.call_deferred())  # (not while the button is still handling its press)
-	_content.add_child(back)
-	var head := _row(_content)
-	head.add_child(light_tile(_picture(picture, 8.0)))
-	var names := _stack(head)
-	names.add_child(_words(title, 1.6, HEAD_INK))
-	if role != "":
-		names.add_child(_words(role))
-	return names
-
-
 ## An animal's own page: its photo moments, then what it's like in real life.
 func _animal_page(animal: AnimalData) -> void:
-	var names := _page_top("All animals", animal.picture(), animal.display_name, animal.role)
+	var names := _page_top("All animals", animal.picture(), animal.display_name, animal.role, func() -> void: page = null)
 	var chips := HFlowContainer.new()
 	chips.name = "Notes"
 	chips.add_theme_constant_override("h_separation", 8)
@@ -737,7 +610,7 @@ func _animal_page(animal: AnimalData) -> void:
 
 
 func _plant_page(plant: PlantData) -> void:
-	_page_top("All plants", plant.picture, plant.display_name, plant.role)
+	_page_top("All plants", plant.picture, plant.display_name, plant.role, func() -> void: page = null)
 	var sides := _columns()
 	_section(sides[0], "RealLife", "Where it grows").add_child(_words(plant.habitat))
 	_section(sides[1], "Facts", "Did you know?").add_child(_words(plant.fact, 0.95))
@@ -808,145 +681,3 @@ func _bonus_photo(animal: AnimalData, moment: PhotoMoment) -> Control:
 	label.add_theme_color_override("font_color", Color("ffd27a"))
 	cell.add_child(label)
 	return cell
-
-
-# --- Pieces of a page (sizes in letters: `_font`) ---
-
-## Two columns side by side, or one twice (upright).
-func _columns() -> Array[Container]:
-	var row := _row(_content)
-	row.add_theme_constant_override("separation", 12)
-	var list: Array[Container] = []
-	for i in 1 if _tall else 2:
-		list.append(_stack(row))
-		list[i].size_flags_vertical = Control.SIZE_FILL
-		list[i].add_theme_constant_override("separation", 12)
-	if _tall:
-		list.append(list[0])
-	return list
-
-
-## A card on the page, with a heading; returns what goes in it.
-func _section(into: Container, id: String, heading := "") -> VBoxContainer:
-	var panel := PanelContainer.new()
-	panel.name = id
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 9)
-	panel.add_child(box)
-	if heading != "":
-		box.add_child(_words(heading, 1.25, HEAD_INK))
-	into.add_child(panel)
-	return box
-
-
-func _row(into: Container) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	into.add_child(row)
-	return row
-
-
-func _stack(into: Container) -> VBoxContainer:
-	var stack := VBoxContainer.new()
-	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	into.add_child(stack)
-	return stack
-
-
-func _words(text: String, size := 1.0, colour := INK) -> Label:
-	var label := Label.new()
-	label.text = text.replace(" %", "\u00a0%")  # (never a % alone on the next line)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	label.add_theme_font_size_override("font_size", roundi(_font * size))
-	label.add_theme_color_override("font_color", colour)
-	return label
-
-
-## `texture` in a square `letters` wide; `dark`: only its shape (not found yet).
-func _picture(texture: Texture2D, letters: float, dark := false) -> TextureRect:
-	var side := _font * letters
-	var picture := TextureRect.new()
-	picture.texture = texture
-	picture.custom_minimum_size = Vector2(side, side)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# (big building pictures shrink smoothly; the small animals keep their pixels)
-	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if texture and texture.get_width() > side * 1.6 else CanvasItem.TEXTURE_FILTER_NEAREST
-	if dark:
-		picture.modulate = Color(0, 0, 0, 0.5)
-	return picture
-
-
-## The picture of something in the game: "animals/<id>", "items/<id>"... (data/), or a file.
-static func _picture_in(what: String) -> Texture2D:
-	if what.begins_with("res://"):
-		return DataFiles.res(what)
-	var path := "res://data/%s.tres" % what
-	if not ResourceLoader.exists(path):
-		return null
-	var data: Resource = DataFiles.res(path)
-	if data is AnimalData:
-		return (data as AnimalData).picture()
-	for field: String in ["icon", "picture", "menu_texture", "texture"]:
-		if data.get(field) is Texture2D:
-			return data.get(field)
-	return null
-
-
-## A bar filled to `value` (0..1), red to green unless it has a colour of its own.
-func _bar(value: float, letters: float, colour := Color.TRANSPARENT) -> Control:
-	var full := clampf(value, 0.0, 1.0)
-	var bar := Control.new()
-	bar.custom_minimum_size.y = maxf(_font * letters, 6.0)
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.draw.connect(func() -> void:
-		var room := Rect2(Vector2.ZERO, bar.size)
-		bar.draw_rect(room, Color("4a3f2c"))
-		bar.draw_rect(room.grow(-2), Color("cdbf9c"))
-		bar.draw_rect(Rect2(Vector2(2, 2), Vector2((bar.size.x - 4) * full, bar.size.y - 4)), colour if colour.a > 0.0 else HealthGauge.colour_at(full)))
-	return bar
-
-
-## A round tick box: green and ticked once it's done.
-func _tick(done: bool) -> Control:
-	var box := Control.new()
-	box.custom_minimum_size = Vector2.ONE * _font * 1.5
-	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.draw.connect(func() -> void:
-		var r := box.size.x / 2.0
-		box.draw_circle(Vector2(r, r), r, Color("4a3f2c"))
-		box.draw_circle(Vector2(r, r), r - 2.0, Color("58a85c") if done else Color("f3ead2"))
-		if done:
-			box.draw_polyline(PackedVector2Array([Vector2(r * 0.55, r), Vector2(r * 0.9, r * 1.4), Vector2(r * 1.5, r * 0.6)]), Color.WHITE, _font * 0.18))
-	return box
-
-
-func _dot(colour: Color) -> Control:
-	var dot := Control.new()
-	dot.custom_minimum_size = Vector2.ONE * _font * 0.6
-	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dot.draw.connect(func() -> void: dot.draw_circle(Vector2(_font * 0.3, _font * 0.75), _font * 0.24, colour))
-	return dot
-
-
-func _chip(text: String) -> Control:
-	var chip := PanelContainer.new()
-	var round := StyleBoxFlat.new()
-	round.bg_color = Color("d3e3dd")
-	round.set_corner_radius_all(12)
-	round.content_margin_left = 10
-	round.content_margin_right = 10
-	round.content_margin_top = 3
-	round.content_margin_bottom = 3
-	chip.add_theme_stylebox_override("panel", round)
-	var label := _words(text, 0.9)
-	label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	chip.add_child(label)
-	return chip

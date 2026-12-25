@@ -153,6 +153,15 @@ lines = PackedStringArray("This whole island's made of sand. There must be somet
 outcome_when = PackedStringArray("flag:glass_made")
 outcome = "Glass, {name}! The parrotfish made the sand, and we made this. I keep holding it up to the light."
 
+[sub_resource type="Resource" id="Aside_changed"]
+script = ExtResource("2_t")
+id = &"changed"
+when = PackedStringArray("flag:glass_made", "installed>=3")
+lines = PackedStringArray("First time we met, you asked me: will it work? Now you ask: what if it doesn't? I'm painting that on the workshop door.")
+once = true
+aside = true
+slip = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"kai"
@@ -175,7 +184,7 @@ hair_colour = Color(0.1, 0.08, 0.06, 1)
 shirt = Color(0.95, 0.8, 0.3, 1)
 trousers = Color(0.25, 0.35, 0.45, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Aside_changed")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_water"), SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
 visit_line = "I came to see how they do things on the {island}, {name}. {host} has a clever trick with rope. I'm stealing it."

@@ -102,6 +102,11 @@ func time_left() -> String:
 	return real_time(maxf(_back_at - GameClock.now(), 0.0) * GameClock.DAY_LENGTH)
 
 
+## How far along the mission that's out is (0..1).
+func progress() -> float:
+	return clampf(1.0 - (_back_at - GameClock.now()) * GameClock.DAY_LENGTH / (active.minutes * 60.0), 0.0, 1.0) if active else 1.0
+
+
 ## "less than a minute", "1 minute", "3 minutes".
 static func real_time(seconds: float) -> String:
 	var mins := ceili(seconds / 60.0 - 0.01)

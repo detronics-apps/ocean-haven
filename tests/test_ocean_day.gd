@@ -75,8 +75,15 @@ func _initialize() -> void:
 	story.skip()
 	await process_frame
 	var guests: Array = get_nodes_in_group("visitors")
-	_expect(guests.size() == 10, "everyone the ranger has met from the other islands: %d" % guests.size())
+	_expect(guests.size() == 11, "everyone the ranger has met from the other islands, and Maya's mum: %d" % guests.size())
 	_on_land("at the party")
+	var mum: Array = guests.filter(func(g: Node) -> bool: return g.data.id == &"mum")
+	guests = guests.filter(func(g: Node) -> bool: return g.data.id != &"mum")
+	_expect(mum.size() == 1 and not people.all().any(func(p: Resource) -> bool: return p.id == &"mum"), "Maya's mum comes for the day; she lives on none of the islands")
+	var hers: Array = people.talk(mum[0].data).map(func(l: Dictionary) -> String: return l.text)
+	_expect(hers.size() == 3 and hers[1].begins_with("Forty-one") and not "{" in " ".join(hers), "she counted these turtles first (%s)" % [hers])
+	for one: Node in guests + mum:  # (nobody on top of anybody)
+		_expect((guests + mum).all(func(o: Node) -> bool: return o == one or o.global_position.distance_to(one.global_position) > 12.0), "%s has a place of their own" % one.data.id)
 	_expect(guests.all(func(g: Node) -> bool: return g.data.topics[0].lines[0] == people.all().filter(func(p: Resource) -> bool:
 		return p.id == g.data.id)[0].year_line.replace("{island}", "Starting Island")), "the guests say their one-year lines")
 	_expect(rescues.done[&"home_turtle"].where == "home_island" and rescues.done[&"kelp_otter"].where == "kelp_forest",

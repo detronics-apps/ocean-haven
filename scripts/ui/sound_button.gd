@@ -52,9 +52,9 @@ func _build_panel() -> void:
 	_panel.offset_right = -12.0
 	_panel.offset_top = 106.0
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.16, 0.22, 0.95)
-	style.border_color = Color("6fd3e8")
-	style.set_border_width_all(2)
+	style.bg_color = OverlayScreen.CARD  # (paper, like every other menu)
+	style.border_color = OverlayScreen.EDGE
+	style.set_border_width_all(3)
 	style.set_corner_radius_all(10)
 	style.set_content_margin_all(14)
 	_panel.add_theme_stylebox_override("panel", style)
@@ -64,12 +64,14 @@ func _build_panel() -> void:
 	var title := Label.new()
 	title.text = "Sound"
 	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", OverlayScreen.HEAD_INK)
 	box.add_child(title)
 	_mute = Button.new()
 	_mute.name = "Mute"
 	_mute.focus_mode = Control.FOCUS_NONE
 	_mute.custom_minimum_size = Vector2(0, 48)
 	_mute.pressed.connect(func() -> void: Sound.set_muted(not Sound.muted))
+	_painted(_mute, OverlayScreen.SAIL)
 	box.add_child(_mute)
 	_music = _slider(box, "Music", Sound.music_volume, Sound.set_music_volume)
 	_sounds = _slider(box, "Sounds", Sound.sound_volume, func(value: float) -> void:
@@ -81,9 +83,16 @@ func _build_panel() -> void:
 	done.focus_mode = Control.FOCUS_NONE
 	done.custom_minimum_size = Vector2(0, 44)
 	done.pressed.connect(toggle_panel)
+	_painted(done, OverlayScreen.GO)
 	box.add_child(done)
 	get_tree().get_first_node_in_group("hud").add_child(_panel)
 	_refresh()
+
+
+func _painted(button: Button, colour: Color) -> void:
+	var styles := OverlayScreen.key_styles(colour)
+	for state: String in styles:
+		button.add_theme_stylebox_override(state, styles[state])
 
 
 func _slider(box: VBoxContainer, label: String, value: float, changed: Callable) -> HSlider:
@@ -93,6 +102,7 @@ func _slider(box: VBoxContainer, label: String, value: float, changed: Callable)
 	var text := Label.new()
 	text.text = label
 	text.custom_minimum_size.x = 70
+	text.add_theme_color_override("font_color", OverlayScreen.INK)
 	row.add_child(text)
 	var slider := HSlider.new()
 	slider.name = label
@@ -104,13 +114,13 @@ func _slider(box: VBoxContainer, label: String, value: float, changed: Callable)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.custom_minimum_size = Vector2(160, 44)  # a finger-wide strip: a tap anywhere sets it
 	var track := StyleBoxFlat.new()
-	track.bg_color = Color(1, 1, 1, 0.25)
+	track.bg_color = Color("cdbf9c")
 	track.set_corner_radius_all(4)
 	track.content_margin_top = 4
 	track.content_margin_bottom = 4
 	slider.add_theme_stylebox_override("slider", track)
 	var filled := track.duplicate() as StyleBoxFlat
-	filled.bg_color = Color("6fd3e8")
+	filled.bg_color = OverlayScreen.SAIL
 	slider.add_theme_stylebox_override("grabber_area", filled)
 	slider.add_theme_stylebox_override("grabber_area_highlight", filled)
 	slider.value_changed.connect(changed)
@@ -134,7 +144,7 @@ func _refresh() -> void:
 	queue_redraw()
 	if not _mute:
 		return
-	_mute.text = "Sound is off - tap to turn it on" if Sound.muted else "Sound is on - tap to turn it off"
+	_mute.text = "Turn sound on" if Sound.muted else "Turn sound off"
 	_music.set_value_no_signal(Sound.music_volume)
 	_sounds.set_value_no_signal(Sound.sound_volume)
 	_music.editable = not Sound.muted

@@ -44,7 +44,11 @@ func _enter_tree() -> void:
 
 
 func _how_to_play() -> String:
-	return "Tap a piece, then one next to it, to swap them. Three or more of the same in a row clear. Clear %d blocks of old ice (the white squares)." % goal
+	return "Clear %d blocks of old ice, the white squares." % goal
+
+
+func _steps() -> Array[String]:
+	return ["Tap a piece, then one beside it, to swap them.", "Three the same in a row clear.", "Clear the white squares: that's the old ice."]
 
 
 ## (size, kinds of piece, old ice to clear)

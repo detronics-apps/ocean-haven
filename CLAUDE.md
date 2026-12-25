@@ -608,7 +608,7 @@ world with every island found, photographed itself (ground art, rounded and heig
 its start litter, its few starting animals and its people; RegionData.start_frame), with the
 ranger's avatar drawn at true size where they land (the owner) and the day they first got there
 in the title (Journal.arrived_day, saved "arrived_days", noted by Explore); + / - and arrow buttons zoom and
-pan); below, scrolling, the whole ocean's health and sections that drop down one at a time (open_section): How the
+pan); below, scrolling, the whole ocean's health and a picture per section, each opening its own page (open_section): How the
 islands help each other (Panorama + links(): clean water, fish, terns, travelling dolphins /
 whales / turtles, seeds, seagrass grazing, mapping, cargo, each fix, fibres, rescues), and in
 the final chapter You've helped every island (helped_stats + observations), What we hope you
@@ -1027,6 +1027,17 @@ shape until photographed, a dot per photo moment, tap for its page; everything o
 anywhere, cards and buttons too (OverlayScreen._let_slide, tests/test_finger_scroll.gd: PanelContainers and Buttons stop
 a touch unless told not to).
 
+Every other full-screen page has the same notebook look (the owner: "very text-based and blunt... do it now for all the
+other menus"): the pieces are in OverlayScreen (`_section`, `_row`, `_columns`, `_words`, `_key`, `_cost`, `light_tile`,
+`_page_top`, `_tappable`): use them for any new page. Pictures of the real things first, few words, the same either way
+up. Make: tiles (`Entry_<id>`) under coloured tabs, a tap opens the building's own page (`show_building`: what it does,
+its levels with their pictures and costs, the fact). Map: a tile per island with its health bar, the ranger's face where
+they are and a little ship where one is moored. The Observatory: the islands, then a picture per section, each its own
+page with a Back (`open_section(name)`, "" = home; nodes `<Name>Page`). The six games' start pages (ActivityScreen): a
+picture of the game (ActivityData.picture, rendered by `tools/make_activity_pictures.gd`), who asks, in a speech bubble,
+and three numbered steps; the finish page a star. Menu icons: `tools/make_menu_icons.py`.
+A part that handles touches itself (ClueMap, VetScene) keeps its own: `_let_slide` goes round it.
+
 Notes (HUD.show_toast; the owner: too big, too wordy, too often): one short line (HUD.brief:
 first line and sentence, at most 60 letters) in a small see-through box; one at a time with a
 2.5 s pause, only the newest waits (a busy moment never piles up), the same note not again
@@ -1196,9 +1207,15 @@ art's sizes in `docs/STORY.md`: read it before writing any line or scene. In sho
   tap first, StoryScreen.tell_after_tap: browsers play no sound before one) and `arrival`
   after (a film too: the ranger just made rows in at dawn; then Chapter One), `chapter_<island>` when an
   island is found (HUD.voyage, while the screen is black; numbered in the order found:
-  Journal.chapter_number, saved "chapters"), `bram_net`. Tap turns the page, Back, Skip; the
+  Journal.chapter_number, saved "chapters"), `healed_<island>` closing it (People._close_chapter, after a talk there, at
+  70 % with its discovery fitted: the start picture fades into the ranger's own, Journal.take_healed_picture,
+  user://healed/), `next_line` (Maya's empty line, once her wish has come true: the ranger's own count, kept as the Fleet
+  count "next_line"), `bram_net`. Tap turns the page, Back, Skip; the
   Journal's This island tab has them all again as a strip of film ("The story so far"). Nobody ever stands in the sea and no boat lies
   on the sand, in scenes or in the game (the owner; tests/test_story.gd and test_ocean_day.gd check).
+- Maya's mum (data/guests/mum.tres, a PersonData who lives on no island: People.mum(), never in People.all()) comes to
+  the Ocean Day party, and after it is one of the guests who turn up on the Starting Island. Each of the twelve says once
+  what has changed in the ranger (topic "changed", an aside).
 - Tom's and Bram's lighthouses have a lamp (PersonData.lamp, LighthouseLamp): on from dusk to dawn,
   two beams turning.
 - The end credits' final word is the owner's, cut from 890 to 297 words with every point kept.

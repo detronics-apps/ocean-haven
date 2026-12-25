@@ -180,6 +180,15 @@ when = PackedStringArray("flag:net_tag_found", "!heard:hook_tag")
 lines = PackedStringArray("That tag of yours, with the hook on it. I've seen that mark before, in a photo on Bram's wall.", "He's up at his lighthouse. I'd go on your own.")
 once = true
 
+[sub_resource type="Resource" id="Aside_changed"]
+script = ExtResource("2_t")
+id = &"changed"
+when = PackedStringArray("health>=60", "quiet>=60")
+lines = PackedStringArray("From my dive log. First trip, you asked how deep. Last trip, you asked how quiet. I've underlined it.")
+once = true
+aside = true
+slip = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"imani"
@@ -202,7 +211,7 @@ hair_colour = Color(0.08, 0.06, 0.05, 1)
 shirt = Color(0.85, 0.45, 0.2, 1)
 trousers = Color(0.2, 0.22, 0.26, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_9b"), SubResource("Topic_9c"), SubResource("Topic_10")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_9b"), SubResource("Topic_9c"), SubResource("Topic_10"), SubResource("Aside_changed")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1")])
 want = SubResource("Want")
 visit_line = "I flew in to see the {island}, {name}. Above the water, for once! {host} wants to know all about the dark."

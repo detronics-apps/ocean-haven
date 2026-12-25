@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/story_data.gd" id="1_s"]
+[ext_resource type="Script" path="res://scripts/systems/story_page.gd" id="2_p"]
+
+[sub_resource type="Resource" id="Page_0"]
+script = ExtResource("2_p")
+picture = &"healed:kelp_forest"
+look = PackedVector2Array(5100, -300, 4800, -310)
+title = "The light comes through green"
+text = "\"It comes through green again. I was down there so long I missed lunch, and Ines still isn't speaking to me.\""
+who = &"finn"
+sound = &"arrive"
+
+[resource]
+script = ExtResource("1_s")
+id = &"healed_kelp_forest"
+title = "The light comes through green"
+pages = Array[ExtResource("2_p")]([SubResource("Page_0")])

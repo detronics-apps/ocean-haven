@@ -271,6 +271,15 @@ lines = PackedStringArray("Went down to the well this morning. Maya had got ther
 once = true
 aside = true
 
+[sub_resource type="Resource" id="Aside_changed"]
+script = ExtResource("2_t")
+id = &"changed"
+when = PackedStringArray("installed>=1", "picked:plastic_bottle>=25")
+lines = PackedStringArray("Your first week, you walked round the small bits. Yesterday I watched you go back for a bottle cap.")
+once = true
+aside = true
+slip = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"tom"
@@ -293,7 +302,7 @@ trousers = Color(0.23, 0.25, 0.28, 1)
 hat = 3
 hat_colour = Color(0.17, 0.24, 0.4, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Aside_mended"), SubResource("Aside_mend"), SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_lantern"), SubResource("Aside_rod"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16"), SubResource("Topic_17"), SubResource("Aside_party_oil"), SubResource("Aside_party_star"), SubResource("Aside_spring_mothers"), SubResource("Aside_far_kelp"), SubResource("Aside_far_mud"), SubResource("Aside_party_shed"), SubResource("Aside_party_rope"), SubResource("Aside_party_soon")])
+topics = Array[ExtResource("2_t")]([SubResource("Aside_mended"), SubResource("Aside_mend"), SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_tag"), SubResource("Topic_lantern"), SubResource("Aside_rod"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Topic_11"), SubResource("Topic_12"), SubResource("Topic_13"), SubResource("Topic_14"), SubResource("Topic_15"), SubResource("Topic_16"), SubResource("Topic_17"), SubResource("Aside_party_oil"), SubResource("Aside_party_star"), SubResource("Aside_spring_mothers"), SubResource("Aside_far_kelp"), SubResource("Aside_far_mud"), SubResource("Aside_party_shed"), SubResource("Aside_party_rope"), SubResource("Aside_party_soon"), SubResource("Aside_changed")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2"), SubResource("Obs_3"), SubResource("Obs_4"), SubResource("Obs_let_go")])
 want = SubResource("Want")
 visit_line = "All that time pointing a light at the sea, {name}, and I'd never once been across it. So this is the {island}. {host}'s been showing me round."

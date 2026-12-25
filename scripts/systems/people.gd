@@ -68,6 +68,8 @@ var _slip_day := {}
 var _pending: Array = []
 ## A story scene to play once the talk going on now is over (TalkTopic.scene).
 var _scene := &""
+## Who the ranger is talking to, or talked to last.
+var _talking: PersonData
 ## Whether today's visitor has been talked to.
 var _visit_heard := false
 var _people: Array[PersonData] = []
@@ -134,6 +136,7 @@ func ocean_day() -> bool:
 	for i in guests.size():
 		visit_by(guests[i], hosts[i % hosts.size()], guests[i].year_line, i,
 			party.place_for(hosts.size() + i) if party else Vector2.INF)
+	visit_by(mum(), hosts[0], mum().year_line, 0, party.place_for(OceanDayParty.MUM) if party else Vector2.INF)
 	Rescues.check_visits(true)  # (every rescue out at once)
 	RangerProfile.set_choice("badge", 1)
 	if party:  # (they've come to fetch the ranger)
@@ -146,6 +149,12 @@ func ocean_day() -> bool:
 	else:
 		_give_badge()
 	return true
+
+
+## Maya's mum, who counted these turtles first: she comes for Ocean Day, and now and then after it. She
+## doesn't live on any island (data/guests/, not data/people/).
+func mum() -> PersonData:
+	return DataFiles.res("res://data/guests/mum.tres")
 
 
 func _give_badge() -> void:
@@ -274,6 +283,8 @@ func visit() -> Node:
 	var here := Regions.nearest(ranger.global_position).id
 	var hosts := on(here)
 	var guests := all().filter(func(p: PersonData) -> bool: return p.region != here and has_met(p) and p.visit_line != "")
+	if here == OCEAN_DAY_ISLAND and Fleet.has_flag(PARTY_DONE):
+		guests.append(mum())
 	if hosts.is_empty() or guests.is_empty():
 		return null
 	return visit_by(guests.pick_random(), hosts.pick_random())
@@ -306,7 +317,7 @@ func visit_by(guest: PersonData, host: PersonData, said := "", place := 0, at :=
 	var line := TalkTopic.new()
 	line.id = &"visit"
 	var text := said if said != "" else guest.visit_line
-	line.lines = PackedStringArray([text.replace("{island}", _region(host).display_name).replace("{host}", host.short_name)])
+	line.lines = text.replace("{island}", _region(host).display_name).replace("{host}", host.short_name).split("\n")
 	var topics: Array[TalkTopic] = [line]
 	data.topics = topics
 	_visit_heard = false
@@ -463,6 +474,7 @@ func storm_line(person: PersonData) -> String:
 func talk(person: PersonData) -> Array[Dictionary]:
 	var first := not has_met(person)
 	_met[person.id] = true
+	_talking = person
 	talked.emit(person)
 	var said: Array[String] = []
 	if person.scared_line != "" and Fleet.has_flag(&"bear_at_camp"):
@@ -760,6 +772,8 @@ func finish_talk() -> void:
 	if _scene != &"":  # (a story scene takes over from the talk: Bram's net)
 		get_tree().call_group("story_screen", "tell", _scene)
 		_scene = &""
+	else:
+		_close_chapter()
 	# The first talk with Tom starts the turtle story: show the Clue Board once, so the ranger knows
 	# it's there (Fleet flag "clue_board_shown").
 	# (Not once the turtle's tag has opened it: that time says it won't open by itself again.)
@@ -774,6 +788,32 @@ func finish_talk() -> void:
 		_reveal[_key(person, topic)] = Time.get_ticks_msec() + int(DELAY * 1000.0)
 		get_tree().create_timer(DELAY, false).timeout.connect(func() -> void: objective_given.emit(person, topic.objective))
 	_pending.clear()
+
+
+## The last page of an island's chapter, after a talk there, once each (a Fleet flag with the scene's
+## name; older saves get theirs too). The Starting Island's is Maya's: once she's told her mum the number,
+## it goes on the empty line of the notebook ("next_line", which keeps the number). The others'
+## ("healed_<region>") come once what was found there is fitted to the ships and the island is healthy:
+## the ranger's own island, as they found it and as it is this minute (Journal.take_healed_picture).
+func _close_chapter() -> void:
+	var ranger := ControlledBody.active(get_tree())
+	if not ranger:
+		return
+	var region := Regions.nearest(ranger.global_position)
+	var scene := StringName("healed_%s" % region.id)
+	if region.id == OCEAN_DAY_ISLAND:
+		scene = &"next_line"
+		if Fleet.has_flag(scene) or not _talking or _talking.id != &"maya" or not _heard.has("maya/want/done"):
+			return
+		Fleet.mark(scene)
+		Fleet.add_count(scene, _animals(_talking, &"green_turtle"))
+	else:
+		if Fleet.has_flag(scene) or not StoryScreen.has(scene) or not Fleet.is_installed(region.discovery) \
+				or IslandHealth.of(get_tree(), region) < Arrivals.HEALTHY:
+			return
+		Fleet.mark(scene)
+		await Journal.take_healed_picture(region)
+	get_tree().call_group("story_screen", "tell", scene)
 
 
 func _lines(person: PersonData, said: Array[String]) -> Array[Dictionary]:

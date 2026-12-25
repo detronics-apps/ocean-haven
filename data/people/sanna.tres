@@ -149,6 +149,15 @@ lines = PackedStringArray("Under the ice you can hear the seals calling. When I 
 outcome_when = PackedStringArray("health>=70")
 outcome = "I lowered a microphone under the ice last night, {name}. Seals calling everywhere, like the choir I remember."
 
+[sub_resource type="Resource" id="Aside_changed"]
+script = ExtResource("2_t")
+id = &"changed"
+when = PackedStringArray("health>=60", "animals:ringed_seal>=2")
+lines = PackedStringArray("I can't call this science, there's only one of you. But you stop rowing sooner than you used to, and the seals have stopped diving when they hear you.")
+once = true
+aside = true
+slip = true
+
 [resource]
 script = ExtResource("1_p")
 scared_line = "{name}! Don't turn round. No, do turn round. There's a polar bear right by camp! It can smell the rubbish. Clear that up, and it'll go home."
@@ -174,7 +183,7 @@ trousers = Color(0.2, 0.2, 0.25, 1)
 hat = 4
 hat_colour = Color(0.85, 0.85, 0.9, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10")])
+topics = Array[ExtResource("2_t")]([SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_2"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Topic_9"), SubResource("Topic_10"), SubResource("Aside_changed")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
 visit_line = "I've taken off two jumpers and I'm still too hot, {name}. {host} laughed at me. I like the {island} very much."

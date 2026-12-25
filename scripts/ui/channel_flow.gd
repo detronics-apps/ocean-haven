@@ -45,7 +45,11 @@ func _enter_tree() -> void:
 
 
 func _how_to_play() -> String:
-	return "Tap a channel to turn it. Sea water comes in from the left: link every nursery pool (the round ones) to the sea. Every map has a way through; stuck? Tap \"Show me one\"."
+	return "Link every round pool to the sea."
+
+
+func _steps() -> Array[String]:
+	return ["Tap a channel to turn it.", "The sea comes in from the left.", "Link every round pool to it."]
 
 
 func _start_board(config: Vector3i) -> void:

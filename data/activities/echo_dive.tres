@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/systems/activity_data.gd" id="1_a"]
 [ext_resource type="Resource" path="res://data/missions/cargo_search.tres" id="2_m"]
+[ext_resource type="Texture2D" path="res://assets/ui/activities/echo_dive.png" id="pic"]
 
 [resource]
 script = ExtResource("1_a")
@@ -11,9 +12,10 @@ verb = "Echo Dive"
 building = &"deep_ocean_outpost"
 person = &"imani"
 unlock_any = PackedStringArray("asked:cargo", "flag:cargo_located")
-story_intro = "Imani: \"You have control! Hold your finger where you want the sub to go. She keeps sinking, and the lower on the screen, the faster. She can take 3 bumps, and wrenches deeper down repair one. The module's at about 1,000 metres. Below the sunlight you only see while the sonar light is on, so watch for whoever lives down there, grab any lost gear, and steer round the jellyfish and boulders.\""
+story_intro = "Imani: \"You have control! She keeps sinking, and she can take 3 bumps. The module's at about 1,000 metres. Watch for whoever lives down there.\""
 story_done = "Imani: \"There it is! I've put lifting bags on it, and up it went, like a very square balloon. Sail out and tow it in.\""
-practice_intro = "Take the submarine down for fun: each level goes 1,000 m deeper (down to 5,000 m, the abyss), sinks faster, has more jellyfish and boulders in the way, and the sonar light is on less of the time (90 % at level 1, 50 % at level 5). The lower on the screen, the faster you sink. Every bump costs one of your 3 hearts (wrenches deeper down repair one); until you reach the sea floor your record is how deep you got, after that it's your time. Lost gear takes 1.5 s off. Can you beat your best?"
+practice_intro = "1,000 m deeper every level. How far can you get?"
+picture = ExtResource("pic")
 levels = Array[Vector3i]([Vector3i(10, 3, 1), Vector3i(20, 7, 2), Vector3i(30, 12, 3), Vector3i(40, 18, 4), Vector3i(50, 25, 5)])
 reward_mission = ExtResource("2_m")
 region = &"deep_sea"

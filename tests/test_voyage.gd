@@ -92,7 +92,7 @@ func _initialize() -> void:
 	var explore: Node = world.get_node("ExploreMenu")
 	_expect(explore.visible and explore.find_child("ExploreWarmer", true, false).disabled
 		and explore.find_child("ExploreColder", true, false).disabled, "can't find the way before the Sonar Core is installed")
-	_expect(_texts(explore).contains("Current equipment: Level 0") and _texts(explore).contains("Salvaged Sonar Core - found"),
+	_expect(_texts(explore).contains("Level 0") and _texts(explore).contains("Salvaged Sonar Core found!"),
 		"the ship shows the next upgrade and what it needs")
 	explore.find_child("Upgrade", true, false).pressed.emit()
 	await process_frame  # the screen refreshes
@@ -114,9 +114,9 @@ func _initialize() -> void:
 	_expect(regions.frontier(self, region.call("home_island"), &"colder") == kelp,
 		"a found island without a ship of its own stops the way: from home, colder is still the Kelp Forest")
 	map.open()
-	_expect(map.find_child("Entry_home_island", true, false).find_child("Compass", true, false) != null
-		and map.find_child("Entry_kelp_forest", true, false).find_child("Compass", true, false) == null,
-		"the Map shows a compass only on islands with an Exploration Ship")
+	_expect(map.find_child("Entry_home_island", true, false).find_child("Ship", true, false) != null
+		and map.find_child("Entry_kelp_forest", true, false).find_child("Ship", true, false) == null,
+		"the Map shows a little ship only on islands with an Exploration Ship")
 	map.close()
 	_expect(build_mode.placement_problem(ship, Vector2i(-3, 8)).contains("already has"), "one Exploration Ship per island")
 	# Establish a ship at the Kelp Forest (in the water by the landing spot) once its objective is done.
@@ -133,7 +133,7 @@ func _initialize() -> void:
 	_expect(regions.next_from(kelp, &"colder") == region.call("deep_sea")
 		and regions.next_from(kelp, &"warmer") == region.call("home_island"), "next to the Kelp Forest: the Deep Sea colder, home warmer")
 	explore.open()
-	_expect(explore.find_child("ExploreColder", true, false).disabled and _texts(explore).contains("Kelp Fibre"),
+	_expect(explore.find_child("ExploreColder", true, false).disabled and _texts(explore).contains("Deep-Water Equipment"),
 		"the Deep Sea needs the Kelp Forest's discovery")
 	_expect(not regions.can_find_more() and fleet.level() == 1, "Level 1 with 2 islands found: no 3rd yet")
 	explore.close()
@@ -202,7 +202,7 @@ func _initialize() -> void:
 	_expect(map.find_child("Entry_arctic_ocean", true, false).find_child("Sail", true, false) == null
 		and _texts(map).contains("Still under development"), "the Map doesn't sail to an island under development")
 	region.call("arctic_ocean").in_development = false
-	var order: Array = map.get("_content").get_children().filter(func(c: Node) -> bool: return String(c.name).begins_with("Entry_")).map(
+	var order: Array = map.find_child("Islands", true, false).get_children().filter(func(c: Node) -> bool: return String(c.name).begins_with("Entry_")).map(
 		func(c: Node) -> String: return String(c.name).trim_prefix("Entry_"))
 	_expect(order == ["arctic_ocean", "kelp_forest", "home_island", "mangrove_coast", "tropical_reef"],  # (the Deep Sea not found yet)
 		"the Map lists the islands coldest first, the Tropical Reef at the bottom (%s)" % [order])

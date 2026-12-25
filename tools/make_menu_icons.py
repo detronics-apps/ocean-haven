@@ -1,6 +1,6 @@
 """The pictures on the four buttons that are always on screen (assets/ui/menu/, HUD): a toolbox
 (Make), an open book (Journal), a map (Map), and the light tile the ranger's own face stands on
-(Look). Drawn at the game's own pixels with the near-black line. Re-run: python tools/make_menu_icons.py"""
+(Look). And the star (gold, or still empty) and the padlock on an activity's levels; a coffee and two faces for the Observatory. Drawn at the game's own pixels with the near-black line. Re-run: python tools/make_menu_icons.py"""
 import os
 from PIL import Image, ImageDraw
 
@@ -88,6 +88,59 @@ def look():
     save(im, 'look')
 
 
+def star(name, light, mid, dark):
+    im, d = canvas()
+    import math
+    points = [(12.5 + (9.5 if i % 2 == 0 else 4.4) * math.sin(i * math.pi / 5), 11.5 - (9.5 if i % 2 == 0 else 4.4) * math.cos(i * math.pi / 5)) for i in range(10)]
+    d.polygon(points, fill=mid)
+    px = im.load()
+    for y in range(H):  # lit from the top left, shaded bottom right
+        for x in range(W):
+            if px[x, y][3]:
+                if x + y < 20:
+                    px[x, y] = light
+                elif x + y > 29:
+                    px[x, y] = dark
+    save(im, name)
+
+
+def lock():
+    im, d = canvas()
+    d.arc((8, 2, 17, 13), 180, 360, fill=(150, 156, 164), width=2)
+    d.rectangle((8, 7, 9, 10), fill=(150, 156, 164))
+    d.rectangle((16, 7, 17, 10), fill=(122, 128, 138))
+    d.rectangle((5, 10, 20, 20), fill=(176, 148, 96))
+    d.rectangle((5, 10, 20, 11), fill=(206, 180, 126))
+    d.rectangle((5, 18, 20, 20), fill=(140, 114, 70))
+    d.rectangle((12, 13, 13, 17), fill=LINE)
+    save(im, 'lock')
+
+
+def coffee():
+    im, d = canvas()
+    d.arc((14, 9, 22, 17), 270, 90, fill=(206, 214, 222), width=2)
+    d.rectangle((5, 8, 17, 18), fill=(236, 240, 242))
+    d.rectangle((14, 8, 17, 18), fill=(198, 206, 214))
+    d.rectangle((5, 8, 17, 9), fill=(110, 72, 46))
+    d.rectangle((3, 19, 19, 20), fill=(176, 186, 196))
+    for x in (8, 12):  # steam
+        d.point([(x, 5), (x + 1, 4), (x, 3), (x + 1, 2)], fill=(190, 200, 206))
+    save(im, 'coffee')
+
+
+def people():
+    im, d = canvas()
+    for x, hair, skin, top in ((3, (74, 50, 36), (236, 190, 150), (72, 128, 140)), (14, (40, 32, 34), (150, 102, 72), (196, 120, 60))):
+        d.rectangle((x, 14, x + 8, 20), fill=top)
+        d.rectangle((x + 1, 5, x + 7, 13), fill=skin)
+        d.rectangle((x + 1, 3, x + 7, 6), fill=hair)
+        d.point([(x + 3, 9), (x + 6, 9)], fill=LINE)
+        d.line((x + 3, 12, x + 5, 12), fill=(140, 70, 60))
+    save(im, 'people')
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    make(); journal(); chart(); look()
+    make(); journal(); chart(); look(); lock(); coffee(); people()
+    star('star', (250, 222, 120, 255), (236, 186, 66, 255), (196, 138, 40, 255))
+    star('star_empty', (222, 210, 178, 255), (206, 192, 158, 255), (184, 168, 132, 255))

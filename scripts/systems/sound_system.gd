@@ -147,7 +147,7 @@ func film_loop(id: StringName, volume_db: float, seconds := 1.0) -> void:
 
 ## Every button clicks softly when pressed (unless it has the "silent" meta).
 func _on_node_added(node: Node) -> void:
-	if node is BaseButton and not node.has_meta("silent"):
+	if node is BaseButton and not node.has_meta("silent") and not (node as BaseButton).pressed.is_connected(play):  # (one moved to another place is added twice)
 		(node as BaseButton).pressed.connect(play.bind(&"tap", -6.0))
 
 

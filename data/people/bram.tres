@@ -155,6 +155,15 @@ lines = PackedStringArray("It's going round again. I sat up all night and watche
 once = true
 aside = true
 
+[sub_resource type="Resource" id="Aside_changed"]
+script = ExtResource("2_t")
+id = &"changed"
+when = PackedStringArray("heard:hook_tag", "health>=50")
+lines = PackedStringArray("You don't look away from the bad bits. Most do. I did.")
+once = true
+aside = true
+slip = true
+
 [resource]
 script = ExtResource("1_p")
 id = &"bram"
@@ -179,7 +188,7 @@ trousers = Color(0.25, 0.25, 0.28, 1)
 hat = 2
 hat_colour = Color(0.15, 0.18, 0.3, 1)
 place = ExtResource("4_place")
-topics = Array[ExtResource("2_t")]([SubResource("Aside_mended"), SubResource("Aside_mend"), SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_tag"), SubResource("Topic_2"), SubResource("Quiet_0"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_nets"), SubResource("Topic_squid"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Aside_party_shirt"), SubResource("Aside_far_ice"), SubResource("Aside_party_home")])
+topics = Array[ExtResource("2_t")]([SubResource("Aside_mended"), SubResource("Aside_mend"), SubResource("Topic_0"), SubResource("Topic_1"), SubResource("Topic_tag"), SubResource("Topic_2"), SubResource("Quiet_0"), SubResource("Topic_3"), SubResource("Topic_4"), SubResource("Topic_5"), SubResource("Topic_nets"), SubResource("Topic_squid"), SubResource("Topic_6"), SubResource("Topic_7"), SubResource("Topic_8"), SubResource("Aside_party_shirt"), SubResource("Aside_far_ice"), SubResource("Aside_party_home"), SubResource("Aside_changed")])
 observations = Array[ExtResource("2_t")]([SubResource("Obs_0"), SubResource("Obs_1"), SubResource("Obs_2")])
 want = SubResource("Want")
 visit_line = "An old captain still likes a voyage, {name}. {host} and I have been swapping sea stories on the {island}. Some of mine are true."

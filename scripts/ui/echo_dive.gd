@@ -108,7 +108,11 @@ func _enter_tree() -> void:
 
 
 func _how_to_play() -> String:
-	return "Hold your finger where you want the submarine to go (or use the move keys). It keeps sinking: down dives faster, up holds your depth. In the dark you only see while the sonar light is on. The lower you are, the faster you sink. Each bump costs a heart; wrenches repair the sub."
+	return "Hold your finger where the submarine should go."
+
+
+func _steps() -> Array[String]:
+	return ["Hold your finger where the submarine should go.", "The lower it is on the screen, the faster it sinks.", "Steer round jellyfish and rocks. Wrenches mend it."]
 
 
 func _start_board(config: Vector3i) -> void:
@@ -284,13 +288,13 @@ func _bump(what: String) -> void:
 		return
 	var metres := roundi(depth())
 	var deeper := Activities.reached(activity, level, depth())
-	var lines: Array[String] = ["The submarine needs repairs, so it's heading back up to the Outpost.",
-		"You reached %d m%s." % [metres, " (your deepest yet!)" if deeper else ""]]
+	var lines: Array[String] = ["You reached %d m%s" % [metres, ": your deepest yet!" if deeper else "."],
+		"The submarine is on its way up for repairs."]
 	if Activities.best(activity, level) < INF:
 		lines.append("Your best time to the sea floor: %.1f s." % Activities.best(activity, level))
 	else:
-		lines.append("Deepest so far: %d m of %d m. Reach the sea floor and your time becomes the record." % [roundi(Activities.best_depth(activity, level)), roundi(_target)])
-	lines.append("Tip: stay higher on the screen where it's dark: you sink more slowly and have time to see what's ahead.")
+		lines.append("Deepest so far: %d m. The sea floor is at %d m." % [roundi(Activities.best_depth(activity, level)), roundi(_target)])
+	lines.append("Tip: stay high on the screen where it's dark. You sink more slowly there.")
 	_stop(lines)
 
 

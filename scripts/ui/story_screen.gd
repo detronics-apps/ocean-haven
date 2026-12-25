@@ -7,6 +7,8 @@ extends CanvasLayer
 ## - ocean_world on a new game: "opening" before the ranger is made (the letter is for them),
 ##   "arrival" after;
 ## - the HUD when an island is discovered: its "chapter_<region>";
+## - People.finish_talk when an island's chapter closes: its "healed_<region>" (the Starting Island's:
+##   "next_line");
 ## - People.finish_talk when a topic has a scene (TalkTopic.scene): Bram's "bram_net";
 ## - the Journal's "The story so far", to read any of them again.
 
@@ -227,8 +229,9 @@ func _show_page() -> void:
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if film else TextureRect.STRETCH_SCALE
 	_skip.modulate.a = 0.55 if film else 1.0
 	_stage.show_picture(here.picture, here.look)
-	var chapter := String(here.picture).trim_prefix("chapter:") if String(here.picture).begins_with("chapter:") else ""
-	_number.text = "Chapter %s" % NUMBERS[clampi(Journal.chapter_number(StringName(chapter)), 1, 6)] if chapter != "" else ""
+	var chapter := String(here.picture).get_slice(":", 1) if ":" in String(here.picture) else ""
+	_number.text = ("The end of Chapter %s" if String(here.picture).begins_with("healed:") else "Chapter %s") % (
+		NUMBERS[clampi(Journal.chapter_number(StringName(chapter)), 1, 6)]) if chapter != "" else ""
 	_number.visible = chapter != ""
 	_title.text = here.title
 	_title.visible = here.title != ""

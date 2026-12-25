@@ -32,7 +32,12 @@ The plan the owner chose (version B, "The storybook"). Rules for anyone writing 
 
 ## The threads
 
-- **The empty line.** Maya and her mum counted turtles: 41, 36, 22, 9, 3. The game is the next number.
+- **The empty line.** Maya and her mum counted turtles: 41, 36, 22, 9, 3. The game is the next number: once Maya has
+  told her mum, the ranger's own count goes on the line under her 3 (`next_line`).
+- **Maya's mum.** Heard about from the first minute, seen once: she comes for Ocean Day (and stays "one night", then
+  turns up again now and then). Tom lent Maya his spare bed weeks before; Maya won't say who for.
+- **What's changed in the ranger.** Each of the twelve notices one small thing about them, once (`changed` topics):
+  something they saw, never praise.
 - **The lantern.** Once six turtles are back, Tom lets slip that he watched a woman and a little
   girl with a lantern on his beach, years ago (`tom/lantern`). Then Maya can tell the rest
   (`maya/lantern_back`: "He used to bring us soup").
@@ -57,14 +62,16 @@ as soon as its `when` holds.
 `data/story/*.tres` (StoryData, its pages StoryPage), shown by StoryScreen, painted by StoryStage. Under
 a minute each, one or two sentences a page, always skippable, all of them in the Journal afterwards
 as a strip of film ("The story so far": the ones to come blacked out, no name). Never a gameplay fact that
-isn't said elsewhere.
+isn't said elsewhere. An island's closing page comes right after its opening one on the strip, with the ranger's own picture.
 
 | Scene | When | Pages |
 |---|---|---|
 | `opening` | A new game, before the ranger is made | A film (`StoryPage.film`, 18 seconds, no words, plays by itself): a black sea and a lighthouse, its beam coming past · lightning, thunder and rain all at once · across to the boat, its net tearing loose · the net going down into the dark · (jump cut, `StoryPage.cut`) from there on pages to read, how Maya got the ranger here: the beach by lantern, Maya and her mum counting turtles · the notebook · the beach now · her letter |
 | `arrival` | After the ranger is made | A film (11 seconds, no words): the ranger the player just made rows in from the open sea at first light, past the litter, to the lighthouse · Chapter One, The empty page |
 | `chapter_<island>` | The first time an island is found | One page: chapter number (the order found), title, a line from someone there |
-| `ocean_day` | The full year, on the Starting Island | Friends coming ashore · the lanterns · Tom's speech · the lantern for the boat |
+| `healed_<island>` | After a talk there, once the island is at 70 % and its discovery is on the ships (People._close_chapter; Fleet flag of the same name; not the Starting Island) | "The end of Chapter Two": how it looked when the ranger came, fading into the ranger's own picture of it now (Journal.take_healed_picture), and what someone there says about it |
+| `next_line` | After Maya has told the ranger what the ten turtles mean to her (her wish come true) | The notebook's empty line, filled in with the ranger's own number of turtles under her 3 · counting them again by lantern, and Tom with soup |
+| `ocean_day` | The full year, on the Starting Island | Friends coming ashore · Maya's mum · the lanterns · Tom's speech · the lantern for the boat |
 | `bram_net` | After Bram hears about the tag (`TalkTopic.scene`) | The storm · the net in the dark · its way across the chart · the turtle freed |
 
 A new page: a picture is a function `_name()` in `scripts/ui/story_stage.gd` (480 x 300, the game's own
@@ -92,5 +99,5 @@ the real party and every visitor.
 | `letter` | 270 x 284 | same (the game writes the words) |
 | `pencil` | 90 x 14 | same |
 
-Not built (offered, not picked): a closing page per island, a night scene for the first nest,
-postcards home, Maya's mum visiting.
+Not built (offered, not picked): a night scene for the first nest, postcards home, the Reef's and
+the Polar Ocean's two people disagreeing more (the owner: leave it out).

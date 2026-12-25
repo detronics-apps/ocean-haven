@@ -59,10 +59,13 @@ func _initialize() -> void:
 	var home_index: int = panorama.regions.find(load("res://data/regions/home_island.tres"))
 	_expect(panorama.healths[home_index].ends_with("%"), "each island's health under it (%s)" % [panorama.healths])
 	var links_body: Control = screen.find_child("Links", true, false)
-	_expect(not links_body.visible, "the sections start folded")
+	_expect(not links_body.is_visible_in_tree() and screen.find_child("LinksHeader", true, false).is_visible_in_tree(), "the sections are pictures to tap")
 	screen.open_section("Links")
-	_expect(links_body.visible, "tap 'How the islands help each other': it drops down")
 	await process_frame
+	_expect(links_body.is_visible_in_tree() and not panorama.is_visible_in_tree(), "tap 'All connected': its own page")
+	screen.find_child("LinksPage", true, false).find_child("SectionBack", true, false).pressed.emit()
+	await process_frame
+	_expect(panorama.is_visible_in_tree() and not links_body.is_visible_in_tree(), "Back: the islands again")
 	var tap := InputEventMouseButton.new()
 	tap.button_index = MOUSE_BUTTON_LEFT
 	tap.pressed = true
@@ -125,8 +128,8 @@ func _initialize() -> void:
 		texts.append(label.text)
 	screen.open_section("Links")
 	screen.open_section("Helped")
-	_expect(screen.find_child("Helped", true, false).visible and not screen.find_child("Links", true, false).visible,
-		"opening 'You've helped every island' folds the other section away")
+	_expect(screen.find_child("Helped", true, false).is_visible_in_tree() and not screen.find_child("Links", true, false).is_visible_in_tree(),
+		"one section's page at a time")
 	_expect(screen.find_child("Met", true, false).get_child_count() == 12 and screen.find_child("Donations", true, false) != null,
 		"'Who you have met' has all twelve people, and Donations comes last")
 	_expect(texts.any(func(t: String) -> bool: return t.contains("otters came back")), "observations from the ranger's own game (%s)" % [texts])

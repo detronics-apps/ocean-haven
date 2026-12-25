@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/story_data.gd" id="1_s"]
+[ext_resource type="Script" path="res://scripts/systems/story_page.gd" id="2_p"]
+
+[sub_resource type="Resource" id="Page_0"]
+script = ExtResource("2_p")
+picture = &"healed:tropical_reef"
+look = PackedVector2Array(20140, 300, 20560, 440)
+title = "The morning round"
+text = "\"I went down this morning to say hello to everyone. It's nearly supper time.\""
+who = &"leilani"
+sound = &"arrive"
+
+[resource]
+script = ExtResource("1_s")
+id = &"healed_tropical_reef"
+title = "The morning round"
+pages = Array[ExtResource("2_p")]([SubResource("Page_0")])

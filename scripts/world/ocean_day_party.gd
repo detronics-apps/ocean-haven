@@ -25,7 +25,9 @@ const PIECES := [
 ]
 ## Where people stand on the day, tiles: Maya and Tom behind the table, then the guests.
 const PLACES: Array[Vector2] = [Vector2(2.5, 1.8), Vector2(4.5, 1.8), Vector2(1.5, 1.8), Vector2(5.5, 1.8), Vector2(0.5, 1.8),
-	Vector2(1.5, 3.8), Vector2(5.5, 3.8), Vector2(2.5, 3.8), Vector2(4.5, 3.8), Vector2(0.5, 3.8), Vector2(6.5, 3.8), Vector2(3.5, 1.8)]
+	Vector2(1.5, 3.8), Vector2(5.5, 3.8), Vector2(2.5, 3.8), Vector2(4.5, 3.8), Vector2(0.5, 3.8), Vector2(6.5, 3.8), Vector2(6.8, 2.7), Vector2(3.5, 1.8)]
+## Maya's mum's: between Maya and Tom.
+const MUM := 12
 const RANGER := Vector2(3.5, 3.9)
 
 ## How much is up (0 = nothing).

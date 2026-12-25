@@ -34,7 +34,11 @@ func _enter_tree() -> void:
 
 
 func _how_to_play() -> String:
-	return "Tap a jar, then another, to pour the top layer across: only onto the same colour, or into an empty jar. Sort every jar to one colour."
+	return "One colour in every jar."
+
+
+func _steps() -> Array[String]:
+	return ["Tap a jar, then another, to pour.", "It only goes onto its own colour, or into an empty jar.", "One colour in every jar: done."]
 
 
 ## (colours, empty jars, layers per jar)

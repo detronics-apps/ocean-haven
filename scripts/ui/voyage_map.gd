@@ -4,11 +4,9 @@ extends OverlayScreen
 ## and in, and brings the ranger and their rowboat ashore there). Undiscovered islands aren't on
 ## it at all, not even how many there are (the owner: each one is a surprise when the
 ## Exploration Ship finds it: see ExploreMenu). Each island shows whether it has an Exploration
-## Ship (a compass). They're listed coldest first (the Polar Ocean at the top, the Tropical Reef
+## Ship (a little ship in its corner). They're listed coldest first (the Polar Ocean at the top, the Tropical Reef
 ## at the bottom).
 ## Everything else (levels, upgrades) belongs in the ship's own screen.
-
-const COMPASS := preload("res://assets/ui/compass.svg")
 
 
 func _enter_tree() -> void:
@@ -17,46 +15,74 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	super()
-	_title.text = "Map"
+	_head(DataFiles.res("res://assets/ui/menu/map.png"), "Map")
 
 
 func _fill() -> void:
 	if ObservatoryScreen.is_open_to_ranger():  # the whole ocean, once the fleet has all six
-		var observatory := BuildMode._big_button("Global Ocean Observatory", Color("2a78a8"))
+		var observatory := _key("Global Ocean Observatory", SAIL)
 		observatory.name = "Observatory"
+		observatory.icon = DataFiles.res("res://assets/ui/globe/globe.png")
+		observatory.add_theme_constant_override("icon_max_width", _font * 2)
 		observatory.pressed.connect(func() -> void:
 			close()
 			get_tree().call_group("observatory", "open"))
 		_content.add_child(observatory)
 	var here := Regions.nearest(_ranger_position())
-	for region: RegionData in Regions.coldest_first():
-		if not Regions.is_discovered(region):
-			continue  # (not on the Map until found)
-		var lines: Array[String] = [region.display_name, region.description]
-		if region == here:
-			lines.append("You are here.")
-		elif region.in_development:
-			lines.append("Still under development.")
-		var entry := card(region.map_icon, lines)
-		entry.name = "Entry_" + region.id
-		if Regions.exploration_ready(get_tree(), region):
-			var compass := TextureRect.new()
-			compass.name = "Compass"
-			compass.texture = COMPASS
-			compass.custom_minimum_size = Vector2(32, 32)
-			compass.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			compass.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			compass.tooltip_text = "Has an Exploration Ship"
-			entry.get_child(0).add_child(compass)
-		if region != here and not region.in_development:
-			var sail := Button.new()
-			sail.name = "Sail"
-			sail.text = "Set sail"
-			sail.custom_minimum_size = Vector2(120, 48)
-			sail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			sail.pressed.connect(sail_to.bind(region))
-			entry.get_child(0).add_child(sail)
-		_content.add_child(entry)
+	var found := Regions.coldest_first().filter(func(region: RegionData) -> bool: return Regions.is_discovered(region))  # (not on the Map until found)
+	var islands := _grid(_content, 3, 2)
+	islands.name = "Islands"
+	for region: RegionData in found:
+		islands.add_child(_island(region, region == here))
+	_even_out(islands)
+
+
+## An island on its bit of sea, the same water as on its little map.
+func _island(region: RegionData, here: bool) -> Control:
+	var tile := PanelContainer.new()
+	tile.name = "Entry_" + region.id
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	tile.add_child(box)
+	var sea := PanelContainer.new()
+	var water := StyleBoxFlat.new()
+	water.bg_color = Color("2b4a5e")
+	water.set_corner_radius_all(8)
+	water.set_content_margin_all(6)
+	sea.add_theme_stylebox_override("panel", water)
+	box.add_child(sea)
+	var icon := _picture(region.map_icon, 6.4)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	sea.add_child(icon)
+	if here:  # the ranger, on their island
+		var face := TalkBox.face(null, _font * 2.6)
+		face.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		sea.add_child(face)
+	if Regions.exploration_ready(get_tree(), region):  # a ship of its own
+		var ship := _picture((DataFiles.res("res://data/buildings/expedition_boat.tres") as BuildingData).texture, 2.6)
+		ship.name = "Ship"
+		ship.size_flags_horizontal = Control.SIZE_SHRINK_END
+		ship.size_flags_vertical = Control.SIZE_SHRINK_END
+		sea.add_child(ship)
+	var name := _words(region.display_name, 1.15, HEAD_INK)
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(name)
+	if not region.health.is_empty():
+		box.add_child(_bar(IslandHealth.of(get_tree(), region), 0.55))
+	if here or region.in_development:
+		var note := _words("You are here" if here else "Still under development", 1.0, SOFT_INK)
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		note.custom_minimum_size.y = 48 if not _tall else 60
+		note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		box.add_child(note)
+	else:
+		var sail := _key("Set sail", SAIL)
+		sail.name = "Sail"
+		sail.pressed.connect(sail_to.bind(region))
+		box.add_child(sail)
+	return tile
 
 
 ## Sails to `region`: a fade, then the ranger steps ashore there (its own rowboat is moored nearby).
