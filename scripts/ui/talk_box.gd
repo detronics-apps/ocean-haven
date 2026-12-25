@@ -183,11 +183,21 @@ func _show() -> void:
 func _show_face(person: PersonData) -> void:
 	for child in _face.get_children():
 		child.queue_free()
+	_face.add_child(face(person, FACE))
+
+
+## `person`'s head and shoulders (null: the ranger's) in a square `side` wide.
+static func face(person: PersonData, side: float) -> Control:
+	var frame := Control.new()
+	frame.custom_minimum_size = Vector2.ONE * side
+	frame.clip_contents = true
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var look := Avatar.new()
 	look.person = person
-	look.scale = Vector2.ONE * 4.0
-	look.position = Vector2(FACE / 2.0, FACE + 50.0)  # (head and shoulders)
-	_face.add_child(look)
+	look.scale = Vector2.ONE * 4.0 * side / FACE
+	look.position = Vector2(side / 2.0, side + 50.0 * side / FACE)
+	frame.add_child(look)
+	return frame
 
 
 ## Picks the ranger's reply `index`: what they say back is the answer to that one.

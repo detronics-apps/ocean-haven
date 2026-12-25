@@ -697,7 +697,7 @@ func predictions(region_id: StringName) -> Array[Dictionary]:
 				if line.begins_with("> "):
 					break
 				question = _fill(line, person)
-			list.append({"who": person.short_name, "question": question, "guess": _guesses[key],
+			list.append({"person": person, "question": question, "guess": _guesses[key],
 				"outcome": topic.outcome if _outcome_holds(topic, person) else ""})
 	return list
 

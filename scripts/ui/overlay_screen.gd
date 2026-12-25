@@ -41,6 +41,8 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_widen_scroll_bar(scroll.get_v_scroll_bar())
+	scroll.add_theme_constant_override("scrollbar_h_separation", 8)
+	scroll.scroll_deadzone = 12  # (a tap with a trembling finger is still a tap)
 	_page.add_child(scroll)
 	_content = VBoxContainer.new()
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -57,6 +59,8 @@ static func _widen_scroll_bar(bar: VScrollBar) -> void:
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(1, 1, 1, 0.12)
 	track.set_corner_radius_all(SCROLL_BAR_WIDTH / 2)
+	track.content_margin_left = SCROLL_BAR_WIDTH / 2.0  # (the page makes room for the track's own width: without it the bar lay over the page)
+	track.content_margin_right = SCROLL_BAR_WIDTH / 2.0
 	bar.add_theme_stylebox_override("scroll", track)
 	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
 		var grab := StyleBoxFlat.new()
@@ -80,6 +84,15 @@ func refresh() -> void:
 	for child in _content.get_children():
 		child.free()
 	_fill()
+	_let_slide(_content)
+
+
+## A finger that starts on a card or a button slides the page too: they stop a touch unless told not to.
+static func _let_slide(under: Node) -> void:
+	for part in under.get_children():
+		if (part is PanelContainer or part is BaseButton) and part.mouse_filter == Control.MOUSE_FILTER_STOP:
+			part.mouse_filter = Control.MOUSE_FILTER_PASS
+		_let_slide(part)
 
 
 func close() -> void:

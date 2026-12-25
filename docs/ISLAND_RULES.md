@@ -235,8 +235,11 @@ foundations the mechanics sit on, not the mechanics themselves.
 - **Plants and habitat pieces the player didn't place can still be moved** where it makes sense
   (kelp beds are towed behind the boat to other shallow water).
 
-- **The Journal has tabs:** This island / Animals / Plants, plus Ocean (the whole ocean's
-  stats) once all 6 fleet upgrades are installed.
+- **The Journal has tabs:** This island / Animals / Plants, plus Clues once the Clue Board has something on it.
+- **The Journal is pictures first** (the owner: "a lot of text, not planned out"): every line has a picture of the
+  thing it's about, a bar instead of a sentence, and a page fits a phone. New Journal content is a card with a
+  picture, never a paragraph. What's still to find is a dark shape: it can be seen that there's more, never what.
+- **A finger slides a page from anywhere**, a card or a button too, and a trembling tap is still a tap.
 - **Touch comes first:**
   - a dead zone around action buttons, so near misses don't walk the ranger;
   - bottom UI kept clear of rounded phone corners in portrait;

@@ -173,7 +173,7 @@ func _initialize() -> void:
 	var text := ""
 	for label in journal_screen.find_child("Health_home_island", true, false).find_children("*", "Label", true, false):
 		text += (label as Label).text + "\n"
-	_expect(text.contains("island health") and not text.contains("Oil") and text.contains("Dolphins in the pod") and text.contains("Turtles living here: 12 (10 for full health)"),
+	_expect(text.contains("island health") and not text.contains("Oil") and text.contains("Dolphins in the pod") and text.contains("Turtles living here\n12\n"),
 		"the Journal shows island health and what goes into it")
 	journal_screen.close()
 

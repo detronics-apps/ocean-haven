@@ -247,10 +247,26 @@ func _found(world: Node, story: Node) -> void:
 	screen.show_tab(screen.ISLAND)
 	var again: Button = screen.find_child("Scene_chapter_tropical_reef", true, false)
 	_expect(again != null and screen.find_child("Scene_bram_net", true, false) != null, "the Journal keeps the story so far")
+	_film_strip(screen)
 	if again:
 		again.pressed.emit()
 		_expect(story.is_open() and not screen.visible, "to read again")
 		story.skip()
+
+
+## The Journal's film strip: a frame for every scene, the ones to come blacked out, without a name.
+func _film_strip(screen: Node) -> void:
+	var strip: Node = screen.find_child("FilmStrip", true, false)
+	var scenes := Array(DirAccess.get_files_at("res://data/story")).filter(func(f: String) -> bool: return f.ends_with(".tres"))
+	var frames: Array = strip._row.get_children()
+	_expect(frames.size() == scenes.size(), "a frame for every scene (%d of %d)" % [frames.size(), scenes.size()])
+	for frame: Button in frames:
+		var still: TextureRect = frame.get_child(0)
+		var title: Label = frame.get_child(1)
+		_expect(still.texture != null, "%s has its still (tools/make_scene_stills.gd)" % frame.name)
+		if String(frame.name).begins_with("Missing_"):
+			_expect(frame.disabled and title.text == "?" and still.modulate.v > 0.1 and still.modulate.v < 0.6, "%s: blacked out, vaguely there, no name" % frame.name)
+	_expect(strip.find_child("Missing_ocean_day", true, false) != null, "the last scene is still to come")
 
 
 func _lamp(world: Node) -> void:

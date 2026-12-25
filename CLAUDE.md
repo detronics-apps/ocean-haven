@@ -641,8 +641,7 @@ story step and who to ask; hint-givers asked the same thing twice point at what'
 island back (IslandHealth.weakest + ecosystem `advice()`); Polar buildings that go on rock can go
 on ice; terns nest on rock and sit (AnimalData.nests_on_ground); stores offer "Store everything"
 and "Look in storage" (no taking out: the shovel and coral use storage like building does);
-Journal list = picture on a light tile, name, AnimalData.role; tap for the animal's page
-(photo moments, real-life facts); "Only what I've found" toggle.
+Journal pages are laid out like a notebook, pictures first (the owner: it was all text): see "The Journal" below.
 Second phone batch: zoom has five fixed steps, only the + / − buttons (or keys; no pinch); a
 tap walks the ranger all the way, a held finger is followed; photos crop 4 x 3 tiles round the
 animal through the camera and window stretch, and every moment it's in keeps the latest photo;
@@ -1013,6 +1012,21 @@ never other islands' trees mixed in), and a flash flood's rain brings water back
 days (MangroveEcosystem.flood_water). Erik says warmer seas feed stronger storms (a line only,
 never a mechanic). Fleet flag "storm_struck".
 
+The Journal (the owner: "a lot of text, not planned out... make it interesting and nice to open"; JournalScreen):
+a paper notebook with coloured tabs (This island / Animals / Plants / Clues), pictures first and few words, the
+same on a phone held either way (landscape: tabs beside the title, two columns). This island opens with the story
+as a strip of film (FilmStrip: a frame per scene, slid sideways, a tap plays it; scenes to come are blacked out so
+only their shapes show, "?", never a name; stills in assets/ui/story/stills/ from `tools/make_scene_stills.gd`: run
+it for every new scene, and a still never gives its scene away), then cards: the island's health as a picture and a
+bar per factor (IslandHealth's words, the long ones on a line of their own), what to do (ObjectiveGoal.text up to its
+": " or a closing "(...)" as the line, the rest small under it) with the island's discovery as a dark shape until it's
+found (DiscoveryData.icon), rescues, guesses with the face of who asked (TalkBox.face), the seasons, the fish caught, ways
+to earn funding (a picture each), the save code. Animals and Plants are tiles per island found, coldest first: a dark
+shape until photographed, a dot per photo moment, tap for its page; everything on islands not found yet is one row of
+"?" ("Further away, still to find": no names, not how many islands). A finger slides every full-screen page from
+anywhere, cards and buttons too (OverlayScreen._let_slide, tests/test_finger_scroll.gd: PanelContainers and Buttons stop
+a touch unless told not to).
+
 Notes (HUD.show_toast; the owner: too big, too wordy, too often): one short line (HUD.brief:
 first line and sentence, at most 60 letters) in a small see-through box; one at a time with a
 2.5 s pause, only the newest waits (a busy moment never piles up), the same note not again
@@ -1183,7 +1197,7 @@ art's sizes in `docs/STORY.md`: read it before writing any line or scene. In sho
   after (a film too: the ranger just made rows in at dawn; then Chapter One), `chapter_<island>` when an
   island is found (HUD.voyage, while the screen is black; numbered in the order found:
   Journal.chapter_number, saved "chapters"), `bram_net`. Tap turns the page, Back, Skip; the
-  Journal's This island tab has them all again ("The story so far"). Nobody ever stands in the sea and no boat lies
+  Journal's This island tab has them all again as a strip of film ("The story so far"). Nobody ever stands in the sea and no boat lies
   on the sand, in scenes or in the game (the owner; tests/test_story.gd and test_ocean_day.gd check).
 - Tom's and Bram's lighthouses have a lamp (PersonData.lamp, LighthouseLamp): on from dusk to dawn,
   two beams turning.

@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="DiscoveryData" format=3]
 
 [ext_resource type="Script" path="res://scripts/systems/discovery_data.gd" id="1_disc"]
+[ext_resource type="Texture2D" path="res://assets/items/old_sonar_unit.svg" id="2_icon"]
 
 [resource]
 script = ExtResource("1_disc")
+icon = ExtResource("2_icon")
 id = &"salvaged_sonar_core"
 display_name = "Salvaged Sonar Core"
 order = 1

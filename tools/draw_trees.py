@@ -347,6 +347,30 @@ def willow_sapling():
     return willow([(28, 66, 4, 2.6)], [], 2)
 
 
+# --- Giant kelp, for the Journal (in the sea KelpBed draws its own fronds) ---
+KELP = [(142, 168, 82), (104, 136, 66), (74, 102, 54)]
+
+
+def giant_kelp():
+    layers = []
+    for x, top, lean, green in ((16, 30, -3, KELP[1:] + KELP[2:]), (40, 26, 4, KELP[1:] + KELP[2:]), (28, 10, 2, KELP)):
+        im, d = new()
+        last = None
+        for step in range(60):
+            t = step / 59.0
+            y = 68 - (68 - top) * t
+            px = x + lean * t + 2.6 * math.sin(t * 7.0 + x)
+            d.line((last or (px, y)) + (px, y), fill=green[2], width=2)
+            last = (px, y)
+            if step % 9 == 5:  # (a blade each side by turns, a float at its foot)
+                side = 1 if (step // 9) % 2 else -1
+                d.polygon([(px, y), (px + side * 6, y - 5), (px + side * 11, y - 3), (px + side * 6, y + 1)], fill=green[1])
+                d.line((px + side * 2, y - 2, px + side * 8, y - 4), fill=green[0])
+                d.ellipse((px + side - 1, y - 2, px + side + 1, y), fill=(206, 176, 84))
+        layers.append(lined(im))
+    return stack(*layers)
+
+
 PICTURES = {
     'palm_tree': (palm, palm_young, palm_sapling),
     'coastal_tree': (coastal, coastal_young, coastal_sapling),
@@ -362,3 +386,5 @@ if __name__ == '__main__':
     for name, stages in PICTURES.items():
         for draw, end in zip(stages, ('', '_young', '_sapling')):
             draw().save(os.path.join(out, name + end + '.png'))
+    kelp = giant_kelp()
+    kelp.crop(kelp.getbbox()).save(os.path.join(out, 'giant_kelp.png'))

@@ -56,7 +56,8 @@ as soon as its `when` holds.
 
 `data/story/*.tres` (StoryData, its pages StoryPage), shown by StoryScreen, painted by StoryStage. Under
 a minute each, one or two sentences a page, always skippable, all of them in the Journal afterwards
-("The story so far"). Never a gameplay fact that isn't said elsewhere.
+as a strip of film ("The story so far": the ones to come blacked out, no name). Never a gameplay fact that
+isn't said elsewhere.
 
 | Scene | When | Pages |
 |---|---|---|
@@ -69,6 +70,9 @@ a minute each, one or two sentences a page, always skippable, all of them in the
 A new page: a picture is a function `_name()` in `scripts/ui/story_stage.gd` (480 x 300, the game's own
 sprites at twice their size), then a StoryPage with `picture = &"name"`. A chapter picture
 (`chapter:<island>`) needs nothing: it looks slowly over the island's start picture (`look` sets where).
+
+Every new scene needs its frame for that strip: a line in `tools/make_scene_stills.gd` if the default moment isn't its
+best, then run it. The frame must not give the scene away (the last one is a lantern on a boat at night: no flags, no party).
 
 **Nobody stands in the sea, and no boat lies on the sand** (the owner), in a scene or in the game. A picture
 that puts people on a photographed beach (`_beach`, `Backdrop`) looks up where its sand is;
