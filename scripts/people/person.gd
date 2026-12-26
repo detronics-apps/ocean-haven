@@ -118,14 +118,14 @@ func _ready() -> void:
 	_news.position = Vector2(-4, -50)
 	_news.z_index = 100
 	add_child(_news)
-	_settle()
+	settle()
 
 
 func _process(delta: float) -> void:
 	_check -= delta
 	if _check <= 0.0:
 		_check = 1.0
-		_settle()
+		settle()
 		_show_lamp()
 		_news.visible = not indoors and People.has_news(data)
 		_news.add_theme_color_override("font_color", Color("ff6a4d") if People.nervous(data) else Color("f6d36b"))  # (red: scared)
@@ -165,8 +165,8 @@ func usual_spot() -> Vector2:
 	return _usual
 
 
-## Once a second: whether it's time to go in, come out, or stretch their legs.
-func _settle() -> void:
+## Once a second (and as the party begins: People.ocean_day): whether it's time to go in, come out, or stretch their legs.
+func settle() -> void:
 	var moved := _find_usual()
 	var jumped := absf(GameClock.now() - _seen_at) > JUMP
 	_seen_at = GameClock.now()
@@ -183,8 +183,8 @@ func _settle() -> void:
 			_head_home()
 		return
 	if indoors:
-		if jumped and not moved and GameClock.time_of_day * 24.0 > UP + 2.0:
-			_be_there()
+		if (jumped and not moved and GameClock.time_of_day * 24.0 > UP + 2.0) or People.party_place(data) != Vector2.INF:
+			_be_there()  # (the party's begun: they're at the table already, as the guests are)
 		else:
 			_come_out()
 	elif moved or jumped:
@@ -244,7 +244,11 @@ func _come_out() -> void:
 	_look.set_view(Avatar.View.FRONT)
 	_look.modulate.a = 0.0
 	create_tween().tween_property(_look, "modulate:a", 1.0, 0.4)
-	_way = PackedVector2Array([_usual])
+	_way = _path_to(_usual, FURTHER)  # (never straight across: there may be water between)
+	if _way.is_empty():
+		_be_there()
+	elif _way.size() > 1:  # (not back to the middle of the doorstep first)
+		_way.remove_at(0)
 
 
 func _show(out: bool) -> void:

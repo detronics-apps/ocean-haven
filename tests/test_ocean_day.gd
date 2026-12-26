@@ -68,7 +68,13 @@ func _initialize() -> void:
 	_expect(not people.ocean_day(), "on another island: Ocean Day waits for the ranger")
 	player.global_position = Vector2(0, 40)
 	await process_frame
+	var home: Array = [world.get_node("Person_maya"), world.get_node("Person_tom")]
+	for host: Node in home:  # (first thing in the morning: everyone's still in)
+		host._go_in(true)
 	_expect(people.ocean_day() and fleet.has_flag(&"ocean_day"), "back on the Starting Island: Ocean Day")
+	for host: Node in home:
+		_expect(not host.indoors and host._way.is_empty() and host.global_position.distance_to(people.party_place(host.data)) < 1.0,
+			"%s is at the table before anyone looks, not on the way there (%s)" % [host.data.short_name, host.global_position])
 	_expect(party.step == 8, "everything is up")
 	var story: Node = world.get_node("StoryScreen")
 	_expect(story.is_open() and story.scene.id == &"ocean_day", "its story scene plays")

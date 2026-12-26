@@ -130,6 +130,9 @@ func ocean_day() -> bool:
 	var party := get_tree().get_first_node_in_group("ocean_day_party") as OceanDayParty
 	if party:
 		party.put_up()
+	for person: Person in get_tree().get_nodes_in_group("people"):  # (the island's own at the table before anyone looks)
+		if person.data in hosts:
+			person.settle()
 	for old: Person in get_tree().get_nodes_in_group("visitors"):
 		old.leave()
 	var guests := all().filter(func(p: PersonData) -> bool: return p.region != OCEAN_DAY_ISLAND and has_met(p))

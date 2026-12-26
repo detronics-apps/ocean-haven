@@ -1116,7 +1116,7 @@ arrow and never explains: from spring on people let things slip (TalkTopic.aside
 "to_party": Tom's lamp oil, Ines's fish cakes, Bram's ironed shirt...), in the last week one new thing
 a day goes up near Maya's camp (OceanDayParty: rope, flags, table, benches, bottle lanterns, something
 under a sheet; pictures only, it moves over if something's built there), and hint-givers elsewhere say
-go home. On the day everyone they've met comes (and Maya and Tom come to the table), the story scene
+go home. On the day everyone they've met comes (Maya and Tom are at the table before anyone looks: Person.settle), the story scene
 `ocean_day` plays, a gold card, everyone says their PersonData.year_line once, every released rescue is
 out, and the ranger gets the Ocean Day badge (RangerProfile.EARNED) and a lantern on the rowboat they
 sail, lit after dark (Boat, Fleet flag "boat_lantern" = it's been). No storm heads for the Starting
@@ -1176,7 +1176,8 @@ while scared, not on Ocean Day). From about 18:42 they walk home with a lantern 
 (PersonData.door / BuildingData.door, px from the picture's left), and only then do their windows light
 up (HouseLights.waits_for). Nobody's about at night: no Talk button, the line at the door says "Maya is
 in for the night", the goal line "Sleep first, then talk to Maya"; they come out just after 6
-(Person.in_bed; a jump in the clock puts them where they should be, without the walk). HouseLights: the
+(Person.in_bed; a jump in the clock puts them where they should be, without the walk), by a path on foot, never
+straight over the water (the owner; checked by test_night). HouseLights: the
 buildings' windows (`<picture>_lit.png`, painted by `tools/make_night_lights.py`, unshaded: never real
 lights) come on one by one from 18:30, go out from 23:00 (then only the lighthouses), on again from 4:48,
 out from 6:30; damaged buildings stay dark. Recycling centres, the Box Return Depot and the Net Return

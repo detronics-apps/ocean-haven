@@ -400,6 +400,8 @@ Full design: `docs/GAME_OVERVIEW_FOR_REVIEW.md` sections 6–13.
 
 - **Everyone has one usual spot** where the ranger can count on finding them; little walks round it, and
   always back. A new island's person needs a door they can walk to (PersonData.door).
+- **Nobody walks on water** (the owner). Wherever someone has to be, they get there on foot round the water
+  (Person._path_to), or they're simply there already if there's no way or no time (the party table).
 - **People go to bed.** At dusk they walk home with a lantern, go in, and *then* their light comes on; at
   night it's just the ranger. Anyone who wants to talk sleeps first. The goal line says so.
 - **Lights only where someone would be:** windows, not whole doorways; a place nobody uses at night (the

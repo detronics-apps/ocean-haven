@@ -112,6 +112,17 @@ func _initialize() -> void:
 	for i in 100:
 		maya._process(0.1)
 	_expect(maya.global_position.distance_to(spot) < 1.0, "and walks to the usual spot")
+	# (somewhere far to be that day, like the party table: round the lagoon, never over it)
+	var toms: Vector2 = tom.usual_spot()
+	tom._usual = maya._usual + Vector2(0, -56)
+	tom._come_out()
+	off_land = 0
+	for i in 1500:
+		tom._check = 99.0
+		tom._process(0.1)
+		if not load("res://scripts/world/terrain.gd").walkable(self, tom.global_position):
+			off_land += 1
+	_expect(off_land == 0 and tom.global_position.distance_to(tom._usual) < 1.0 and toms.distance_to(tom._usual) > 400.0, "Tom walks round the lagoon, never on the water (%d steps wet)" % off_land)
 	await _at(9.0)
 	_expect(not house.lights.is_lit() and not player.get_node("Lantern").visible and not centre.lights._door.visible, "by day it's all out, and the centre is open")
 

@@ -94,7 +94,7 @@ func _initialize() -> void:
 
 	# --- Built: Maya moves beside her station ---
 	var station: Node2D = world.get_node("BuildMode").add_building(load("res://data/buildings/marine_rescue_station.tres"), Vector2i(-6, -6))
-	maya_node.call("_settle")
+	maya_node.call("settle")
 	_expect(maya_node.global_position.distance_to(station.global_position) < 90.0, "Maya moves in by her station")
 	_expect(hud.objective_text().begins_with("Done! Go back to Maya by the rescue station"), "and says where she is now (%s)" % hud.objective_text())
 	people.talk(maya)

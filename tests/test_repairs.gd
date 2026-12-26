@@ -129,7 +129,7 @@ func _initialize() -> void:
 	people.restore({"met": ["maya", "tom"]})
 	for who_id in ["maya", "tom"]:
 		var someone: Node2D = world.get_node("Person_" + who_id)
-		someone._settle()
+		someone.settle()
 		someone._be_there()
 		_expect(someone._go_for_water(), "%s knows the way to the well" % who_id)
 		var drew := false
